@@ -23,6 +23,8 @@ def page(path, title, desc, body, active=""):
 <meta name="theme-color" content="#F8F4EC">
 <link rel="canonical" href="https://taranmos.com/{canon}">
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{root}brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{root}brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -33,7 +35,7 @@ def page(path, title, desc, body, active=""):
 <div class="thread"></div>
 <header class="site">
   <div class="wrap">
-    <a class="logo" href="{root}index.html">TARANMOS<i>.</i></a>
+    <a class="logo" href="{root}index.html"><img src="{root}brand/taranmos-logo.svg" alt="TARANMOS SOLUTIONS" width="186" height="36"></a>
     <nav class="top" aria-label="Main">
       <a class="link" href="{root}services/index.html"{cur("services")}>Services</a>
       <a class="link" href="{root}work/index.html"{cur("work")}>Work</a>
@@ -49,11 +51,11 @@ def page(path, title, desc, body, active=""):
 <footer class="site">
   <div class="wrap">
     <div class="cols">
-      <div><a class="logo" href="{root}index.html">TARANMOS<i>.</i></a><p>We build the systems small Indian brands run on: store, WhatsApp, orders, dashboards and custom tools.</p><p>Founder-led · Hindi · Punjabi · Gujarati · English</p></div>
+      <div><a class="logo" href="{root}index.html"><img src="{root}brand/taranmos-logo-white.svg" alt="TARANMOS SOLUTIONS" width="186" height="36"></a><p>We build the systems growing brands run on: store, WhatsApp, orders, dashboards and custom tools.</p><p>Founder-led · Based in India · Working with sellers worldwide</p></div>
       <div><b style="color:#fff">Company</b><ul><li><a href="{root}services/index.html">Services</a></li><li><a href="{root}work/index.html">Work &amp; demo</a></li><li><a href="{root}index.html#pricing">Pricing</a></li><li><a href="{root}about/index.html">About</a></li></ul></div>
       <div><b style="color:#fff">Get started</b><ul><li><a data-wa="{WA_CHECK}">WhatsApp: free store check</a></li><li><a href="{root}free-store-check/index.html">Free store check form</a></li><li><a href="{root}privacy/index.html">Privacy</a></li><li><a href="{root}terms/index.html">Terms</a></li></ul></div>
     </div>
-    <div class="legal"><span>© <span data-year></span> TARANMOS SOLUTIONS · Made in India</span><span>Founder-led · India</span></div>
+    <div class="legal"><span>© <span data-year></span> TARANMOS SOLUTIONS · Made in India</span><span>Founder-led · India &amp; worldwide</span></div>
   </div>
 </footer>
 <a class="wa-float" aria-label="Chat on WhatsApp" data-wa="{WA_HI}">{WA.replace('currentColor','#fff')}</a>
@@ -84,14 +86,14 @@ HOME = f'''
 <section class="hero" id="hero">
   <div class="wrap grid">
     <div>
-      <p class="eyebrow">For Indian sellers who already sell</p>
+      <p class="eyebrow">For sellers who already sell · India &amp; worldwide</p>
       <h1>You built the brand.<br>We build the <em>system</em> it runs on.</h1>
-      <p class="lead">Your own store, WhatsApp that updates customers by itself, and one place to see orders and money. Built around how you sell, live in 21 days.</p>
+      <p class="lead">Your own online store, WhatsApp messages that keep every customer updated automatically, and one dashboard for orders and revenue. Built around how you sell. Live in 21 days.</p>
       <div class="ctas">
         <a class="btn btn-wa" data-wa="{WA_CHECK}">{WA}Free store check on WhatsApp</a>
         <a class="btn btn-ghost" href="#how-it-runs">See it working ↓</a>
       </div>
-      <div class="founder"><div class="av">J<!-- PHOTO: replace J with <img src="jusvin.jpg" alt="Jusvin"> --></div><div><b>Jusvin</b>, founder · answers WhatsApp personally<br>Hindi · Punjabi · Gujarati · English</div></div>
+      <div class="founder"><div class="av">J<!-- PHOTO: replace J with <img src="jusvin.jpg" alt="Jusvin"> --></div><div><b>Jusvin</b>, founder · answers every message personally<br>Replies within 24 hours, usually the same day</div></div>
       <div class="chips"><span class="chip">Online store</span><span class="chip">WhatsApp automation</span><span class="chip">Orders &amp; inventory</span><span class="chip">Dashboard</span><span class="chip">Custom tools</span></div>
     </div>
     <div class="stage" aria-label="Demo animation: an order arrives, the dashboard updates, and WhatsApp updates are sent">
@@ -307,7 +309,7 @@ HOME = f'''
     <div class="reveal">
       <p class="eyebrow">Who you'll talk to</p>
       <blockquote>"I'll look at your shop myself and tell you what's costing you sales, in your language. If we're not the right fit, I'll say so."</blockquote>
-      <p style="color:var(--muted)">TARANMOS is a four-person team from India building for Indian sellers. You deal with the founder from the first message to launch day, no account managers in between.</p>
+      <p style="color:var(--muted)">TARANMOS is a four-person team based in India, building for sellers in India and around the world. You deal with the founder from the first message to launch day, no account managers in between.</p>
       <div class="team"><span>Jusvin · founder &amp; your contact</span><span>+ a team of three builders</span></div>
     </div>
   </div>
@@ -378,9 +380,9 @@ ABOUT = f'''
     <div class="portrait">J<span class="cap">Jusvin · founder</span></div>
     <div>
       <p class="eyebrow">About TARANMOS</p>
-      <h1>Indian sellers deserve <em>real systems</em>, not just Instagram pages.</h1>
+      <h1>Great sellers deserve <em>real systems</em>, not just Instagram pages.</h1>
       <p class="lead">We're a four-person team from India. We started TARANMOS because we kept seeing talented makers with real sales running their whole business from a phone full of DMs.</p>
-      <p style="color:var(--muted)">We build the store, the WhatsApp updates and the tools behind them, and we explain everything in Hindi, Punjabi, Gujarati or English. You talk to the founder from the first message to launch day.</p>
+      <p style="color:var(--muted)">We build the store, the WhatsApp updates and the tools behind them, and we explain every step in plain words, wherever you are. You talk to the founder from the first message to launch day.</p>
       <h3 style="margin-top:28px">How we work</h3>
       <ul class="ticks"><li>Fixed price, written before we start</li><li>You own everything: store, data, customer list</li><li>Every demo is labelled; we never fake results</li><li>Second payment only after launch</li></ul>
       <a class="btn btn-wa" data-wa="{WA_HI}">{WA}Talk to Jusvin</a>
@@ -447,10 +449,10 @@ TERMS = '''
 </div></section>
 '''
 
-page("", "TARANMOS SOLUTIONS · We build the systems small Indian brands run on", "Your own online store, automatic WhatsApp order updates, orders, dashboards and custom tools for Indian sellers. Live in 21 days. Free store check.", HOME)
-page("services", "Services · TARANMOS SOLUTIONS", "Online store, WhatsApp automation, orders and inventory, dashboards, custom tools and Meta ads for Indian sellers.", SERVICES, "services")
+page("", "TARANMOS SOLUTIONS · We build the systems growing brands run on", "Your own online store, automatic WhatsApp order updates, orders, dashboards and custom tools for sellers in India and worldwide. Live in 21 days. Free store check.", HOME)
+page("services", "Services · TARANMOS SOLUTIONS", "Online store, WhatsApp automation, orders and inventory, dashboards, custom tools and Meta ads for sellers in India and worldwide.", SERVICES, "services")
 page("work", "Work & demo · TARANMOS SOLUTIONS", "See the TARANMOS system running on a demo textile store: order, dashboard, WhatsApp update.", WORK, "work")
-page("about", "About · TARANMOS SOLUTIONS", "A four-person, founder-led team from India building systems for Indian sellers.", ABOUT, "about")
+page("about", "About · TARANMOS SOLUTIONS", "A four-person, founder-led team based in India, building systems for sellers worldwide.", ABOUT, "about")
 page("free-store-check", "Free store check · TARANMOS SOLUTIONS", "Send your Etsy or Instagram link and get a free 60-second video of three things costing you sales.", FORM)
 page("thanks", "Thank you · TARANMOS SOLUTIONS", "We got your request.", THANKS)
 page("privacy", "Privacy · TARANMOS SOLUTIONS", "How TARANMOS SOLUTIONS handles your details.", PRIVACY)

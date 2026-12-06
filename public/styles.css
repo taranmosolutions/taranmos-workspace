@@ -301,3 +301,7 @@ footer.site .legal{border-top:1px solid rgba(255,255,255,.12);margin-top:36px;pa
 @media(min-width:901px){.wa-float{display:none}}
 
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.timeline .fill{width:100%}}
+/* logo image (Forward mark, Dec 2026) */
+.logo img{display:block;height:36px;width:auto}
+footer.site .logo img{height:34px;margin-bottom:6px}
+@media(max-width:420px){header.site .logo img{height:30px}}
