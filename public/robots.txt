@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /dash/
+Sitemap: https://taranmos.com/sitemap.xml

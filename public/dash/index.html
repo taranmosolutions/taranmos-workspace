@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Visitor dashboard · TARANMOS</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14131A;--paper:#F8F4EC;--card:#fff;--line:#E4DACB;--muted:#5C5750;--indigo:#1B2559;--indigo5:#3F51B5;--bar:#3F51B5;--saffron:#E8891C;--wa:#1F8A4C}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+header{background:var(--indigo);color:#fff}header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.logo{font:700 19px Fraunces,serif;letter-spacing:.08em}.logo i{color:var(--saffron);font-style:normal}
+header small{color:#C3C9E6}
+button,select,input{font:inherit}
+.btn{border:0;border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer;background:var(--indigo);color:#fff}
+.btn.ghost{background:transparent;border:1.5px solid rgba(255,255,255,.4)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:22px 0}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--muted);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--indigo);color:#fff}
+.upd{margin-left:auto;color:var(--muted);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.kpi b{display:block;font:700 30px "JetBrains Mono",monospace;margin-top:4px}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h2{font:700 18px Fraunces,serif;margin:0 0 4px}.panel p.sub{margin:0 0 12px;color:var(--muted);font-size:13px}
+.wide{grid-column:1/-1}
+.chart{position:relative;height:220px}
+.chart svg{width:100%;height:100%;display:block}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12.5px;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}
+.row .track{grid-column:1/-1;height:8px;background:#EFE8DC;border-radius:4px;overflow:hidden}
+.row .fill{height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+.row .n{font-family:"JetBrains Mono",monospace;font-weight:700}
+.row .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{color:var(--muted);font-size:14px;padding:8px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+td.m{font-family:"JetBrains Mono",monospace}
+.pill{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:#EEF0FA;color:var(--indigo)}
+.pill.wa{background:#E6F4EC;color:var(--wa)}.pill.form{background:#FFF3E2;color:#A65A00}
+#login{max-width:380px;margin:80px auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;display:grid;gap:12px}
+#login h1{font:700 26px Fraunces,serif;margin:0}
+#login input{padding:11px 13px;border:1px solid #CFC5B4;border-radius:10px;width:100%}
+#login .btn{padding:12px}
+.err{color:#B3261E;font-size:14px;min-height:20px}
+.note{color:var(--muted);font-size:12.5px;margin:18px 0 40px}
+details summary{cursor:pointer;color:var(--indigo5);font-size:13.5px;margin-top:10px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="logo">TARANMOS<i>.</i> <small style="font:500 13px Inter;letter-spacing:0">visitor dashboard</small></div><button class="btn ghost" id="logout" hidden>Log out</button></div></header>
+
+<form id="login" hidden>
+  <h1>Log in</h1>
+  <p style="margin:0;color:var(--muted);font-size:14px">Only TARANMOS admins can see this data.</p>
+  <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password" required>
+  <button class="btn" type="submit">Log in</button>
+  <div class="err" id="err"></div>
+</form>
+
+<main class="wrap" id="app" hidden>
+  <div class="filters">
+    <div class="seg" role="group" aria-label="Date range">
+      <button data-days="1" aria-pressed="false">Today</button>
+      <button data-days="7" aria-pressed="true">7 days</button>
+      <button data-days="30" aria-pressed="false">30 days</button>
+      <button data-days="90" aria-pressed="false">90 days</button>
+    </div>
+    <span class="upd" id="upd"></span>
+  </div>
+
+  <section class="kpis" aria-label="Totals">
+    <div class="kpi"><small>Visitors</small><b id="k-vis">–</b><span>unique visits (sessions)</span></div>
+    <div class="kpi"><small>Page views</small><b id="k-pv">–</b><span id="k-ppv"></span></div>
+    <div class="kpi"><small>WhatsApp taps</small><b id="k-wa">–</b><span>people who tapped to chat</span></div>
+    <div class="kpi"><small>Form requests</small><b id="k-form">–</b><span>free store check form</span></div>
+    <div class="kpi"><small>Contact rate</small><b id="k-cr">–</b><span>visits that tapped WhatsApp or sent the form</span></div>
+  </section>
+
+  <div class="grid">
+    <div class="panel wide"><h2>Visitors per day</h2><p class="sub">Unique visits each day. Hover a bar for the numbers.</p>
+      <div class="chart" id="chart"><svg id="svg" role="img" aria-label="Visitors per day"></svg><div class="tip" id="tip"></div></div>
+      <details><summary>Show as table</summary><table id="daytable"><thead><tr><th>Day</th><th>Visitors</th><th>Page views</th><th>WhatsApp taps</th></tr></thead><tbody></tbody></table></details>
+    </div>
+    <div class="panel"><h2>Where visitors came from</h2><p class="sub">Your <code>?ref=</code> tag first, else the referring website. "Direct" = typed or app link.</p><div class="rows" id="r-src"></div></div>
+    <div class="panel"><h2>Pages read</h2><p class="sub">Page views by page.</p><div class="rows" id="r-pages"></div></div>
+    <div class="panel"><h2>Countries (approx.)</h2><p class="sub">From the browser's time zone, not location tracking.</p><div class="rows" id="r-country"></div></div>
+    <div class="panel"><h2>Devices</h2><p class="sub">Visits by screen size.</p><div class="rows" id="r-device"></div></div>
+    <div class="panel"><h2>Which WhatsApp button</h2><p class="sub">Where on the site people tapped to chat.</p><div class="rows" id="r-wa"></div></div>
+    <div class="panel"><h2>Browser language</h2><p class="sub">Visits by language setting.</p><div class="rows" id="r-lang"></div></div>
+    <div class="panel wide"><h2>Latest activity</h2><p class="sub">Most recent 25 events. Anonymous: a visitor becomes a person only when they message you.</p>
+      <table><thead><tr><th>When (IST)</th><th>Event</th><th>Page</th><th>Source</th><th>Device</th><th>Country</th></tr></thead><tbody id="feed"></tbody></table></div>
+  </div>
+  <p class="note">Refreshes every 60 seconds. Data comes from TARANMOS's own Supabase; no cookies, names, numbers or IP addresses are stored.</p>
+</main>
+
+<script src="../site.js"></script>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const C = window.TARANMOS || {};
+const $ = (id) => document.getElementById(id);
+if (!C.supabaseUrl || !C.supabaseKey) {
+  document.body.insertAdjacentHTML("beforeend", '<p class="wrap" style="padding:40px 20px">Analytics is not configured yet: add <code>supabaseUrl</code> and <code>supabaseKey</code> in site.js.</p>');
+  throw new Error("not configured");
+}
+const sb = createClient(C.supabaseUrl, C.supabaseKey);
+let days = 7, timer = null;
+
+const TZ = {"Asia/Kolkata":"India","Asia/Calcutta":"India","Asia/Dubai":"UAE","Asia/Muscat":"Oman","Asia/Qatar":"Qatar","Asia/Riyadh":"Saudi Arabia","Asia/Kuwait":"Kuwait","Asia/Bahrain":"Bahrain","Asia/Singapore":"Singapore","Asia/Kuala_Lumpur":"Malaysia","Asia/Kathmandu":"Nepal","Asia/Dhaka":"Bangladesh","Asia/Karachi":"Pakistan","Asia/Colombo":"Sri Lanka","Asia/Hong_Kong":"Hong Kong","Asia/Tokyo":"Japan","Europe/London":"UK","Europe/Dublin":"Ireland","Europe/Berlin":"Germany","Europe/Paris":"France","Europe/Amsterdam":"Netherlands","Europe/Madrid":"Spain","Europe/Rome":"Italy","Europe/Zurich":"Switzerland","America/Toronto":"Canada","America/Vancouver":"Canada","America/Edmonton":"Canada","America/Winnipeg":"Canada","America/Halifax":"Canada","America/New_York":"USA","America/Chicago":"USA","America/Denver":"USA","America/Phoenix":"USA","America/Los_Angeles":"USA","America/Anchorage":"USA","Pacific/Honolulu":"USA","Australia/Sydney":"Australia","Australia/Melbourne":"Australia","Australia/Brisbane":"Australia","Australia/Perth":"Australia","Australia/Adelaide":"Australia","Pacific/Auckland":"New Zealand","Africa/Johannesburg":"South Africa","Africa/Nairobi":"Kenya"};
+const country = (tz) => !tz ? "Unknown" : (TZ[tz] || (tz.split("/")[0] + " (other)"));
+const source = (e) => e.ref ? "#" + e.ref : (e.referrer || "Direct");
+const fmt = (n) => n.toLocaleString("en-IN");
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+async function showApp() { $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false; await load(); clearInterval(timer); timer = setInterval(load, 60000); }
+function showLogin(msg) { $("login").hidden = false; $("app").hidden = true; $("logout").hidden = true; $("err").textContent = msg || ""; }
+
+$("login").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("err").textContent = "Logging in…";
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pw").value });
+  if (error) return showLogin(error.message);
+  showApp();
+});
+$("logout").addEventListener("click", async () => { await sb.auth.signOut(); clearInterval(timer); showLogin(); });
+document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", "false"));
+  b.setAttribute("aria-pressed", "true"); days = +b.dataset.days; load();
+}));
+
+async function load() {
+  const since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - (days - 1));
+  let all = [], from = 0;
+  while (true) {
+    const { data, error } = await sb.from("site_events").select("created_at,event,path,label,referrer,ref,device,tz,lang,session_id")
+      .gte("created_at", since.toISOString()).order("created_at", { ascending: false }).range(from, from + 999);
+    if (error) { showLogin("Could not load data: " + error.message); return; }
+    all = all.concat(data); if (data.length < 1000 || all.length >= 50000) break; from += 1000;
+  }
+  render(all, since);
+  $("upd").textContent = "Updated " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+}
+
+function countBy(list, keyFn) { const m = new Map(); list.forEach((x) => { const k = keyFn(x); m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()].sort((a, b) => b[1] - a[1]); }
+function bars(id, entries, max = 8) {
+  const el = $(id); if (!entries.length) { el.innerHTML = '<div class="empty">No data yet for this range.</div>'; return; }
+  const top = entries.slice(0, max), rest = entries.slice(max).reduce((s, e) => s + e[1], 0);
+  if (rest) top.push(["Other", rest]);
+  const m = Math.max(...top.map((e) => e[1]));
+  el.innerHTML = top.map(([k, n]) => `<div class="row" title="${esc(k)}: ${n}"><span class="name">${esc(k)}</span><span class="n">${fmt(n)}</span><div class="track"><div class="fill" style="width:${Math.max(2, n / m * 100)}%"></div></div></div>`).join("");
+}
+
+function render(ev, since) {
+  const pv = ev.filter((e) => e.event === "pageview"), wa = ev.filter((e) => e.event === "whatsapp_click"), fm = ev.filter((e) => e.event === "form_submit");
+  const sessions = new Map(); pv.forEach((e) => { const k = e.session_id || ("x" + e.created_at); if (!sessions.has(k)) sessions.set(k, e); });
+  const visits = [...sessions.values()];
+  const contacted = new Set([...wa, ...fm].map((e) => e.session_id).filter(Boolean));
+  $("k-vis").textContent = fmt(visits.length); $("k-pv").textContent = fmt(pv.length);
+  $("k-ppv").textContent = visits.length ? (pv.length / visits.length).toFixed(1) + " pages per visit" : "";
+  $("k-wa").textContent = fmt(wa.length); $("k-form").textContent = fmt(fm.length);
+  $("k-cr").textContent = visits.length ? Math.round(contacted.size / visits.length * 100) + "%" : "–";
+
+  bars("r-src", countBy(visits, source)); bars("r-pages", countBy(pv, (e) => e.path));
+  bars("r-country", countBy(visits, (e) => country(e.tz))); bars("r-device", countBy(visits, (e) => e.device || "Unknown"));
+  bars("r-wa", countBy(wa, (e) => e.label || "unknown")); bars("r-lang", countBy(visits, (e) => e.lang || "Unknown"));
+
+  // daily
+  const dayKey = (d) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const daysArr = []; for (let i = 0; i < days; i++) { const d = new Date(since); d.setDate(d.getDate() + i); daysArr.push(dayKey(d)); }
+  const agg = Object.fromEntries(daysArr.map((k) => [k, { v: 0, p: 0, w: 0 }]));
+  visits.forEach((e) => { const k = dayKey(new Date(e.created_at)); if (agg[k]) agg[k].v++; });
+  pv.forEach((e) => { const k = dayKey(new Date(e.created_at)); if (agg[k]) agg[k].p++; });
+  wa.forEach((e) => { const k = dayKey(new Date(e.created_at)); if (agg[k]) agg[k].w++; });
+  drawChart(daysArr, agg);
+  document.querySelector("#daytable tbody").innerHTML = daysArr.slice().reverse().map((k) => `<tr><td>${k}</td><td class="m">${agg[k].v}</td><td class="m">${agg[k].p}</td><td class="m">${agg[k].w}</td></tr>`).join("");
+
+  $("feed").innerHTML = ev.slice(0, 25).map((e) => {
+    const cls = e.event === "whatsapp_click" ? "pill wa" : e.event === "form_submit" ? "pill form" : "pill";
+    const name = e.event === "whatsapp_click" ? "WhatsApp tap" + (e.label ? " · " + e.label : "") : e.event === "form_submit" ? "Form sent" : "Page view";
+    return `<tr><td class="m">${new Date(e.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</td><td><span class="${cls}">${esc(name)}</span></td><td>${esc(e.path)}</td><td>${esc(source(e))}</td><td>${esc(e.device || "")}</td><td>${esc(country(e.tz))}</td></tr>`;
+  }).join("") || '<tr><td colspan="6" class="empty">No activity yet.</td></tr>';
+}
+
+function drawChart(keys, agg) {
+  const svg = $("svg"), W = svg.clientWidth || 800, H = svg.clientHeight || 220, padL = 34, padB = 24, padT = 10;
+  const max = Math.max(1, ...keys.map((k) => agg[k].v)), step = Math.ceil(max / 4) || 1, top = step * 4;
+  const bw = (W - padL) / keys.length, barW = Math.max(3, Math.min(36, bw - 4));
+  let g = "";
+  for (let i = 0; i <= 4; i++) { const v = step * i, y = H - padB - (v / top) * (H - padB - padT); g += `<line x1="${padL}" x2="${W}" y1="${y}" y2="${y}" stroke="#EFE8DC"/><text x="${padL - 6}" y="${y + 4}" font-size="11" fill="#5C5750" text-anchor="end">${v}</text>`; }
+  const every = Math.ceil(keys.length / 10);
+  keys.forEach((k, i) => {
+    const v = agg[k].v, h = (v / top) * (H - padB - padT), x = padL + i * bw + (bw - barW) / 2, y = H - padB - h;
+    const r = Math.min(4, barW / 2, h);
+    if (v > 0) g += `<path d="M${x},${H - padB} V${y + r} Q${x},${y} ${x + r},${y} H${x + barW - r} Q${x + barW},${y} ${x + barW},${y + r} V${H - padB} Z" fill="#3F51B5"/>`;
+    g += `<rect class="hit" data-k="${k}" x="${padL + i * bw}" y="${padT}" width="${bw}" height="${H - padB - padT}" fill="transparent"/>`;
+    if (i % every === 0) g += `<text x="${x + barW / 2}" y="${H - 6}" font-size="11" fill="#5C5750" text-anchor="middle">${k.slice(5)}</text>`;
+  });
+  g += `<line x1="${padL}" x2="${W}" y1="${H - padB}" y2="${H - padB}" stroke="#CFC5B4"/>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = g;
+  const tip = $("tip");
+  svg.querySelectorAll(".hit").forEach((r) => {
+    r.addEventListener("mousemove", (e) => { const a = agg[r.dataset.k]; tip.style.display = "block"; const box = $("chart").getBoundingClientRect(); tip.style.left = (e.clientX - box.left) + "px"; tip.style.top = (e.clientY - box.top) + "px"; tip.innerHTML = `<b>${r.dataset.k}</b><br>${a.v} visitors · ${a.p} page views · ${a.w} WhatsApp taps`; });
+    r.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+  });
+}
+
+const { data: { session } } = await sb.auth.getSession();
+session ? showApp() : showLogin();
+addEventListener("resize", () => { if (!$("app").hidden) load(); });
+</script>
+</body>
+</html>

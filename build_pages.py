@@ -1,0 +1,459 @@
+import os, sys
+OUT = sys.argv[1]
+WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.25.69-1.440 1.32-1.99 1.37-.51.05-.99.24-3.33-.69-2.82-1.11-4.6-3.99-4.74-4.18-.14-.18-1.13-1.5-1.13-2.87 0-1.36.71-2.03.97-2.31.25-.28.55-.35.74-.35h.53c.17 0 .4-.06.62.48.25.6.83 2.06.9 2.21.07.15.12.32.02.51-.09.18-.14.3-.28.46-.14.16-.29.36-.42.48-.14.14-.28.29-.12.57.16.28.72 1.19 1.55 1.930 1.06.95 1.96 1.24 2.24 1.38.28.14.44.12.6-.07.17-.19.69-.81.88-1.09.18-.28.37-.23.62-.14.25.09 1.6.76 1.88.9.28.14.46.21.53.32.07.12.07.67-.18 1.36z"/></svg>'
+WA_HI = "Hi Jusvin, I saw the TARANMOS website. I sell on Etsy/Instagram/WhatsApp and want to know more."
+WA_CHECK = "Hi Jusvin, I'd like a free store check. My shop link is: "
+
+def page(path, title, desc, body, active=""):
+    root = "../" * (path.count("/") + 1) if path else ""
+    canon = (path + "/") if path else ""
+    R = root
+    def cur(name): return ' aria-current="page"' if name == active else ''
+    html = f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://taranmos.com/og.png">
+<meta name="theme-color" content="#F8F4EC">
+<link rel="canonical" href="https://taranmos.com/{canon}">
+<link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{root}styles.css">
+</head>
+<body>
+<a class="sr" href="#main">Skip to content</a>
+<div class="thread"></div>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="{root}index.html">TARANMOS<i>.</i></a>
+    <nav class="top" aria-label="Main">
+      <a class="link" href="{root}services/index.html"{cur("services")}>Services</a>
+      <a class="link" href="{root}work/index.html"{cur("work")}>Work</a>
+      <a class="link" href="{root}index.html#pricing">Pricing</a>
+      <a class="link" href="{root}about/index.html"{cur("about")}>About</a>
+      <a class="btn btn-wa btn-sm" data-wa="{WA_HI}">{WA}WhatsApp us</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+{body}
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="logo" href="{root}index.html">TARANMOS<i>.</i></a><p>We build the systems small Indian brands run on: store, WhatsApp, orders, dashboards and custom tools.</p><p>Founder-led · Hindi · Punjabi · Gujarati · English</p></div>
+      <div><b style="color:#fff">Company</b><ul><li><a href="{root}services/index.html">Services</a></li><li><a href="{root}work/index.html">Work &amp; demo</a></li><li><a href="{root}index.html#pricing">Pricing</a></li><li><a href="{root}about/index.html">About</a></li></ul></div>
+      <div><b style="color:#fff">Get started</b><ul><li><a data-wa="{WA_CHECK}">WhatsApp: free store check</a></li><li><a href="{root}free-store-check/index.html">Free store check form</a></li><li><a href="{root}privacy/index.html">Privacy</a></li><li><a href="{root}terms/index.html">Terms</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© <span data-year></span> TARANMOS SOLUTIONS · Made in India</span><span>Founder-led · India</span></div>
+  </div>
+</footer>
+<a class="wa-float" aria-label="Chat on WhatsApp" data-wa="{WA_HI}">{WA.replace('currentColor','#fff')}</a>
+<script src="{root}site.js" defer></script>
+</body>
+</html>
+'''
+    full = os.path.join(OUT, path, "index.html") if path else os.path.join(OUT, "index.html")
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    html = html.replace("ROOT__", root)
+    open(full, "w").write(html)
+
+PIPE = '''
+<div class="pipe" aria-label="Demo: one order flows from store to dashboard to WhatsApp">
+  <div class="node"><span class="badge-demo">Demo</span><h4>1 · Your store</h4><p>Customer buys, from India or abroad.</p>
+    <div class="wcard"><div class="prod"><div class="swatch"></div><div><b>Chikan kurta</b><br><span class="mono">₹2,450</span><br><span style="color:#777;font-size:12px">Ships worldwide</span></div></div><div class="buy">Buy now</div></div>
+    <span class="pipe-link"></span></div>
+  <div class="node"><span class="badge-demo">Demo</span><h4>2 · Your dashboard</h4><p>Order lands in seconds. No notebook.</p>
+    <div class="wcard"><span style="color:#777">Today's revenue</span><div class="big">₹38,450</div>
+      <div class="mini fadein"><span>#1042 · Toronto</span><b style="color:#1F8A4C">New</b></div>
+      <div class="mini"><span>#1041 · Pune</span><span>Shipped</span></div></div>
+    <span class="pipe-link"></span></div>
+  <div class="node"><span class="badge-demo">Demo</span><h4>3 · Customer's WhatsApp</h4><p>Updates go out by themselves. Once, never twice.</p>
+    <div class="chat"><div class="bub">Hi Aisha 👋 Order <b>#1042</b> confirmed.</div><div class="bub">Your order has shipped 📦 <span style="color:#0a7cff">Track your parcel →</span></div></div></div>
+</div>'''
+
+HOME = f'''
+<section class="hero" id="hero">
+  <div class="wrap grid">
+    <div>
+      <p class="eyebrow">For Indian sellers who already sell</p>
+      <h1>You built the brand.<br>We build the <em>system</em> it runs on.</h1>
+      <p class="lead">Your own store, WhatsApp that updates customers by itself, and one place to see orders and money. Built around how you sell, live in 21 days.</p>
+      <div class="ctas">
+        <a class="btn btn-wa" data-wa="{WA_CHECK}">{WA}Free store check on WhatsApp</a>
+        <a class="btn btn-ghost" href="#how-it-runs">See it working ↓</a>
+      </div>
+      <div class="founder"><div class="av">J<!-- PHOTO: replace J with <img src="jusvin.jpg" alt="Jusvin"> --></div><div><b>Jusvin</b>, founder · answers WhatsApp personally<br>Hindi · Punjabi · Gujarati · English</div></div>
+      <div class="chips"><span class="chip">Online store</span><span class="chip">WhatsApp automation</span><span class="chip">Orders &amp; inventory</span><span class="chip">Dashboard</span><span class="chip">Custom tools</span></div>
+    </div>
+    <div class="stage" aria-label="Demo animation: an order arrives, the dashboard updates, and WhatsApp updates are sent">
+      <div class="dash">
+        <div class="top"><b style="color:var(--ink)">Today · Demo Textiles</b><span class="badge-demo">Demo</span></div>
+        <div class="kpis">
+          <div class="kpi"><small>Orders</small><div>14</div><span class="up">▲ live</span></div>
+          <div class="kpi"><small>Revenue</small><div>₹38,450</div></div>
+          <div class="kpi"><small>WA sent</small><div>27</div></div>
+        </div>
+        <div class="bars"><span style="height:35%"></span><span style="height:52%"></span><span style="height:44%"></span><span style="height:63%"></span><span style="height:58%"></span><span style="height:71%"></span><span></span></div>
+        <div class="orders">
+          <div class="orow new"><span><code>#1042</code> Chikan kurta · Toronto</span><span class="st">Shipped</span></div>
+          <div class="orow"><span><code>#1041</code> Silk dupatta · Pune</span><span class="st">Delivered</span></div>
+          <div class="orow"><span><code>#1040</code> Anarkali set · London</span><span class="st">Delivered</span></div>
+        </div>
+      </div>
+      <div class="phone"><div class="screen">
+        <div class="wabar"><div class="pic">DT</div><div><b>Demo Textiles</b><br><span style="opacity:.8;font-size:11px">Business account</span></div></div>
+        <div class="msgs">
+          <div class="bub b1">Hi Aisha 👋 Order <b>#1042</b> is confirmed. We'll message you when it ships.<small>10:41</small></div>
+          <div class="bub b2">Good news, your order has shipped 📦<span class="track">Track your parcel →</span><small>10:42</small></div>
+        </div>
+      </div></div>
+      <div class="live-tag"><span class="dot"></span>Live demo · not a real customer</div>
+    </div>
+  </div>
+</section>
+
+<div class="proof"><div class="wrap">
+  <span>Built on Shopify: you own it</span><span>Official WhatsApp Business platform</span><span>Your customer data stays yours</span><span>Fixed price, in writing</span><span>Talk to the founder, not a call centre</span>
+</div></div>
+
+<section class="block dark" id="how-it-runs">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">How it runs</p>
+      <h2>One order. Three places. <em>Zero typing.</em></h2>
+      <p class="lead">This is the system running on our demo textile store. Every client gets the same flow, shaped around their products.</p>
+    </div>
+    {PIPE}
+    <div class="pipe-foot"><span>Demo store built by TARANMOS · not a real customer</span><a class="btn btn-light btn-sm" href="ROOT__work/index.html">Watch the full demo →</a></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">The problem</p>
+      <h2>Your sales are real. The setup around them <em>isn't yours.</em></h2>
+    </div>
+    <div class="grid3">
+      <div class="card reveal"><div class="num">01</div><h3>The marketplace owns your buyer</h3><p>Every sale pays fees, and the customer belongs to the platform. You can't freely bring past buyers back for a new collection.</p></div>
+      <div class="card reveal"><div class="num">02</div><h3>Orders get lost in DMs</h3><p>Prices, UPI screenshots and addresses spread over a hundred chats. One slow reply and the buyer moves on.</p></div>
+      <div class="card reveal"><div class="num">03</div><h3>"Where is my order?" all day</h3><p>Typing tracking numbers one customer at a time takes hours you could spend making product.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Before and after</p>
+      <h2>Drag to see the difference.</h2>
+    </div>
+    <div class="ba reveal" style="--pos:50%">
+      <span class="ba-label l">Before</span><span class="ba-label r">After</span>
+      <div class="ba-pane ba-before">
+        <div class="mess">
+          <div>Hi, price of the blue kurta?</div><div>₹2,450 ma'am 🙏</div>
+          <div>Size L available? Ship to Canada?</div><div>Yes, sending details…</div>
+          <div>Paid. Screenshot attached</div><div>Which order was this? 😅</div>
+          <div>Any update on my order??</div>
+        </div>
+        <div class="note">Order book<br>Riya – L – paid? ✔<br>Aisha – Toronto – ship Mon<br>??? – screenshot – check</div>
+      </div>
+      <div class="ba-pane ba-after">
+        <div class="after-grid">
+          <div class="row"><span>Today's orders</span><b>14</b></div>
+          <div class="row"><span>#1042 · Aisha · Toronto</span><span class="pill-s ok">Paid · Shipped</span></div>
+          <div class="row"><span>#1041 · Riya · Pune</span><span class="pill-s ok">Delivered</span></div>
+          <div class="row"><span>WhatsApp updates sent</span><b>27 · auto</b></div>
+          <div class="row"><span>Low stock: Blue kurta L</span><span class="pill-s warn">2 left</span></div>
+        </div>
+      </div>
+      <div class="ba-handle"></div>
+      <label class="sr" for="ba-range">Compare before and after</label>
+      <input id="ba-range" type="range" min="0" max="100" value="50">
+    </div>
+  </div>
+</section>
+
+<section class="block" id="services">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">What we build</p>
+      <h2>Start with the store. <em>Add what your business needs.</em></h2>
+      <p class="lead">Every piece connects to the others, so information is typed once and shows up everywhere.</p>
+    </div>
+    <div class="bento">
+      <div class="tile wide reveal"><span class="tag">Start here</span><h3>Your own online store</h3><p>A Shopify store with your products, payments that work in India and abroad, and shipping rates by country.</p>
+        <div class="ui"><div class="ui-box"><div class="ui-row"><span>Checkout · UPI, cards, international</span><span class="pill-s ok">Live</span></div><div class="ui-row"><span>Shipping · India + international</span><span class="pill-s ok">Set</span></div></div></div></div>
+      <div class="tile wide reveal"><span class="tag">Most asked</span><h3>WhatsApp automation</h3><p>Order confirmed, shipped, delivered: customers get updates on WhatsApp automatically, with their consent.</p>
+        <div class="ui"><div class="ui-box"><div class="ui-row"><span>"Your order has shipped 📦"</span><span class="pill-s ok">Sent ✓✓</span></div><div class="ui-row"><span>Duplicate messages</span><b>0</b></div></div></div></div>
+      <div class="tile reveal"><span class="tag">Operations</span><h3>Orders &amp; inventory</h3><p>Every order and stock level in one list. Low-stock alerts before you oversell.</p></div>
+      <div class="tile reveal"><span class="tag">Clarity</span><h3>Business dashboard</h3><p>Today's orders, revenue and messages on one screen, on your phone.</p></div>
+      <div class="tile reveal"><span class="tag">Made for you</span><h3>Custom tools</h3><p>Invoices and GST, customer records, wholesale price lists, whatever your business runs on.</p></div>
+      <div class="tile wide later reveal"><span class="tag">After launch</span><h3>Meta ads, done properly</h3><p>Once the store converts, we run Instagram and Facebook ads on a monthly plan. You pay ad spend directly to Meta, never through us.</p></div>
+      <div class="tile wide reveal" style="justify-content:center"><h3>Not sure what you need?</h3><p>Send your shop link. We'll tell you the one thing worth fixing first, free.</p><div style="margin-top:10px"><a class="btn btn-wa btn-sm" data-wa="{WA_CHECK}">{WA}Ask on WhatsApp</a></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block alt" id="examples">
+  <div class="wrap" data-tabs>
+    <div class="section-head reveal">
+      <p class="eyebrow">Built around you</p>
+      <h2>Same system. <em>Shaped to how you sell.</em></h2>
+      <p class="lead">Three example sellers (illustrations, not clients) and what we'd build for each.</p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true">Etsy jewellery seller</button>
+      <button class="tab" role="tab" aria-selected="false">Instagram kurti brand</button>
+      <button class="tab" role="tab" aria-selected="false">WhatsApp pickle seller</button>
+    </div>
+    <div class="ex on">
+      <div class="who"><small>Example · Jaipur</small><h3>Sells silver jewellery on Etsy, mostly to the US</h3><ul><li>Pays marketplace fees on every sale</li><li>Can't freely contact repeat buyers</li><li>No store of their own</li></ul></div>
+      <div class="sysflow">
+        <div class="sys"><div class="ic">1</div><div><b>Own store with USD pricing</b><span>Etsy stays open; repeat buyers get a reason to order direct.</span></div></div>
+        <div class="sys"><div class="ic">2</div><div><b>International shipping + tracking</b><span>Rates by country, tracking sent automatically.</span></div></div>
+        <div class="sys"><div class="ic">3</div><div><b>Customer list you own</b><span>New-collection messages to past buyers who opted in.</span></div></div>
+      </div>
+    </div>
+    <div class="ex">
+      <div class="who"><small>Example · Lucknow</small><h3>Sells chikankari kurtis through Instagram DMs</h3><ul><li>Every order typed by hand in DMs</li><li>Payment screenshots get mixed up</li><li>"Is my order shipped?" all day</li></ul></div>
+      <div class="sysflow">
+        <div class="sys"><div class="ic">1</div><div><b>Store linked from Instagram bio</b><span>Followers order and pay in one go.</span></div></div>
+        <div class="sys"><div class="ic">2</div><div><b>WhatsApp updates on every order</b><span>Confirmed, shipped, delivered: sent by themselves.</span></div></div>
+        <div class="sys"><div class="ic">3</div><div><b>Size-wise stock tracking</b><span>No more selling a size that's out of stock.</span></div></div>
+      </div>
+    </div>
+    <div class="ex">
+      <div class="who"><small>Example · Andhra Pradesh</small><h3>Sells homemade pickles over WhatsApp</h3><ul><li>Orders and UPI on WhatsApp only</li><li>Some products can't be shipped to some countries</li><li>No record of who ordered what</li></ul></div>
+      <div class="sysflow">
+        <div class="sys"><div class="ic">1</div><div><b>Simple store with country rules</b><span>Products that can't go abroad are blocked at checkout.</span></div></div>
+        <div class="sys"><div class="ic">2</div><div><b>Order list + invoices</b><span>Every order recorded, GST invoice made automatically.</span></div></div>
+        <div class="sys"><div class="ic">3</div><div><b>WhatsApp order updates</b><span>Customers stop asking; you stop typing.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="process">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">How we work</p>
+      <h2>Live in 21 days. <em>You keep selling the whole time.</em></h2>
+    </div>
+    <div class="timeline"><span class="fill"></span>
+      <div class="tstep"><div class="when">Day 0</div><h3>Free store check</h3><p>Send your link. Get a short video of what's costing you sales.</p></div>
+      <div class="tstep"><div class="when">Day 1–3</div><h3>Plan &amp; fixed price</h3><p>A 15-minute call, then scope and price in writing.</p></div>
+      <div class="tstep"><div class="when">Day 4–18</div><h3>We build</h3><p>Store, WhatsApp, orders, dashboard. You approve each part.</p></div>
+      <div class="tstep"><div class="when">Day 19–21</div><h3>Test order, launch</h3><p>We place a real test order together, then you go live.</p></div>
+      <div class="tstep"><div class="when">After</div><h3>30 days of support</h3><p>Fixes and small changes included. Ads only if it makes sense.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block alt" id="pricing">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Pricing</p>
+      <h2>A fixed price, <em>written down before we start.</em></h2>
+      <p class="lead">Shopify's own plan and any ad spend are paid by you directly, never through us.</p>
+    </div>
+    <div class="price-grid">
+      <div class="plan reveal"><h3>Starter</h3><span class="from">one-time setup, from</span><div class="amt"><span class="ph">₹[X]</span></div><p style="color:var(--muted);margin:0">Your own store and WhatsApp updates.</p>
+        <ul class="ticks"><li>Shopify store, up to <span class="ph">[N]</span> products</li><li>Payments in India &amp; abroad</li><li>WhatsApp order &amp; shipping updates</li><li>30 days of fixes</li></ul>
+        <a class="btn btn-ghost" data-wa="Hi Jusvin, I'm interested in the Starter package. My shop link is: ">Ask about Starter</a></div>
+      <div class="plan featured reveal"><h3>Growth</h3><span class="from">one-time setup, from</span><div class="amt"><span class="ph">₹[Y]</span></div><p style="color:var(--muted);margin:0">Store plus the system to run it.</p>
+        <ul class="ticks"><li>Everything in Starter</li><li>Orders &amp; inventory</li><li>Business dashboard</li><li>Shipping &amp; courier set up</li></ul>
+        <a class="btn btn-wa" data-wa="Hi Jusvin, I'm interested in the Growth package. My shop link is: ">{WA}Ask about Growth</a></div>
+      <div class="plan reveal"><h3>Custom</h3><span class="from">priced after a call</span><div class="amt">Let's talk</div><p style="color:var(--muted);margin:0">Tools built for your exact business.</p>
+        <ul class="ticks"><li>Invoices &amp; GST</li><li>Customer records (CRM)</li><li>Wholesale / B2B price lists</li><li>Monthly ads management</li></ul>
+        <a class="btn btn-ghost" data-wa="Hi Jusvin, I need something custom for my business. Here's what I do: ">Describe what you need</a></div>
+    </div>
+
+    <form class="est reveal" id="estimator" onsubmit="return false">
+      <fieldset>
+        <legend>Build your system</legend>
+        <label class="opt"><input type="checkbox" value="store" data-label="Store" checked> Online store <small>start here</small></label>
+        <label class="opt"><input type="checkbox" value="whatsapp" data-label="WhatsApp" checked> WhatsApp automation</label>
+        <label class="opt"><input type="checkbox" value="orders" data-label="Orders &amp; inventory"> Orders &amp; inventory</label>
+        <label class="opt"><input type="checkbox" value="dashboard" data-label="Dashboard"> Business dashboard</label>
+        <label class="opt"><input type="checkbox" value="custom" data-label="Custom tool"> A custom tool (invoices, CRM…)</label>
+      </fieldset>
+      <div class="est-out" aria-live="polite">
+        <small style="color:#C3C9E6">Estimated one-time setup</small>
+        <div class="range" id="est-range">–</div>
+        <p id="est-list"></p>
+        <p>A rough range, not a quote. Your final price is fixed in writing after a 15-minute call.</p>
+        <a class="btn btn-wa" id="est-wa" href="#" target="_blank" rel="noopener">{WA}Send this to Jusvin</a>
+      </div>
+    </form>
+
+    <div class="promise reveal"><div class="seal">50</div><p><strong>Pay <span class="ph">50%</span> to start. Pay the rest only when your store is live and a test order has gone through.</strong> We're a new agency, so we take the risk, not you.</p></div>
+  </div>
+</section>
+
+<section class="block" id="founder">
+  <div class="wrap founder-block">
+    <div class="portrait reveal">J<!-- PHOTO: replace J with <img src="jusvin.jpg" alt="Jusvin, founder of TARANMOS"> --><span class="cap">Jusvin · founder</span></div>
+    <div class="reveal">
+      <p class="eyebrow">Who you'll talk to</p>
+      <blockquote>"I'll look at your shop myself and tell you what's costing you sales, in your language. If we're not the right fit, I'll say so."</blockquote>
+      <p style="color:var(--muted)">TARANMOS is a four-person team from India building for Indian sellers. You deal with the founder from the first message to launch day, no account managers in between.</p>
+      <div class="team"><span>Jusvin · founder &amp; your contact</span><span>+ a team of three builders</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="wrap" style="max-width:820px">
+    <div class="section-head center reveal"><p class="eyebrow">Questions</p><h2>Things sellers ask us</h2></div>
+    <details><summary>Do I have to stop selling on Etsy or Instagram?</summary><p>No. Keep them running. Your own store is where repeat buyers and followers can order directly, without marketplace fees on every sale.</p></details>
+    <details><summary>Will my own store get traffic?</summary><p>Honestly, not by magic. At first, traffic comes from people who already know you: followers, past buyers and WhatsApp contacts. We make it easy for them to order.</p></details>
+    <details><summary>Who owns the store and the data?</summary><p>You do. It's on your own Shopify account. If you stop working with us, the store, products and customer list stay with you.</p></details>
+    <details><summary>Can customers abroad pay and get updates?</summary><p>Yes. We set up international payments and shipping rates, and WhatsApp updates reach customers in other countries too.</p></details>
+    <details><summary>Will WhatsApp messages cost me money?</summary><p>Meta charges small per-message fees for some business messages. We show you the expected cost before launch, and you pay Meta directly.</p></details>
+    <details><summary>I don't have time to learn software.</summary><p>That's the point. Orders arrive in one place and updates go out by themselves. We walk you through everything on a call, in your language.</p></details>
+    <details><summary>Why trust a new agency?</summary><p>Fair question. You talk to the founder, the price is fixed in writing, and you pay the second half only after launch. Watch the demo to see the system working first.</p></details>
+    <details><summary>What if I want changes later?</summary><p>The first 30 days of fixes are included. After that, small changes are charged by the task, and you always get the price before we start.</p></details>
+  </div>
+</section>
+
+<section class="block" id="final-cta">
+  <div class="wrap">
+    <div class="final reveal">
+      <h2>Send your shop link.<br><em>Get a free 60-second store check.</em></h2>
+      <p class="lead" style="margin:0 auto;max-width:52ch">Within 48 hours you get a short video of the three things we'd fix first. No pitch unless you ask.</p>
+      <div class="ctas"><a class="btn btn-wa" data-wa="{WA_CHECK}">{WA}Free store check on WhatsApp</a><a class="btn btn-ghost" href="ROOT__free-store-check/index.html">Prefer a form?</a></div>
+    </div>
+  </div>
+</section>
+'''
+
+SERVICES = f'''
+<section class="block">
+  <div class="wrap">
+    <div class="section-head"><p class="eyebrow">Services</p><h1>Everything your business runs on, <em>connected.</em></h1><p class="lead">Start with one piece. Add the rest when it makes sense. Every service connects to the others.</p></div>
+    <div class="grid2">
+      <div class="card" id="store"><span class="badge-demo" style="background:var(--indigo-soft);color:var(--indigo)">Start here</span><h3 style="margin-top:12px">Online store</h3><p>A Shopify store on your own account: product pages, size and colour options, payments in India and abroad, shipping rates by country, and a checkout that works on phones. Etsy and Instagram keep running alongside it.</p></div>
+      <div class="card" id="whatsapp"><h3>WhatsApp automation</h3><p>Order confirmed, shipped with tracking, delivered: sent automatically through the official WhatsApp Business platform, only to customers who opted in. Built so the same message never goes out twice.</p></div>
+      <div class="card" id="operations"><h3>Orders &amp; inventory</h3><p>Every order in one list, whatever channel it came from. Stock levels by size and colour, low-stock alerts, and no more overselling.</p></div>
+      <div class="card" id="dashboard"><h3>Business dashboard</h3><p>Today's orders, revenue, messages sent and what's waiting to ship, on one screen that works on your phone.</p></div>
+      <div class="card" id="custom"><h3>Custom tools</h3><p>Invoices and GST, customer records, wholesale price lists, export rules by country. If your business does it by hand today, we can probably build it.</p></div>
+      <div class="card" id="growth"><h3>Meta ads (after launch)</h3><p>When the store is converting, we run Instagram and Facebook ads on a monthly plan. Ad spend is paid by you directly to Meta.</p></div>
+    </div>
+    <div class="final" style="margin-top:48px"><h2>Not sure where to start?</h2><p class="lead" style="margin:0 auto">Send your shop link. We'll tell you the first thing worth fixing, free.</p><div class="ctas"><a class="btn btn-wa" data-wa="{WA_CHECK}">{WA}Free store check on WhatsApp</a></div></div>
+  </div>
+</section>
+'''
+
+WORK = f'''
+<section class="block">
+  <div class="wrap">
+    <div class="section-head"><span class="badge-demo">Demo store, not a client</span><h1 style="margin-top:14px">The full system, running on a <em>demo textile store.</em></h1><p class="lead">We're building a sample ethnic-wear store to show exactly how everything connects. The brand, products and orders are test data. Real client work will appear here with the client's permission.</p></div>
+  </div>
+</section>
+<section class="block dark">
+  <div class="wrap">
+    <div style="aspect-ratio:16/9;max-width:900px;margin:0 auto 48px;border-radius:24px;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 14px,transparent 14px 28px);text-align:center;padding:20px"><span>60-second demo video<br><small style="color:#C3C9E6">Recording in December: store order → dashboard → WhatsApp</small></span></div>
+    {PIPE}
+  </div>
+</section>
+<section class="block">
+  <div class="wrap" style="text-align:center"><h2>Want this for your shop?</h2><div class="ctas" style="justify-content:center"><a class="btn btn-wa" data-wa="Hi Jusvin, I saw the demo. Can this work for my shop? My link is: ">{WA}Can this work for my shop?</a></div></div>
+</section>
+'''
+
+ABOUT = f'''
+<section class="block">
+  <div class="wrap founder-block">
+    <div class="portrait">J<span class="cap">Jusvin · founder</span></div>
+    <div>
+      <p class="eyebrow">About TARANMOS</p>
+      <h1>Indian sellers deserve <em>real systems</em>, not just Instagram pages.</h1>
+      <p class="lead">We're a four-person team from India. We started TARANMOS because we kept seeing talented makers with real sales running their whole business from a phone full of DMs.</p>
+      <p style="color:var(--muted)">We build the store, the WhatsApp updates and the tools behind them, and we explain everything in Hindi, Punjabi, Gujarati or English. You talk to the founder from the first message to launch day.</p>
+      <h3 style="margin-top:28px">How we work</h3>
+      <ul class="ticks"><li>Fixed price, written before we start</li><li>You own everything: store, data, customer list</li><li>Every demo is labelled; we never fake results</li><li>Second payment only after launch</li></ul>
+      <a class="btn btn-wa" data-wa="{WA_HI}">{WA}Talk to Jusvin</a>
+    </div>
+  </div>
+</section>
+'''
+
+FORM = f'''
+<section class="block">
+  <div class="wrap" style="max-width:660px">
+    <p class="eyebrow">Free, no obligation</p>
+    <h1>Free 60-second <em>store check</em></h1>
+    <p class="lead">Tell us where you sell. Within 48 hours you get a short screen-recorded video of the three things we'd fix first. Rather chat? <a data-wa="{WA_CHECK}">Message us on WhatsApp</a>.</p>
+    <form class="lead-form" style="margin-top:28px" action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value="">
+      <input type="hidden" name="subject" value="New free store check request · TARANMOS website">
+      <input type="hidden" name="from_name" value="TARANMOS website">
+      <input type="hidden" name="redirect" value="" id="redirect">
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+      <label>Your name <input name="name" required autocomplete="name"></label>
+      <label>Shop or Instagram link <span class="hint">Etsy shop, Instagram page, or current website</span><input name="shop_link" type="url" required placeholder="https://"></label>
+      <label>WhatsApp number <input name="whatsapp" type="tel" required placeholder="+91" autocomplete="tel"></label>
+      <label>Email <span class="hint">optional</span><input name="email" type="email" autocomplete="email"></label>
+      <label>Roughly how many orders a month?<select name="monthly_orders" required><option value="">Choose one</option><option>Under 20</option><option>20–50</option><option>50–150</option><option>150+</option></select></label>
+      <label>What would help most?<select name="interest"><option>Own online store</option><option>WhatsApp order updates</option><option>Orders &amp; inventory</option><option>Something custom</option><option>Not sure yet</option></select></label>
+      <label class="consent"><input type="checkbox" name="consent" value="yes" required> I agree that TARANMOS may contact me on WhatsApp or email about this request. I can ask for my details to be deleted at any time (see <a href="ROOT__privacy/index.html">Privacy</a>).</label>
+      <button class="btn btn-wa" type="submit">Send my request</button>
+    </form>
+  </div>
+</section>
+'''
+
+THANKS = '''
+<section class="block"><div class="wrap" style="max-width:640px;text-align:center">
+<h1>Got it. <em>Thank you.</em></h1><p class="lead" style="margin:0 auto">Jusvin will look at your shop and send your store check within 48 hours, on WhatsApp.</p>
+<div class="ctas" style="justify-content:center"><a class="btn btn-ghost" href="ROOT__work/index.html">Watch the demo meanwhile</a></div></div></section>
+'''
+
+PRIVACY = '''
+<section class="block"><div class="wrap prose">
+<h1>Privacy</h1>
+<p>Last updated: 6 December 2026. This page explains, in plain language, what TARANMOS SOLUTIONS collects through this website and what we do with it.</p>
+<h2>What we collect</h2><p>Only what you type into the free store check form: your name, shop or Instagram link, WhatsApp number, email (optional), rough monthly orders and what you need help with. If you message us on WhatsApp, we see your number and messages there.</p>
+<p>We count visits with our own privacy-friendly analytics: which page was opened, which button was tapped, the type of device, the browser language and time zone, and the website you came from. We do not use cookies and do not store your name, phone number, email or IP address with these counts.</p>
+<h2>Why we collect it</h2><p>To prepare your free store check and reply to you. We don't sell or rent your details, and we don't add you to bulk marketing lists.</p>
+<h2>Who handles it</h2><p>Form entries are delivered to our email by Web3Forms, a form service. The site is hosted on Cloudflare. Only the TARANMOS team sees your details.</p>
+<h2>Your consent and your rights</h2><p>You give consent by ticking the box on the form. You can withdraw it at any time, just as easily: message us on WhatsApp or email and ask us to delete your details, and we will. You can also ask what we hold about you. This follows India's Digital Personal Data Protection Act, 2023.</p>
+<h2>How long we keep it</h2><p>If we don't end up working together, we delete your form details within 12 months, or sooner if you ask.</p>
+<h2>Contact</h2><p>Jusvin, TARANMOS SOLUTIONS · <a data-wa="Hi, I have a privacy request about my details.">WhatsApp</a> · <a href="mailto:hello@taranmos.com">hello@taranmos.com</a></p>
+</div></section>
+'''
+
+TERMS = '''
+<section class="block"><div class="wrap prose">
+<h1>Terms</h1>
+<p>Last updated: 6 December 2026. A short summary of how we work. Your project's written scope and price, signed before work starts, is what counts.</p>
+<h2>Scope and price</h2><p>Every project gets a written scope and a fixed price before we begin. Anything outside the scope is quoted separately before we do it.</p>
+<h2>Payments</h2><p>A first payment of <span class="ph">50%</span> starts the work. The remaining amount is due when your store is live and a test order has gone through.</p>
+<h2>What you pay others directly</h2><p>Your Shopify plan, payment gateway fees, courier charges, WhatsApp message fees from Meta, and any ad spend are paid by you directly to those companies.</p>
+<h2>Ownership</h2><p>Your store, products, content and customer data belong to you. Accounts are created in your name.</p>
+<h2>Support</h2><p>Fixes for problems in what we built are included for 30 days after launch.</p>
+<p class="ph">Have these terms reviewed by a CA or lawyer before your first paying client.</p>
+</div></section>
+'''
+
+page("", "TARANMOS SOLUTIONS · We build the systems small Indian brands run on", "Your own online store, automatic WhatsApp order updates, orders, dashboards and custom tools for Indian sellers. Live in 21 days. Free store check.", HOME)
+page("services", "Services · TARANMOS SOLUTIONS", "Online store, WhatsApp automation, orders and inventory, dashboards, custom tools and Meta ads for Indian sellers.", SERVICES, "services")
+page("work", "Work & demo · TARANMOS SOLUTIONS", "See the TARANMOS system running on a demo textile store: order, dashboard, WhatsApp update.", WORK, "work")
+page("about", "About · TARANMOS SOLUTIONS", "A four-person, founder-led team from India building systems for Indian sellers.", ABOUT, "about")
+page("free-store-check", "Free store check · TARANMOS SOLUTIONS", "Send your Etsy or Instagram link and get a free 60-second video of three things costing you sales.", FORM)
+page("thanks", "Thank you · TARANMOS SOLUTIONS", "We got your request.", THANKS)
+page("privacy", "Privacy · TARANMOS SOLUTIONS", "How TARANMOS SOLUTIONS handles your details.", PRIVACY)
+page("terms", "Terms · TARANMOS SOLUTIONS", "How TARANMOS SOLUTIONS works: scope, payments, ownership.", TERMS)
+open(os.path.join(OUT, "_redirects"), "w").write("/demo /work/ 301\n/demo/ /work/ 301\n")
+print("built")
