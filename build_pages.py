@@ -430,7 +430,7 @@ PRIVACY = '''
 <h2>Who handles it</h2><p>Form entries are delivered to our email by Web3Forms, a form service. The site is hosted on Cloudflare. Only the TARANMOS team sees your details.</p>
 <h2>Your consent and your rights</h2><p>You give consent by ticking the box on the form. You can withdraw it at any time, just as easily: message us on WhatsApp or email and ask us to delete your details, and we will. You can also ask what we hold about you. This follows India's Digital Personal Data Protection Act, 2023.</p>
 <h2>How long we keep it</h2><p>If we don't end up working together, we delete your form details within 12 months, or sooner if you ask.</p>
-<h2>Contact</h2><p>Jusvin, TARANMOS SOLUTIONS · <a data-wa="Hi, I have a privacy request about my details.">WhatsApp</a> · <a href="mailto:hello@taranmos.com">hello@taranmos.com</a></p>
+<h2>Contact</h2><p>Jusvin, TARANMOS SOLUTIONS · <a data-wa="Hi, I have a privacy request about my details.">WhatsApp</a> · <a href="mailto:help@taranmos.com">help@taranmos.com</a></p>
 </div></section>
 '''
 
