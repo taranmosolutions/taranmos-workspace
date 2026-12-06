@@ -402,12 +402,12 @@ FORM = f'''
       <input type="hidden" name="redirect" value="" id="redirect">
       <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
       <label>Your name <input name="name" required autocomplete="name"></label>
-      <label>Shop or Instagram link <span class="hint">Etsy shop, Instagram page, or current website</span><input name="shop_link" type="url" required placeholder="https://"></label>
+      <label>Shop or Instagram link <span class="hint">Etsy shop, Instagram page, or current website</span><input name="shop_link" type="text" required minlength="3" autocomplete="url" placeholder="etsy.com/shop/yourshop or @yourinstagram"></label>
       <label>WhatsApp number <input name="whatsapp" type="tel" required placeholder="+91" autocomplete="tel"></label>
       <label>Email <span class="hint">optional</span><input name="email" type="email" autocomplete="email"></label>
       <label>Roughly how many orders a month?<select name="monthly_orders" required><option value="">Choose one</option><option>Under 20</option><option>20–50</option><option>50–150</option><option>150+</option></select></label>
       <label>What would help most?<select name="interest"><option>Own online store</option><option>WhatsApp order updates</option><option>Orders &amp; inventory</option><option>Something custom</option><option>Not sure yet</option></select></label>
-      <label class="consent"><input type="checkbox" name="consent" value="yes" required> I agree that TARANMOS may contact me on WhatsApp or email about this request. I can ask for my details to be deleted at any time (see <a href="ROOT__privacy/index.html">Privacy</a>).</label>
+      <label class="consent"><input type="checkbox" name="consent" value="yes" required> <span>I agree that TARANMOS may contact me on WhatsApp or email about this request. I can ask for my details to be deleted at any time (see <a href="ROOT__privacy/index.html">Privacy</a>).</span></label>
       <button class="btn btn-wa" type="submit">Send my request</button>
     </form>
   </div>
