@@ -11,9 +11,21 @@ function ackText(first) {
 
 Thank you for writing to TARANMOS SOLUTIONS. Your message has reached our team, and Jusvin, our founder, will reply personally within 24 hours (usually the same day).
 
+TARANMOS: TAKING INDIAN SELLERS INTO THE FUTURE OF COMMERCE
+
+OUR STORY
+India's small sellers make some of the best products anywhere, yet most of them still run their business on chats, notebooks and guesswork. TARANMOS was started to change that. We are a four-person, founder-led team from India, and we build the systems that let a small brand work like a big one: a proper online store, orders that update themselves, WhatsApp messages that go out on time, and a dashboard that shows what is really selling.
+
+WHAT WE BUILD
+- Online store that you own
+- WhatsApp updates and automation
+- Orders and inventory in one place
+- Dashboards that show what's selling
+- Custom tools for how you work
+
 WHAT HAPPENS NEXT
-1. We read your message and look at your shop, if you shared a link.
-2. Jusvin replies with clear next steps or questions, in Hindi, Punjabi, Gujarati or English.
+1. We review your message, and your shop if you shared a link.
+2. Jusvin replies personally, in Hindi, Punjabi, Gujarati or English.
 3. If we're a fit, you get a fixed price in writing before any work starts.
 
 WHILE YOU WAIT
@@ -21,14 +33,11 @@ WHILE YOU WAIT
 - See the demo: https://taranmos.com/work/
 - Faster on WhatsApp: https://wa.me/919582730900
 
-YOUR TEAM
-Jusvin, founder and your single point of contact, with a team of three builders behind every project.
-
 Warm regards,
-Team TARANMOS
+Jusvin and Team TARANMOS
 TARANMOS SOLUTIONS · taranmos.com · Made in India
 
-This is an automatic confirmation that we received your email. Simply reply to this email to add anything; it goes to the same team.`;
+This is an automatic confirmation that we received your email. Reply to add anything; it reaches the same team.`;
 }
 
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
@@ -36,45 +45,79 @@ function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 function ackHtml(first) {
   const F = "font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
   const SERIF = "font-family:Georgia,'Times New Roman',serif";
-  const step = (n, t, d) => `<tr><td valign="top" style="padding:0 14px 16px 0;width:34px"><div style="width:30px;height:30px;line-height:30px;border-radius:15px;background:#FFF3E2;color:#B5650A;text-align:center;font-weight:700;${F};font-size:14px">${n}</div></td><td valign="top" style="padding:0 0 16px 0;${F};font-size:15px;line-height:1.55;color:#14131A"><b>${t}</b><br><span style="color:#5C5750">${d}</span></td></tr>`;
-  const btn = (href, label, bg, fg, border) => `<a href="${href}" style="display:inline-block;padding:12px 20px;margin:0 8px 10px 0;border-radius:999px;background:${bg};color:${fg};border:1.5px solid ${border};${F};font-size:14px;font-weight:600;text-decoration:none">${label}</a>`;
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>We received your message</title></head>
+  const LABEL = `${F};font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase`;
+  const step = (n, t, d) => `<td class="col3" valign="top" width="33%" style="padding:0 10px 0 0"><div style="width:30px;height:30px;line-height:30px;border-radius:15px;background:#FFF3E2;color:#B5650A;text-align:center;font-weight:700;${F};font-size:14px;margin-bottom:10px">${n}</div><div style="${F};font-size:15px;line-height:1.5;color:#14131A;padding-bottom:16px"><b>${t}</b><br><span style="color:#5C5750">${d}</span></div></td>`;
+  const build = (t) => `<tr><td valign="top" style="padding:0 10px 9px 0;width:14px;color:#E8891C;${F};font-size:15px;line-height:1.5">&#9670;</td><td style="padding:0 0 9px 0;${F};font-size:15px;line-height:1.5;color:#ffffff">${t}</td></tr>`;
+  const btn = (href, label, bg, fg, border) => `<a href="${href}" style="display:inline-block;padding:12px 22px;margin:0 8px 10px 0;border-radius:999px;background:${bg};color:${fg};border:1.5px solid ${border};${F};font-size:14px;font-weight:600;text-decoration:none">${label}</a>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>We received your message</title>
+<style>
+@media only screen and (max-width:640px){
+  .col2,.col3{display:block!important;width:100%!important;padding:0 0 18px 0!important}
+  .pad{padding-left:22px!important;padding-right:22px!important}
+  .hero h1{font-size:24px!important}
+  .nob{border-left:0!important;padding-left:0!important}
+}
+</style></head>
 <body style="margin:0;padding:0;background:#F8F4EC">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">Got it. Jusvin will reply personally within 24 hours.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F8F4EC"><tr><td align="center" style="padding:28px 12px">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #E4DACB;border-radius:16px;overflow:hidden">
+<table role="presentation" width="760" cellpadding="0" cellspacing="0" style="width:100%;max-width:760px;background:#ffffff;border:1px solid #E4DACB;border-radius:16px;overflow:hidden">
   <tr><td style="height:6px;line-height:6px;font-size:0;background:#E8891C">&nbsp;</td></tr>
-  <tr><td style="background:#1B2559;padding:26px 32px">
-    <div style="${SERIF};font-size:24px;font-weight:700;letter-spacing:3px;color:#ffffff">TARANMOS<span style="color:#E8891C">.</span></div>
-    <div style="${F};font-size:13px;color:#C9CEE6;margin-top:4px;letter-spacing:.3px">Systems for Indian sellers · Store · WhatsApp · Orders · Dashboards</div>
-  </td></tr>
-  <tr><td style="padding:32px 32px 8px 32px">
-    <div style="${F};font-size:12px;font-weight:700;letter-spacing:1.5px;color:#E8891C;text-transform:uppercase">Message received</div>
-    <h1 style="margin:8px 0 14px 0;${SERIF};font-size:26px;line-height:1.25;color:#14131A;font-weight:700">Thank you, ${esc(first || "and welcome")}. We're on it.</h1>
-    <p style="margin:0 0 22px 0;${F};font-size:16px;line-height:1.6;color:#14131A">Your message has reached the TARANMOS team. <b>Jusvin, our founder, will reply personally within 24 hours</b>, usually the same day.</p>
-  </td></tr>
-  <tr><td style="padding:0 32px"><div style="border-top:1px solid #E4DACB;height:1px;line-height:1px;font-size:0">&nbsp;</div></td></tr>
-  <tr><td style="padding:24px 32px 8px 32px">
-    <div style="${F};font-size:13px;font-weight:700;letter-spacing:1px;color:#1B2559;text-transform:uppercase;margin-bottom:16px">What happens next</div>
-    <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-      ${step(1, "We review your message", "and look at your shop, if you shared a link.")}
-      ${step(2, "Jusvin replies personally", "with clear next steps, in Hindi, Punjabi, Gujarati or English.")}
-      ${step(3, "A fixed price, in writing", "before any work starts. No surprises.")}
-    </table>
-  </td></tr>
-  <tr><td style="padding:4px 32px 24px 32px">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1EADF;border-radius:12px"><tr>
-      <td valign="middle" style="padding:18px 0 18px 18px;width:56px"><div style="width:48px;height:48px;line-height:48px;border-radius:24px;background:#1B2559;color:#ffffff;text-align:center;${SERIF};font-size:22px;font-weight:700">J</div></td>
-      <td valign="middle" style="padding:18px;${F};font-size:14px;line-height:1.55;color:#14131A"><b style="font-size:15px">Your team at TARANMOS</b><br>Jusvin, founder and your single point of contact, backed by a team of three builders on every project.</td>
+  <tr><td class="pad hero" style="background:#1B2559;padding:34px 40px 36px 40px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+      <td class="col2" valign="middle" width="58%" style="padding-right:24px">
+        <div style="${SERIF};font-size:22px;font-weight:700;letter-spacing:3px;color:#ffffff">TARANMOS<span style="color:#E8891C">.</span></div>
+        <h1 style="margin:16px 0 0 0;${SERIF};font-size:30px;line-height:1.2;color:#ffffff;font-weight:700">Taking Indian sellers into the future of commerce.</h1>
+      </td>
+      <td class="col2 nob" valign="middle" width="42%" style="border-left:1px solid #3A4479;padding-left:24px">
+        <div style="${LABEL};color:#E8891C">Message received</div>
+        <div style="${F};font-size:15px;line-height:1.6;color:#DDE1F2;margin-top:8px">Thank you, <b style="color:#ffffff">${esc(first || "and welcome")}</b>. Jusvin, our founder, will reply <b style="color:#ffffff">personally within 24 hours</b>, usually the same day.</div>
+      </td>
     </tr></table>
   </td></tr>
-  <tr><td style="padding:0 32px 22px 32px">
-    <div style="${F};font-size:13px;font-weight:700;letter-spacing:1px;color:#1B2559;text-transform:uppercase;margin-bottom:12px">While you wait</div>
-    ${btn("https://taranmos.com/free-store-check/", "Get a free store check", "#1B2559", "#ffffff", "#1B2559")}${btn("https://wa.me/919582730900", "Chat on WhatsApp", "#1F8A4C", "#ffffff", "#1F8A4C")}${btn("https://taranmos.com/work/", "See the demo", "#ffffff", "#14131A", "#14131A")}
+  <tr><td class="pad" style="padding:34px 40px 10px 40px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+      <td class="col2" valign="top" width="56%" style="padding-right:28px">
+        <div style="${LABEL};color:#E8891C">Our story</div>
+        <h2 style="margin:8px 0 12px 0;${SERIF};font-size:22px;line-height:1.3;color:#14131A">Great products deserve great systems.</h2>
+        <p style="margin:0 0 12px 0;${F};font-size:15px;line-height:1.65;color:#14131A">India's small sellers make some of the best products anywhere, yet most still run their business on chats, notebooks and guesswork. TARANMOS was started to change that.</p>
+        <p style="margin:0;${F};font-size:15px;line-height:1.65;color:#5C5750">We are a four-person, founder-led team from India. We build the systems that let a small brand work like a big one, and we explain every step in your language.</p>
+      </td>
+      <td class="col2" valign="top" width="44%">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#1B2559;border-radius:14px"><tr><td style="padding:22px 22px 14px 22px">
+          <div style="${LABEL};color:#E8891C;margin-bottom:14px">What we build</div>
+          <table role="presentation" cellpadding="0" cellspacing="0">
+            ${build("Online store that you own")}${build("WhatsApp updates &amp; automation")}${build("Orders &amp; inventory in one place")}${build("Dashboards that show what's selling")}${build("Custom tools for how you work")}
+          </table>
+        </td></tr></table>
+      </td>
+    </tr></table>
   </td></tr>
-  <tr><td style="padding:0 32px 28px 32px;${F};font-size:15px;line-height:1.6;color:#14131A">Warm regards,<br><b>Team TARANMOS</b></td></tr>
-  <tr><td style="background:#0E1330;padding:20px 32px;${F};font-size:12px;line-height:1.7;color:#AEB4D3">
-    <b style="color:#ffffff">TARANMOS SOLUTIONS</b> · Made in India<br>
+  <tr><td class="pad" style="padding:22px 40px 0 40px"><div style="border-top:1px solid #E4DACB;height:1px;line-height:1px;font-size:0">&nbsp;</div></td></tr>
+  <tr><td class="pad" style="padding:26px 40px 10px 40px">
+    <div style="${LABEL};color:#1B2559;margin-bottom:16px">What happens next</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+      ${step(1, "We review your message", "and your shop, if you shared a link.")}
+      ${step(2, "Jusvin replies personally", "in Hindi, Punjabi, Gujarati or English.")}
+      ${step(3, "A fixed price, in writing", "before any work starts. No surprises.")}
+    </tr></table>
+  </td></tr>
+  <tr><td class="pad" style="padding:6px 40px 30px 40px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1EADF;border-radius:14px"><tr>
+      <td class="col2" valign="middle" width="50%" style="padding:20px 22px">
+        <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+          <td valign="middle" style="padding-right:14px"><div style="width:48px;height:48px;line-height:48px;border-radius:24px;background:#1B2559;color:#ffffff;text-align:center;${SERIF};font-size:22px;font-weight:700">J</div></td>
+          <td valign="middle" style="${F};font-size:14px;line-height:1.55;color:#14131A"><b style="font-size:15px">Your team at TARANMOS</b><br>Jusvin, founder and your single point of contact, with a team of three builders on every project.</td>
+        </tr></table>
+      </td>
+      <td class="col2" valign="middle" width="50%" style="padding:20px 22px">
+        ${btn("https://taranmos.com/free-store-check/", "Free store check", "#1B2559", "#ffffff", "#1B2559")}${btn("https://wa.me/919582730900", "Chat on WhatsApp", "#1F8A4C", "#ffffff", "#1F8A4C")}${btn("https://taranmos.com/work/", "See the demo", "#ffffff", "#14131A", "#14131A")}
+      </td>
+    </tr></table>
+  </td></tr>
+  <tr><td class="pad" style="padding:0 40px 30px 40px;${F};font-size:15px;line-height:1.6;color:#14131A">Warm regards,<br><b>Jusvin &amp; Team TARANMOS</b></td></tr>
+  <tr><td class="pad" style="background:#0E1330;padding:22px 40px;${F};font-size:12px;line-height:1.7;color:#AEB4D3">
+    <b style="color:#ffffff">TARANMOS SOLUTIONS</b> · Made in India · Hindi · Punjabi · Gujarati · English<br>
     Fixed price in writing · You own your store and data · Second payment only after launch<br>
     <a href="https://taranmos.com" style="color:#E8891C;text-decoration:none">taranmos.com</a> · <a href="https://wa.me/919582730900" style="color:#E8891C;text-decoration:none">+91 95827 30900</a><br>
     <span style="color:#7F86AD">This is an automatic confirmation that we received your email. Reply to add anything; it reaches the same team.</span>
@@ -83,46 +126,6 @@ function ackHtml(first) {
 </td></tr></table>
 </body></html>`;
 }
-
-export default {
-  async email(message, env, ctx) {
-    // 1) Forward first, so nothing is ever lost. Let errors throw so the sender's server retries.
-    await message.forward(FORWARD_TO);
-
-    // Read the raw email once
-    let raw = "";
-    try { raw = await new Response(message.raw).text(); } catch (e) { raw = ""; }
-
-    const subject = decodeHeader(message.headers.get("subject") || "").slice(0, 300);
-    const fromHeader = decodeHeader(message.headers.get("from") || "");
-    const fromName = (fromHeader.match(/^\s*"?([^"<]*?)"?\s*</) || [])[1] || null;
-    const body = extractText(raw).slice(0, 8000);
-
-    // 2) Save the lead (never block or fail the email if this breaks)
-    ctx.waitUntil(saveLead({
-      source: "email",
-      to_address: message.to.slice(0, 120),
-      from_email: message.from.slice(0, 200),
-      from_name: fromName ? fromName.slice(0, 120) : null,
-      subject,
-      body,
-    }));
-
-    // 3) Instant acknowledgement, only to real people
-    if (shouldAck(message)) {
-      try {
-        await message.reply({
-          from: message.to,
-          subject: subject.toLowerCase().startsWith("re:") ? subject : `Re: ${subject || "your message"}`,
-          text: ackText(firstName(fromName)),
-          html: ackHtml(firstName(fromName)),
-        });
-      } catch (e) {
-        console.log("reply failed", e && (e.code || e.message));
-      }
-    }
-  },
-};
 
 function firstName(n) {
   if (!n) return "";
