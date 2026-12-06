@@ -3,8 +3,8 @@ var TARANMOS = {
   whatsapp: "919582730900",              // Jusvin, confirmed 6 Dec 2026
   web3formsKey: "YOUR_WEB3FORMS_ACCESS_KEY", // PLACEHOLDER: from web3forms.com
   // Own analytics (Supabase). Fill both to switch tracking on. The publishable key is safe to be public.
-  supabaseUrl: "",
-  supabaseKey: "",
+  supabaseUrl: "https://tefldidcwjfeigevanvs.supabase.co",
+  supabaseKey: "sb_publishable_ZqnI5Ux0OQmqIXSRqQunGA_2Qu6RJC0",
   pricesConfirmed: false,                 // set true once Jusvin has set real prices below
   // Estimator: one-time setup ranges in ₹ [low, high]. Fill in real numbers, then set pricesConfirmed: true.
   modules: {
