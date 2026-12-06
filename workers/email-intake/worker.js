@@ -6,17 +6,83 @@ const FORWARD_TO = "taranmossolutions@gmail.com";
 const SUPABASE_URL = "https://tefldidcwjfeigevanvs.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ZqnI5Ux0OQmqIXSRqQunGA_2Qu6RJC0";
 
-const ACK_TEXT = `Hi,
+function ackText(first) {
+  return `Hi ${first || "there"},
 
-Thanks for writing to TARANMOS SOLUTIONS. We got your message and a real person (Jusvin) will reply within 24 hours, usually much sooner.
+Thank you for writing to TARANMOS SOLUTIONS. Your message has reached our team, and Jusvin, our founder, will reply personally within 24 hours (usually the same day).
 
-If you sell on Etsy or Instagram, you can also get a free store check here:
-https://taranmos.com/free-store-check/
+WHAT HAPPENS NEXT
+1. We read your message and look at your shop, if you shared a link.
+2. Jusvin replies with clear next steps or questions, in Hindi, Punjabi, Gujarati or English.
+3. If we're a fit, you get a fixed price in writing before any work starts.
 
-Prefer WhatsApp? Message us at +91 95827 30900.
+WHILE YOU WAIT
+- Free store check: https://taranmos.com/free-store-check/
+- See the demo: https://taranmos.com/work/
+- Faster on WhatsApp: https://wa.me/919582730900
 
-TARANMOS SOLUTIONS
-https://taranmos.com`;
+YOUR TEAM
+Jusvin, founder and your single point of contact, with a team of three builders behind every project.
+
+Warm regards,
+Team TARANMOS
+TARANMOS SOLUTIONS · taranmos.com · Made in India
+
+This is an automatic confirmation that we received your email. Simply reply to this email to add anything; it goes to the same team.`;
+}
+
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function ackHtml(first) {
+  const F = "font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+  const SERIF = "font-family:Georgia,'Times New Roman',serif";
+  const step = (n, t, d) => `<tr><td valign="top" style="padding:0 14px 16px 0;width:34px"><div style="width:30px;height:30px;line-height:30px;border-radius:15px;background:#FFF3E2;color:#B5650A;text-align:center;font-weight:700;${F};font-size:14px">${n}</div></td><td valign="top" style="padding:0 0 16px 0;${F};font-size:15px;line-height:1.55;color:#14131A"><b>${t}</b><br><span style="color:#5C5750">${d}</span></td></tr>`;
+  const btn = (href, label, bg, fg, border) => `<a href="${href}" style="display:inline-block;padding:12px 20px;margin:0 8px 10px 0;border-radius:999px;background:${bg};color:${fg};border:1.5px solid ${border};${F};font-size:14px;font-weight:600;text-decoration:none">${label}</a>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>We received your message</title></head>
+<body style="margin:0;padding:0;background:#F8F4EC">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Got it. Jusvin will reply personally within 24 hours.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F8F4EC"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #E4DACB;border-radius:16px;overflow:hidden">
+  <tr><td style="height:6px;line-height:6px;font-size:0;background:#E8891C">&nbsp;</td></tr>
+  <tr><td style="background:#1B2559;padding:26px 32px">
+    <div style="${SERIF};font-size:24px;font-weight:700;letter-spacing:3px;color:#ffffff">TARANMOS<span style="color:#E8891C">.</span></div>
+    <div style="${F};font-size:13px;color:#C9CEE6;margin-top:4px;letter-spacing:.3px">Systems for Indian sellers · Store · WhatsApp · Orders · Dashboards</div>
+  </td></tr>
+  <tr><td style="padding:32px 32px 8px 32px">
+    <div style="${F};font-size:12px;font-weight:700;letter-spacing:1.5px;color:#E8891C;text-transform:uppercase">Message received</div>
+    <h1 style="margin:8px 0 14px 0;${SERIF};font-size:26px;line-height:1.25;color:#14131A;font-weight:700">Thank you, ${esc(first || "and welcome")}. We're on it.</h1>
+    <p style="margin:0 0 22px 0;${F};font-size:16px;line-height:1.6;color:#14131A">Your message has reached the TARANMOS team. <b>Jusvin, our founder, will reply personally within 24 hours</b>, usually the same day.</p>
+  </td></tr>
+  <tr><td style="padding:0 32px"><div style="border-top:1px solid #E4DACB;height:1px;line-height:1px;font-size:0">&nbsp;</div></td></tr>
+  <tr><td style="padding:24px 32px 8px 32px">
+    <div style="${F};font-size:13px;font-weight:700;letter-spacing:1px;color:#1B2559;text-transform:uppercase;margin-bottom:16px">What happens next</div>
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+      ${step(1, "We review your message", "and look at your shop, if you shared a link.")}
+      ${step(2, "Jusvin replies personally", "with clear next steps, in Hindi, Punjabi, Gujarati or English.")}
+      ${step(3, "A fixed price, in writing", "before any work starts. No surprises.")}
+    </table>
+  </td></tr>
+  <tr><td style="padding:4px 32px 24px 32px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1EADF;border-radius:12px"><tr>
+      <td valign="middle" style="padding:18px 0 18px 18px;width:56px"><div style="width:48px;height:48px;line-height:48px;border-radius:24px;background:#1B2559;color:#ffffff;text-align:center;${SERIF};font-size:22px;font-weight:700">J</div></td>
+      <td valign="middle" style="padding:18px;${F};font-size:14px;line-height:1.55;color:#14131A"><b style="font-size:15px">Your team at TARANMOS</b><br>Jusvin, founder and your single point of contact, backed by a team of three builders on every project.</td>
+    </tr></table>
+  </td></tr>
+  <tr><td style="padding:0 32px 22px 32px">
+    <div style="${F};font-size:13px;font-weight:700;letter-spacing:1px;color:#1B2559;text-transform:uppercase;margin-bottom:12px">While you wait</div>
+    ${btn("https://taranmos.com/free-store-check/", "Get a free store check", "#1B2559", "#ffffff", "#1B2559")}${btn("https://wa.me/919582730900", "Chat on WhatsApp", "#1F8A4C", "#ffffff", "#1F8A4C")}${btn("https://taranmos.com/work/", "See the demo", "#ffffff", "#14131A", "#14131A")}
+  </td></tr>
+  <tr><td style="padding:0 32px 28px 32px;${F};font-size:15px;line-height:1.6;color:#14131A">Warm regards,<br><b>Team TARANMOS</b></td></tr>
+  <tr><td style="background:#0E1330;padding:20px 32px;${F};font-size:12px;line-height:1.7;color:#AEB4D3">
+    <b style="color:#ffffff">TARANMOS SOLUTIONS</b> · Made in India<br>
+    Fixed price in writing · You own your store and data · Second payment only after launch<br>
+    <a href="https://taranmos.com" style="color:#E8891C;text-decoration:none">taranmos.com</a> · <a href="https://wa.me/919582730900" style="color:#E8891C;text-decoration:none">+91 95827 30900</a><br>
+    <span style="color:#7F86AD">This is an automatic confirmation that we received your email. Reply to add anything; it reaches the same team.</span>
+  </td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
+}
 
 export default {
   async email(message, env, ctx) {
@@ -48,7 +114,8 @@ export default {
         await message.reply({
           from: message.to,
           subject: subject.toLowerCase().startsWith("re:") ? subject : `Re: ${subject || "your message"}`,
-          text: ACK_TEXT,
+          text: ackText(firstName(fromName)),
+          html: ackHtml(firstName(fromName)),
         });
       } catch (e) {
         console.log("reply failed", e && (e.code || e.message));
@@ -56,6 +123,12 @@ export default {
     }
   },
 };
+
+function firstName(n) {
+  if (!n) return "";
+  const f = n.trim().split(/\s+/)[0].replace(/[^\p{L}\p{M}'-]/gu, "");
+  return f ? f.charAt(0).toUpperCase() + f.slice(1).slice(0, 30) : "";
+}
 
 function shouldAck(message) {
   const from = (message.from || "").toLowerCase();
