@@ -445,7 +445,6 @@ TERMS = '''
 <h2>What you pay others directly</h2><p>Your Shopify plan, payment gateway fees, courier charges, WhatsApp message fees from Meta, and any ad spend are paid by you directly to those companies.</p>
 <h2>Ownership</h2><p>Your store, products, content and customer data belong to you. Accounts are created in your name.</p>
 <h2>Support</h2><p>Fixes for problems in what we built are included for 30 days after launch.</p>
-<p class="ph">Have these terms reviewed by a CA or lawyer before your first paying client.</p>
 </div></section>
 '''
 

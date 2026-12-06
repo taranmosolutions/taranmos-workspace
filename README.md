@@ -21,7 +21,7 @@ Plain HTML/CSS/JS, no build step. Pages: `/`, `/services/`, `/work/`, `/about/`,
 Also confirm the promises: 21 days, 48-hour store check, 30 days of fixes. Have `terms` checked by a CA/lawyer before the first paying client.
 
 ## 3. Publish
-This folder lives in the private GitHub repo `taranmos-website`. Cloudflare Pages is connected to it: every push to `main` goes live automatically. Settings: no framework, no build command, output directory `public`. The site files live in `public/`; this README stays private. Full steps: `taranmos_domain_setup.md`.
+This folder lives in the GitHub repo `taranmosolutions/taranmos-workspace` (currently public, so keep internal notes out of it). Cloudflare Pages is connected to it: every push to `main` goes live automatically. Settings: no framework, no build command, output directory `public`. The site files live in `public/`; this README stays private. Full steps: `taranmos_domain_setup.md`.
 
 Analytics: Umami Cloud (free). Put the Website ID in `site.js` → `umamiId`. Events sent: `whatsapp_click`, `form_submit`.
 
