@@ -11,10 +11,10 @@ function ackText(first) {
 
 Thank you for writing to TARANMOS SOLUTIONS. Your message has reached our team, and Jusvin, our founder, will reply personally within 24 hours (usually the same day).
 
-TARANMOS: TAKING INDIAN SELLERS INTO THE FUTURE OF COMMERCE
+TARANMOS: TAKING GROWING BRANDS INTO THE FUTURE OF COMMERCE
 
 OUR STORY
-India's small sellers make some of the best products anywhere, yet most of them still run their business on chats, notebooks and guesswork. TARANMOS was started to change that. We are a four-person, founder-led team from India, and we build the systems that let a small brand work like a big one: a proper online store, orders that update themselves, WhatsApp messages that go out on time, and a dashboard that shows what is really selling.
+Small sellers everywhere make brilliant products, yet most of them still run their business on chats, notebooks and guesswork. TARANMOS was started to change that. We are a four-person, founder-led team based in India, working with sellers in India and around the world, and we build the systems that let a small brand work like a big one: a proper online store, orders that update themselves, WhatsApp messages that go out on time, and a dashboard that shows what is really selling.
 
 WHAT WE BUILD
 - Online store that you own
@@ -25,7 +25,7 @@ WHAT WE BUILD
 
 WHAT HAPPENS NEXT
 1. We review your message, and your shop if you shared a link.
-2. Jusvin replies personally, in Hindi, Punjabi, Gujarati or English.
+2. Jusvin replies personally with clear next steps.
 3. If we're a fit, you get a fixed price in writing before any work starts.
 
 WHILE YOU WAIT
@@ -35,7 +35,7 @@ WHILE YOU WAIT
 
 Warm regards,
 Jusvin and Team TARANMOS
-TARANMOS SOLUTIONS · taranmos.com · Made in India
+TARANMOS SOLUTIONS · taranmos.com · Based in India, working worldwide
 
 This is an automatic confirmation that we received your email. Reply to add anything; it reaches the same team.`;
 }
@@ -67,7 +67,7 @@ function ackHtml(first) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
       <td class="col2" valign="middle" width="58%" style="padding-right:24px">
         <div style="${SERIF};font-size:22px;font-weight:700;letter-spacing:3px;color:#ffffff">TARANMOS<span style="color:#E8891C">.</span></div>
-        <h1 style="margin:16px 0 0 0;${SERIF};font-size:30px;line-height:1.2;color:#ffffff;font-weight:700">Taking Indian sellers into the future of commerce.</h1>
+        <h1 style="margin:16px 0 0 0;${SERIF};font-size:30px;line-height:1.2;color:#ffffff;font-weight:700">Taking growing brands into the future of commerce.</h1>
       </td>
       <td class="col2 nob" valign="middle" width="42%" style="border-left:1px solid #3A4479;padding-left:24px">
         <div style="${LABEL};color:#E8891C">Message received</div>
@@ -80,8 +80,8 @@ function ackHtml(first) {
       <td class="col2" valign="top" width="56%" style="padding-right:28px">
         <div style="${LABEL};color:#E8891C">Our story</div>
         <h2 style="margin:8px 0 12px 0;${SERIF};font-size:22px;line-height:1.3;color:#14131A">Great products deserve great systems.</h2>
-        <p style="margin:0 0 12px 0;${F};font-size:15px;line-height:1.65;color:#14131A">India's small sellers make some of the best products anywhere, yet most still run their business on chats, notebooks and guesswork. TARANMOS was started to change that.</p>
-        <p style="margin:0;${F};font-size:15px;line-height:1.65;color:#5C5750">We are a four-person, founder-led team from India. We build the systems that let a small brand work like a big one, and we explain every step in your language.</p>
+        <p style="margin:0 0 12px 0;${F};font-size:15px;line-height:1.65;color:#14131A">Small sellers everywhere make brilliant products, yet most still run their business on chats, notebooks and guesswork. TARANMOS was started to change that.</p>
+        <p style="margin:0;${F};font-size:15px;line-height:1.65;color:#5C5750">We are a four-person, founder-led team based in India, working with sellers in India and around the world. We build the systems that let a small brand work like a big one, and we explain every step in plain words.</p>
       </td>
       <td class="col2" valign="top" width="44%">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#1B2559;border-radius:14px"><tr><td style="padding:22px 22px 14px 22px">
@@ -98,7 +98,7 @@ function ackHtml(first) {
     <div style="${LABEL};color:#1B2559;margin-bottom:16px">What happens next</div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
       ${step(1, "We review your message", "and your shop, if you shared a link.")}
-      ${step(2, "Jusvin replies personally", "in Hindi, Punjabi, Gujarati or English.")}
+      ${step(2, "Jusvin replies personally", "with clear next steps and honest advice.")}
       ${step(3, "A fixed price, in writing", "before any work starts. No surprises.")}
     </tr></table>
   </td></tr>
@@ -117,7 +117,7 @@ function ackHtml(first) {
   </td></tr>
   <tr><td class="pad" style="padding:0 40px 30px 40px;${F};font-size:15px;line-height:1.6;color:#14131A">Warm regards,<br><b>Jusvin &amp; Team TARANMOS</b></td></tr>
   <tr><td class="pad" style="background:#0E1330;padding:22px 40px;${F};font-size:12px;line-height:1.7;color:#AEB4D3">
-    <b style="color:#ffffff">TARANMOS SOLUTIONS</b> · Made in India · Hindi · Punjabi · Gujarati · English<br>
+    <b style="color:#ffffff">TARANMOS SOLUTIONS</b> · Based in India, working worldwide<br>
     Fixed price in writing · You own your store and data · Second payment only after launch<br>
     <a href="https://taranmos.com" style="color:#E8891C;text-decoration:none">taranmos.com</a> · <a href="https://wa.me/919582730900" style="color:#E8891C;text-decoration:none">+91 95827 30900</a><br>
     <span style="color:#7F86AD">This is an automatic confirmation that we received your email. Reply to add anything; it reaches the same team.</span>
