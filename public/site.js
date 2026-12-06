@@ -1,7 +1,7 @@
 /* TARANMOS SOLUTIONS — the ONLY file to edit for contact details and prices. */
 var TARANMOS = {
   whatsapp: "919582730900",              // Jusvin, confirmed 6 Dec 2026
-  web3formsKey: "YOUR_WEB3FORMS_ACCESS_KEY", // PLACEHOLDER: from web3forms.com
+  web3formsKey: "64da632f-df97-4db2-9256-adad0ff85abd", // Web3Forms public access key (safe to be public)
   // Own analytics (Supabase). Fill both to switch tracking on. The publishable key is safe to be public.
   supabaseUrl: "https://tefldidcwjfeigevanvs.supabase.co",
   supabaseKey: "sb_publishable_ZqnI5Ux0OQmqIXSRqQunGA_2Qu6RJC0",
