@@ -127,6 +127,46 @@ function ackHtml(first) {
 </body></html>`;
 }
 
+export default {
+  async email(message, env, ctx) {
+    // 1) Forward first, so nothing is ever lost. Let errors throw so the sender's server retries.
+    await message.forward(FORWARD_TO);
+
+    // Read the raw email once
+    let raw = "";
+    try { raw = await new Response(message.raw).text(); } catch (e) { raw = ""; }
+
+    const subject = decodeHeader(message.headers.get("subject") || "").slice(0, 300);
+    const fromHeader = decodeHeader(message.headers.get("from") || "");
+    const fromName = (fromHeader.match(/^\s*"?([^"<]*?)"?\s*</) || [])[1] || null;
+    const body = extractText(raw).slice(0, 8000);
+
+    // 2) Save the lead (never block or fail the email if this breaks)
+    ctx.waitUntil(saveLead({
+      source: "email",
+      to_address: message.to.slice(0, 120),
+      from_email: message.from.slice(0, 200),
+      from_name: fromName ? fromName.slice(0, 120) : null,
+      subject,
+      body,
+    }));
+
+    // 3) Instant acknowledgement, only to real people
+    if (shouldAck(message)) {
+      try {
+        await message.reply({
+          from: message.to,
+          subject: subject.toLowerCase().startsWith("re:") ? subject : `Re: ${subject || "your message"}`,
+          text: ackText(firstName(fromName)),
+          html: ackHtml(firstName(fromName)),
+        });
+      } catch (e) {
+        console.log("reply failed", e && (e.code || e.message));
+      }
+    }
+  },
+};
+
 function firstName(n) {
   if (!n) return "";
   const f = n.trim().split(/\s+/)[0].replace(/[^\p{L}\p{M}'-]/gu, "");
