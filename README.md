@@ -16,7 +16,7 @@ Plain HTML/CSS/JS, no build step. Pages: `/`, `/services/`, `/work/`, `/about/`,
 | Team members and roles (or delete those chips) | `index.html` → founder section |
 | Photo: save as `jusvin.jpg` here, then replace the letter `J` in `.av` and `.portrait` with `<img src="jusvin.jpg" alt="Jusvin">` (on the About page use `../jusvin.jpg`) | `index.html`, `about/index.html` |
 | Udyam number: add to the footer once registered | footer of every page |
-| Contact email is `help@taranmos.com`: set up Cloudflare Email Routing so it works | `privacy/index.html` |
+| Contact email is `help@taranmos.com` (Zoho Mail mailbox; do NOT enable Cloudflare Email Routing) | `privacy/index.html` |
 | Demo video | `work/index.html` |
 Also confirm the promises: 21 days, 48-hour store check, 30 days of fixes. Have `terms` checked by a CA/lawyer before the first paying client.
 
