@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Textiles · a TARANMOS demo store</title>
+<meta name="description" content="A clickable demo store by TARANMOS: place a test order, see it land in the dashboard, and see the WhatsApp updates the customer gets. Not a real shop.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14131A;--paper:#F8F4EC;--card:#fff;--line:#E4DACB;--muted:#5C5750;--indigo:#1B2559;--saffron:#E8891C;--wa:#1F8A4C;--wa-bg:#E7F6EC;--store:#7A2E3A;--store-soft:#F6ECEA;--grey:#8A857D}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.5}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+/* demo bar (always on) */
+.dbar{position:sticky;top:0;z-index:50;background:var(--indigo);color:#fff;font-size:13px}
+.dbar .in{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.dbar b{color:var(--saffron)}
+.dbar .sp{flex:1}
+.dbar a,.dbar button{color:#fff;text-decoration:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:4px 12px;font-size:12.5px}
+.dbar .on{background:var(--saffron);border-color:var(--saffron);color:#fff;font-weight:600}
+.seg{display:inline-flex;gap:4px}
+/* store chrome */
+.shead{border-bottom:1px solid #eee;background:#fff}
+.shead .in{max-width:1180px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:16px}
+.brand{font-family:Fraunces,serif;font-weight:700;font-size:22px;color:var(--store);text-decoration:none;letter-spacing:.01em}
+.brand small{display:block;font-family:Inter;font-weight:500;font-size:11px;color:var(--grey);letter-spacing:.12em;text-transform:uppercase}
+.shead .sp{flex:1}
+select{font:inherit;padding:6px 8px;border:1px solid #ddd;border-radius:8px;background:#fff}
+.cartbtn{background:var(--store);color:#fff;border:0;border-radius:99px;padding:8px 16px;font-weight:600;text-decoration:none;font-size:14px}
+.notice{background:var(--store-soft);color:var(--store);font-size:13px;text-align:center;padding:7px 12px}
+main{max-width:1180px;margin:0 auto;padding:22px 16px 60px}
+h1,h2,h3{font-family:Fraunces,serif;margin:0 0 10px;line-height:1.15}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.pc{text-decoration:none;display:block}
+.sw{aspect-ratio:4/5;border-radius:14px;overflow:hidden;position:relative}
+.sw svg{width:100%;height:100%;display:block}
+.pc h3{font-family:Inter;font-weight:600;font-size:15px;margin:10px 0 2px}
+.price{font-weight:700}
+.muted{color:var(--muted)}
+.tagabs{position:absolute;left:10px;top:10px;background:#fff;border-radius:99px;font-size:11px;padding:3px 9px;font-weight:600;color:var(--store)}
+.pd{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;border-radius:99px;padding:13px 22px;font-weight:600;border:0;font-size:15px;text-decoration:none}
+.btn-s{background:var(--store);color:#fff}
+.btn-o{background:#fff;color:var(--store);border:1.5px solid var(--store)}
+.btn-grey{background:#ddd;color:#444}
+.btn-wa{background:var(--wa);color:#fff}
+.btn-i{background:var(--indigo);color:#fff}
+.kv{border-top:1px solid #eee;margin-top:18px;padding-top:14px;font-size:14px}
+.kv div{margin:4px 0}
+.qty{display:inline-flex;border:1px solid #ddd;border-radius:99px;overflow:hidden}
+.qty button{border:0;background:#fff;width:36px;height:36px}
+.qty span{width:34px;display:grid;place-items:center}
+.box{border:1px solid #eee;border-radius:16px;padding:20px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:10px 8px;border-bottom:1px solid #eee;text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.r{text-align:right}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:start}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input{font:inherit;width:100%;padding:11px 12px;border:1px solid #ddd;border-radius:10px}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px}
+.st-new{background:#FFF3E2;color:#9A5400}.st-packed{background:#E9ECF7;color:var(--indigo)}.st-shipped{background:#E3F0FA;color:#1F5F8B}.st-delivered{background:var(--wa-bg);color:var(--wa)}
+/* phone + whatsapp */
+.phone{width:300px;background:#0F0F14;border-radius:34px;padding:9px;box-shadow:0 30px 60px -20px rgba(20,19,26,.45);margin:0 auto}
+.scr{background:#ECE5DD;border-radius:26px;overflow:hidden;height:520px;display:flex;flex-direction:column}
+.wab{background:#075E54;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:13px}
+.wab .pic{width:32px;height:32px;border-radius:50%;background:var(--store);display:grid;place-items:center;font-weight:700;font-size:12px}
+.msgs{flex:1;overflow:auto;padding:12px 10px;display:flex;flex-direction:column;gap:8px}
+.bub{background:#fff;border-radius:10px 10px 10px 2px;padding:8px 10px;font-size:13px;max-width:88%;box-shadow:0 1px 0 rgba(0,0,0,.08);white-space:pre-line;animation:pop .35s ease}
+.bub .t{display:block;text-align:right;font-size:10px;color:#888;margin-top:3px}
+.bub.empty{background:transparent;box-shadow:none;color:#777;text-align:center;max-width:100%;font-size:12px}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+/* dashboard */
+.dash{background:var(--paper);min-height:100vh}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0 22px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi small{color:var(--muted);font-size:12px;display:block}
+.kpi b{font-family:"JetBrains Mono",monospace;font-size:24px}
+.dgrid{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.acts button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:12.5px;margin:2px}
+.acts button:hover{border-color:var(--indigo)}
+.new-row{animation:hl 2.2s ease}
+@keyframes hl{0%{background:#FFF3E2}100%{background:transparent}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;z-index:99;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+.foot{border-top:1px solid #eee;margin-top:40px;padding-top:18px;font-size:13px;color:var(--muted);display:flex;gap:24px;flex-wrap:wrap}
+.foot b{color:var(--ink)}
+.bad{outline:2px dashed #C0392B;outline-offset:3px}
+.intro{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:22px;font-size:14px}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}.pd,.two,.dgrid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.grid{gap:12px}.shead .in{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="dbar"><div class="in">
+  <span><b>DEMO</b> by TARANMOS · not a real shop · no money is taken</span>
+  <span class="sp"></span>
+  <span class="seg" title="See the same store before and after our fixes"><button data-mode="before">Before</button><button data-mode="after">After</button></span>
+  <span class="seg"><a href="#/">Store</a><a href="#/dashboard">Seller dashboard</a></span>
+  <a href="../work/index.html">← taranmos.com</a>
+</div></div>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- data ---------- */
+var PRODUCTS=[
+ {id:"chikan-kurta",name:"Chikankari kurta, ivory",price:2450,pat:"chikan",desc:"Hand-embroidered on soft cotton mul. Each piece takes an artisan about 4 days.",sizes:["S","M","L","XL"]},
+ {id:"block-dupatta",name:"Hand block-print dupatta",price:1290,pat:"block",desc:"Indigo and madder block print on cotton, 2.25 m. Printed by hand, so each one is slightly different.",sizes:["One size"]},
+ {id:"bandhani-saree",name:"Bandhani saree, marigold",price:5800,pat:"bandhani",desc:"Tie-dyed georgette with a contrast pallu. Comes with an unstitched blouse piece.",sizes:["One size"]},
+ {id:"ikat-shirt",name:"Ikat cotton shirt",price:1890,pat:"ikat",desc:"Handwoven double ikat, relaxed fit, coconut-shell buttons.",sizes:["S","M","L","XL"]},
+ {id:"kantha-throw",name:"Kantha throw, rose",price:3200,pat:"kantha",desc:"Layered vintage cotton with running-stitch quilting. 150 × 220 cm.",sizes:["One size"]},
+ {id:"ajrakh-stole",name:"Ajrakh stole",price:1650,pat:"ajrakh",desc:"Natural-dye Ajrakh on modal silk. Light enough for summer.",sizes:["One size"]}
+];
+var CUR={INR:{s:"₹",r:1,d:0},USD:{s:"$",r:85,d:2},GBP:{s:"£",r:107,d:2},EUR:{s:"€",r:92,d:2},AED:{s:"AED ",r:23,d:0},CAD:{s:"C$",r:61,d:2}};
+var COUNTRIES={IN:{n:"India",c:"INR",ship:79,free:1499,days:"3–5 days"},GB:{n:"United Kingdom",c:"GBP",ship:1450,days:"7–10 days"},US:{n:"United States",c:"USD",ship:1650,days:"8–12 days"},CA:{n:"Canada",c:"CAD",ship:1650,days:"8–12 days"},AE:{n:"UAE",c:"AED",ship:950,days:"5–7 days"},DE:{n:"Germany",c:"EUR",ship:1500,days:"7–10 days"}};
+var MSG={
+ new:function(o){return "Hi "+o.first+", thank you for your order "+o.no+" from Demo Textiles 🙏\nTotal: "+money(o.total,o.cur)+"\nWe'll message you here when it ships.";},
+ packed:function(o){return "Your order "+o.no+" is packed and will leave our studio today.";},
+ shipped:function(o){return "Good news, "+o.first+": "+o.no+" has shipped 🚚\nTrack it: track.example/"+o.no.replace("#","")+"\nExpected in "+COUNTRIES[o.country].days+".";},
+ delivered:function(o){return "Delivered ✅ Hope you love it, "+o.first+". Reply here if anything isn't right.";}
+};
+/* ---------- state ---------- */
+var KEY="tm_demo_v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function seed(){
+  var now=Date.now(),m=60000;
+  var o=[["Priya","IN","chikan-kurta",1,"delivered",410],["Aisha","AE","bandhani-saree",1,"shipped",290],["Rohan","IN","block-dupatta",2,"shipped",240],["Emily","GB","kantha-throw",1,"packed",150],["Meera","IN","ajrakh-stole",1,"packed",95],["Daniel","US","ikat-shirt",2,"new",48],["Kavya","IN","chikan-kurta",1,"new",22]];
+  var orders=o.map(function(r,i){var p=byId(r[2]),c=COUNTRIES[r[1]];var sub=p.price*r[3];var ship=(c.free&&sub>=c.free)?0:c.ship;
+    return {no:"#"+(1001+i),first:r[0],country:r[1],cur:c.c,items:[{id:p.id,q:r[3],size:p.sizes[0]}],sub:sub,ship:ship,total:sub+ship,status:r[4],at:now-r[5]*m,log:[]};});
+  return {mode:"after",cur:"INR",country:"IN",cart:[],orders:orders,next:1001+o.length,lastOrder:null};
+}
+var S=load()||seed();
+/* ---------- helpers ---------- */
+function byId(id){for(var i=0;i<PRODUCTS.length;i++)if(PRODUCTS[i].id===id)return PRODUCTS[i];return null}
+function money(inr,cur){var c=CUR[cur]||CUR.INR;var v=inr/c.r;var str=v.toLocaleString("en-IN",{minimumFractionDigits:c.d,maximumFractionDigits:c.d});if(c.d===0)str=Math.round(v).toLocaleString("en-IN");return c.s+str}
+function esc(s){return String(s).replace(/[&<>"']/g,function(ch){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]})}
+function before(){return S.mode==="before"}
+function shownCur(){return before()?"INR":S.cur}
+function ago(t){var m=Math.round((Date.now()-t)/60000);if(m<1)return "just now";if(m<60)return m+" min ago";var h=Math.round(m/60);return h+" h ago"}
+function toast(t){var el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove("on")},2400)}
+function cartCount(){return S.cart.reduce(function(a,b){return a+b.q},0)}
+function cartSub(){return S.cart.reduce(function(a,b){return a+byId(b.id).price*b.q},0)}
+function shipFor(country,sub){var c=COUNTRIES[country];return (c.free&&sub>=c.free)?0:c.ship}
+/* fabric swatches as SVG (no photos, nothing licensed) */
+function swatch(p){
+  var P={
+   chikan:'<rect width="200" height="250" fill="#F4EEE2"/>'+dots(14,"#D9CDB4",2.2)+flower(100,110,"#CDBD9A"),
+   block:'<rect width="200" height="250" fill="#22345E"/>'+tiles("#E2D6BE","#A8432F"),
+   bandhani:'<rect width="200" height="250" fill="#E8891C"/>'+dots(12,"#FFF3DA",2.6)+dots2(12,"#B5431F",1.6),
+   ikat:'<rect width="200" height="250" fill="#2E2B3A"/>'+ikat(),
+   kantha:'<rect width="200" height="250" fill="#D98C8C"/>'+stripes("#F2D2C9","#B85C6B"),
+   ajrakh:'<rect width="200" height="250" fill="#5B1F2A"/>'+tiles("#2A3B6B","#E9D9B6")
+  };
+  return '<svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+P[p.pat]+'</svg>';
+}
+function dots(g,c,r){var s="";for(var y=g/2;y<250;y+=g)for(var x=((y/g)%2?g:g/2);x<200;x+=g)s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';return s}
+function dots2(g,c,r){var s="";for(var y=g;y<250;y+=g)for(var x=((y/g)%2?g/2:g);x<200;x+=g)s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';return s}
+function flower(cx,cy,c){var s="";for(var i=0;i<8;i++){var a=i*Math.PI/4;s+='<ellipse cx="'+(cx+Math.cos(a)*22)+'" cy="'+(cy+Math.sin(a)*22)+'" rx="12" ry="5" transform="rotate('+(i*45)+' '+(cx+Math.cos(a)*22)+' '+(cy+Math.sin(a)*22)+')" fill="none" stroke="'+c+'" stroke-width="1.6"/>'}return s+'<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="'+c+'"/>'}
+function tiles(c1,c2){var s="";for(var y=0;y<250;y+=40)for(var x=0;x<200;x+=40){s+='<rect x="'+(x+8)+'" y="'+(y+8)+'" width="24" height="24" transform="rotate(45 '+(x+20)+' '+(y+20)+')" fill="none" stroke="'+c1+'" stroke-width="2"/><circle cx="'+(x+20)+'" cy="'+(y+20)+'" r="4" fill="'+c2+'"/>'}return s}
+function ikat(){var s="",cols=["#E8891C","#E9E3D6","#7A2E3A"];for(var y=0;y<250;y+=26)for(var x=0;x<200;x+=34){var c=cols[((x/34)+(y/26))%3|0];s+='<path d="M'+(x+4)+' '+(y+13)+' L'+(x+17)+' '+(y+3)+' L'+(x+30)+' '+(y+13)+' L'+(x+17)+' '+(y+23)+'Z" fill="'+c+'" opacity=".9"/>'}return s}
+function stripes(c1,c2){var s="";for(var y=6;y<250;y+=10)s+='<line x1="0" y1="'+y+'" x2="200" y2="'+y+'" stroke="'+((y/10)%2<1?c1:c2)+'" stroke-width="1.4" stroke-dasharray="6 4"/>';return s}
+/* ---------- store views ---------- */
+function header(){
+  var curSel=before()?'':'<label style="margin:0;font-weight:500;font-size:13px" class="muted">Ship to&nbsp;<select id="country">'+Object.keys(COUNTRIES).map(function(k){return '<option value="'+k+'"'+(S.country===k?" selected":"")+'>'+COUNTRIES[k].n+'</option>'}).join("")+'</select></label><select id="cur" aria-label="Currency">'+Object.keys(CUR).map(function(k){return '<option'+(S.cur===k?" selected":"")+'>'+k+'</option>'}).join("")+'</select>';
+  var cart=before()?'<a class="cartbtn" href="#/" style="background:#25A55F">DM to order</a>':'<a class="cartbtn" href="#/cart">Cart · '+cartCount()+'</a>';
+  var note=before()?'<div class="notice">For international shipping please contact us on WhatsApp or DM. Prices in INR only.</div>':'<div class="notice">Ships to India and worldwide · Prices in your currency · Free shipping in India over ₹1,499</div>';
+  return '<header class="shead"><div class="in"><a class="brand" href="#/">Demo Textiles<small>Handmade in India</small></a><span class="sp"></span>'+curSel+cart+'</div></header>'+note;
+}
+function footer(){
+  if(before())return '<div class="foot"><div><b>Contact</b><br>demotextiles.shop@gmail.com<br>98XXX XXXX1 · 97XXX XXXX2</div><div><b>Returns</b><br>DM us</div></div>';
+  return '<div class="foot"><div><b>Contact</b><br>hello@demotextiles.example<br>WhatsApp +91 9XXXX XXXX0</div><div><b>Returns</b><br>7-day returns on unused items</div><div><b>Payments</b><br>UPI, cards, international cards (demo)</div></div>';
+}
+function home(){
+  var intro='<div class="intro"><b>This is a demo.</b> Try it like a customer would: pick a product, '+(before()?'then switch to <b>After</b> at the top to see the fixed store.':'add it to the cart and check out. Then open the <b>Seller dashboard</b> to see the order arrive and send WhatsApp updates.')+'</div>';
+  var cards=PRODUCTS.map(function(p){return '<a class="pc" href="#/p/'+p.id+'"><div class="sw">'+swatch(p)+(before()?'':'<span class="tagabs">Ships worldwide</span>')+'</div><h3>'+esc(p.name)+'</h3><div class="price">'+money(p.price,shownCur())+'</div></a>'}).join("");
+  return header()+'<main>'+intro+'<h1>New in: handwoven &amp; hand-printed</h1><p class="muted" style="margin:-4px 0 18px">6 pieces from small workshops in Lucknow, Jaipur and Kutch.</p><div class="grid">'+cards+'</div>'+footer()+'</main>';
+}
+function product(id){
+  var p=byId(id);if(!p)return home();
+  var sizes=p.sizes.map(function(s,i){return '<option'+(i===0?" selected":"")+'>'+s+'</option>'}).join("");
+  var buy=before()?'<button class="btn btn-grey" id="dmorder" style="width:100%">DM to order</button><p class="muted" style="font-size:13px">Price for international buyers on request.</p>':
+   '<button class="btn btn-s" id="add" style="width:100%">Add to cart</button>';
+  var info=before()?'<div class="kv"><div>Shipping: contact us</div><div>Returns: DM us</div></div>':
+   '<div class="kv"><div>🚚 Ships to '+COUNTRIES[S.country].n+' in '+COUNTRIES[S.country].days+' · '+(function(){var sh=shipFor(S.country,p.price);return sh?money(sh,S.cur)+" shipping":"free shipping"})()+'</div><div>↩ 7-day returns on unused items</div><div>💬 Order updates on WhatsApp</div></div>';
+  var curNote=(!before()&&S.cur!=="INR")?'<div class="muted" style="font-size:12px">≈ '+money(p.price,"INR")+' · demo exchange rate</div>':'';
+  return header()+'<main><a href="#/" class="muted" style="text-decoration:none;font-size:14px">← All products</a><div class="pd" style="margin-top:14px"><div class="sw" style="max-height:560px">'+swatch(p)+'</div><div><h1>'+esc(p.name)+'</h1><div class="price" style="font-size:24px">'+money(p.price,shownCur())+'</div>'+curNote+'<p>'+esc(p.desc)+'</p><label>Size</label><select id="size">'+sizes+'</select><div style="margin:16px 0" class="qty"><button id="qm" aria-label="Less">−</button><span id="qv">1</span><button id="qp" aria-label="More">+</button></div>'+buy+info+'</div></div>'+footer()+'</main>';
+}
+function cart(){
+  if(before()){location.hash="#/";return ""}
+  if(!S.cart.length)return header()+'<main><h1>Your cart is empty</h1><p><a href="#/">Browse the 6 products →</a></p></main>';
+  var rows=S.cart.map(function(l,i){var p=byId(l.id);return '<tr><td>'+esc(p.name)+'<br><span class="muted" style="font-size:12px">Size '+esc(l.size)+'</span></td><td>'+l.q+'</td><td class="r">'+money(p.price*l.q,S.cur)+'</td><td class="r"><button data-rm="'+i+'" style="border:0;background:none;color:#999">Remove</button></td></tr>'}).join("");
+  var sub=cartSub(),sh=shipFor(S.country,sub);
+  return header()+'<main><h1>Cart</h1><div class="two"><div class="box"><table><thead><tr><th>Item</th><th>Qty</th><th class="r">Price</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="box"><table><tr><td>Subtotal</td><td class="r">'+money(sub,S.cur)+'</td></tr><tr><td>Shipping to '+COUNTRIES[S.country].n+'<br><span class="muted" style="font-size:12px">'+COUNTRIES[S.country].days+'</span></td><td class="r">'+(sh?money(sh,S.cur):"Free")+'</td></tr><tr><td><b>Total</b></td><td class="r"><b>'+money(sub+sh,S.cur)+'</b></td></tr></table><a class="btn btn-s" href="#/checkout" style="width:100%;margin-top:14px">Checkout</a><p class="muted" style="font-size:12px;text-align:center">Shipping is worked out here, before you pay. No “contact us for a quote”.</p></div></div></main>';
+}
+function checkout(){
+  if(before()||!S.cart.length){location.hash="#/cart";return ""}
+  var sub=cartSub(),sh=shipFor(S.country,sub);
+  return header()+'<main><h1>Checkout</h1><div class="two"><form class="box" id="co"><label for="nm">Name</label><input id="nm" required value="Ananya Sharma"><label for="ph">WhatsApp number</label><input id="ph" required value="+44 7700 900123"><label for="ad">Address</label><input id="ad" required value="12 Demo Street, London"><label>Payment</label><div class="box" style="padding:12px;font-size:14px">Card ending 4242 <span class="muted">· test card, no money is taken</span></div><button class="btn btn-s" style="width:100%;margin-top:16px" type="submit">Pay '+money(sub+sh,S.cur)+'</button></form><div class="box"><b>Order summary</b><p class="muted" style="font-size:14px">'+S.cart.map(function(l){return l.q+" × "+esc(byId(l.id).name)}).join("<br>")+'</p><table><tr><td>Shipping to '+COUNTRIES[S.country].n+'</td><td class="r">'+(sh?money(sh,S.cur):"Free")+'</td></tr><tr><td><b>Total</b></td><td class="r"><b>'+money(sub+sh,S.cur)+'</b></td></tr></table></div></div></main>';
+}
+function confirmPage(no){
+  var o=findOrder(no);if(!o){location.hash="#/";return ""}
+  return header()+'<main><div class="two"><div><span class="chip st-delivered">Order placed</span><h1 style="margin-top:10px">Thank you, '+esc(o.first)+'. Order '+o.no+' is confirmed.</h1><p>A WhatsApp message has already been sent to your number (right). You didn\'t have to ask, and the seller didn\'t have to type it.</p><p><a class="btn btn-i" href="#/dashboard">See it in the seller dashboard →</a></p><p class="muted" style="font-size:13px">In the dashboard, mark the order Packed, then Shipped, and watch the customer\'s WhatsApp update.</p></div>'+phoneHtml(o)+'</div></main>';
+}
+function findOrder(no){for(var i=0;i<S.orders.length;i++)if(S.orders[i].no===no)return S.orders[i];return null}
+function phoneHtml(o){
+  var msgs=o?o.log.map(function(m){return '<div class="bub">'+esc(m.t)+'<span class="t">'+new Date(m.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+' ✓✓</span></div>'}).join(""):"";
+  if(!msgs)msgs='<div class="bub empty">Pick an order on the left to see the customer\'s WhatsApp chat.</div>';
+  return '<div><div class="phone"><div class="scr"><div class="wab"><div class="pic">DT</div><div><b>Demo Textiles</b><br><span style="opacity:.8;font-size:11px">'+(o?"to "+esc(o.first):"Business account")+'</span></div></div><div class="msgs" id="msgs">'+msgs+'</div></div></div><p class="muted" style="text-align:center;font-size:12px;margin-top:10px">Demo messages · not a real customer</p></div>';
+}
+/* ---------- dashboard ---------- */
+var sel=null;
+function dashboard(){
+  var today=S.orders,rev=today.reduce(function(a,o){return a+o.total},0);
+  var waiting=today.filter(function(o){return o.status==="new"||o.status==="packed"}).length;
+  var abroad=today.filter(function(o){return o.country!=="IN"}).length;
+  var list=today.slice().sort(function(a,b){return b.at-a.at});
+  if(!sel&&list.length)sel=(S.lastOrder&&findOrder(S.lastOrder))?S.lastOrder:list[0].no;
+  var rows=list.map(function(o){
+    var nextBtns={new:["packed"],packed:["shipped"],shipped:["delivered"],delivered:[]}[o.status].map(function(s){return '<button data-st="'+s+'" data-no="'+o.no+'">Mark '+s+'</button>'}).join("");
+    return '<tr data-sel="'+o.no+'" style="cursor:pointer'+(sel===o.no?';background:#FBF7EF':'')+'" class="'+(o.no===S.lastOrder&&o.fresh?"new-row":"")+'"><td class="mono">'+o.no+'</td><td>'+esc(o.first)+'<br><span class="muted" style="font-size:12px">'+COUNTRIES[o.country].n+' · '+ago(o.at)+'</span></td><td class="r mono">'+money(o.total,"INR")+'</td><td><span class="chip st-'+o.status+'">'+o.status[0].toUpperCase()+o.status.slice(1)+'</span></td><td class="acts">'+nextBtns+'</td></tr>'}).join("");
+  return '<div class="dash"><main><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Today · Demo Textiles</h1><span class="chip st-new">Demo data</span><span style="flex:1"></span><a href="#/" class="btn btn-o" style="padding:9px 16px">Place a test order</a><button class="btn btn-o" id="reset" style="padding:9px 16px">Reset demo</button></div>'+
+   '<div class="kpis"><div class="kpi"><small>Revenue today</small><b>'+money(rev,"INR")+'</b></div><div class="kpi"><small>Orders today</small><b>'+today.length+'</b></div><div class="kpi"><small>Waiting to ship</small><b>'+waiting+'</b></div><div class="kpi"><small>Orders from abroad</small><b>'+abroad+'</b></div></div>'+
+   '<div class="dgrid"><div class="card"><table><thead><tr><th>Order</th><th>Customer</th><th class="r">Total</th><th>Status</th><th>Next step</th></tr></thead><tbody>'+rows+'</tbody></table><p class="muted" style="font-size:12px;margin:12px 0 0">Every status change sends the customer a WhatsApp update automatically. All amounts shown in ₹ for the seller; the buyer paid in their own currency.</p></div>'+phoneHtml(findOrder(sel))+'</div></main></div>';
+}
+/* ---------- router ---------- */
+function render(){
+  var h=location.hash||"#/",app=document.getElementById("app"),html;
+  var m;
+  if((m=h.match(/^#\/p\/([\w-]+)/)))html=product(m[1]);
+  else if(h==="#/cart")html=cart();
+  else if(h==="#/checkout")html=checkout();
+  else if((m=h.match(/^#\/order\/(\d+)/)))html=confirmPage("#"+m[1]);
+  else if(h==="#/dashboard")html=dashboard();
+  else html=home();
+  if(html==="")return;
+  app.innerHTML=html;
+  document.querySelectorAll("[data-mode]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-mode")===S.mode)});
+  bind(h);
+  var ms=document.getElementById("msgs");if(ms)ms.scrollTop=ms.scrollHeight;
+  window.scrollTo(0,0);
+}
+function bind(h){
+  var q=1;
+  var c=document.getElementById("cur");if(c)c.onchange=function(){S.cur=c.value;save();render()};
+  var co=document.getElementById("country");if(co)co.onchange=function(){S.country=co.value;S.cur=COUNTRIES[co.value].c;save();render()};
+  var qm=document.getElementById("qm"),qp=document.getElementById("qp"),qv=document.getElementById("qv");
+  if(qm){qm.onclick=function(){q=Math.max(1,q-1);qv.textContent=q};qp.onclick=function(){q=Math.min(9,q+1);qv.textContent=q}}
+  var add=document.getElementById("add");if(add)add.onclick=function(){var id=h.split("/")[2],size=document.getElementById("size").value;var ex=S.cart.filter(function(l){return l.id===id&&l.size===size})[0];if(ex)ex.q+=q;else S.cart.push({id:id,q:q,size:size});save();toast("Added to cart");render()};
+  var dm=document.getElementById("dmorder");if(dm)dm.onclick=function(){toast("Before: the buyer has to DM, wait, and ask about shipping. Many leave here.")};
+  document.querySelectorAll("[data-rm]").forEach(function(b){b.onclick=function(){S.cart.splice(+b.getAttribute("data-rm"),1);save();render()}});
+  var f=document.getElementById("co");if(f)f.onsubmit=function(e){e.preventDefault();placeOrder(document.getElementById("nm").value)};
+  document.querySelectorAll("[data-st]").forEach(function(b){b.onclick=function(e){e.stopPropagation();setStatus(b.getAttribute("data-no"),b.getAttribute("data-st"))}});
+  document.querySelectorAll("[data-sel]").forEach(function(r){r.onclick=function(){sel=r.getAttribute("data-sel");render()}});
+  var rs=document.getElementById("reset");if(rs)rs.onclick=function(){S=seed();sel=null;save();toast("Demo reset");render()};
+}
+function placeOrder(name){
+  var sub=cartSub(),sh=shipFor(S.country,sub),no="#"+(S.next++);
+  var o={no:no,first:(name||"Customer").trim().split(/\s+/)[0].slice(0,20),country:S.country,cur:S.cur,items:S.cart.slice(),sub:sub,ship:sh,total:sub+sh,status:"new",at:Date.now(),log:[],fresh:true};
+  o.log.push({t:MSG.new(o),at:Date.now()});
+  S.orders.push(o);S.cart=[];S.lastOrder=no;sel=no;save();
+  location.hash="#/order/"+no.slice(1);
+}
+function setStatus(no,st){var o=findOrder(no);if(!o)return;o.status=st;o.fresh=false;o.log.push({t:MSG[st](o),at:Date.now()});sel=no;save();toast("WhatsApp update sent to "+o.first);render()}
+document.querySelectorAll("[data-mode]").forEach(function(b){b.onclick=function(){S.mode=b.getAttribute("data-mode");save();if(before()&&/cart|checkout/.test(location.hash))location.hash="#/";render()}});
+var qs=new URLSearchParams(location.search);if(qs.get("mode")==="before"||qs.get("mode")==="after"){S.mode=qs.get("mode");}
+/* give seeded orders their message history once */
+S.orders.forEach(function(o){if(!o.log||!o.log.length){o.log=[];var seq=["new","packed","shipped","delivered"];for(var i=0;i<=seq.indexOf(o.status);i++)o.log.push({t:MSG[seq[i]](o),at:o.at+i*20*60000})}});
+save();
+window.addEventListener("hashchange",render);
+render();
+})();
+</script>
+</body>
+</html>

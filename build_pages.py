@@ -135,7 +135,7 @@ HOME = f'''
       <p class="lead">This is the system running on our demo textile store. Every client gets the same flow, shaped around their products.</p>
     </div>
     {PIPE}
-    <div class="pipe-foot"><span>Demo store built by TARANMOS · not a real customer</span><a class="btn btn-light btn-sm" href="ROOT__work/index.html">Watch the full demo →</a></div>
+    <div class="pipe-foot"><span>Demo store built by TARANMOS · not a real customer</span><a class="btn btn-light btn-sm" href="ROOT__demo/">Try the live demo →</a></div>
   </div>
 </section>
 
@@ -299,7 +299,7 @@ HOME = f'''
       </div>
     </form>
 
-    <div class="promise reveal"><div class="seal">50</div><p><strong>Pay <span class="ph">50%</span> to start. Pay the rest only when your store is live and a test order has gone through.</strong> We're a new agency, so we take the risk, not you.</p></div>
+    <div class="promise reveal"><div class="seal">50</div><p><strong>Pay 50% to start. Pay the rest only when your store is live and a test order has gone through.</strong> We're a new agency, so we take the risk, not you.</p></div>
   </div>
 </section>
 
@@ -360,12 +360,12 @@ SERVICES = f'''
 WORK = f'''
 <section class="block">
   <div class="wrap">
-    <div class="section-head"><span class="badge-demo">Demo store, not a client</span><h1 style="margin-top:14px">The full system, running on a <em>demo textile store.</em></h1><p class="lead">We're building a sample ethnic-wear store to show exactly how everything connects. The brand, products and orders are test data. Real client work will appear here with the client's permission.</p></div>
+    <div class="section-head"><span class="badge-demo">Demo store, not a client</span><h1 style="margin-top:14px">The full system, running on a <em>demo textile store.</em></h1><p class="lead">We built a sample ethnic-wear store to show exactly how everything connects, and you can click through it. The brand, products and orders are test data. Real client work will appear here with the client's permission.</p></div>
   </div>
 </section>
 <section class="block dark">
   <div class="wrap">
-    <div style="aspect-ratio:16/9;max-width:900px;margin:0 auto 48px;border-radius:24px;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 14px,transparent 14px 28px);text-align:center;padding:20px"><span>60-second demo video<br><small style="color:#C3C9E6">Recording in December: store order → dashboard → WhatsApp</small></span></div>
+    <div style="max-width:900px;margin:0 auto 48px;border-radius:24px;border:1px solid rgba(255,255,255,.2);padding:36px 28px;text-align:center"><span class="badge-demo">Live demo</span><h2 style="color:#fff;margin:14px 0 8px">Try it yourself: place a test order.</h2><p style="color:#C3C9E6;max-width:56ch;margin:0 auto 20px">Shop as a buyer from London or Dubai, check out with a test card, then open the seller dashboard and send the WhatsApp updates. Flip <b style="color:#fff">Before / After</b> to see what changes. No money is taken.</p><a class="btn btn-light" href="ROOT__demo/">Open the demo store →</a></div>
     {PIPE}
   </div>
 </section>
@@ -419,7 +419,7 @@ FORM = f'''
 THANKS = '''
 <section class="block"><div class="wrap" style="max-width:640px;text-align:center">
 <h1>Got it. <em>Thank you.</em></h1><p class="lead" style="margin:0 auto">Jusvin will look at your shop and send your store check on WhatsApp once checks start on 1 January 2027.</p>
-<div class="ctas" style="justify-content:center"><a class="btn btn-ghost" href="ROOT__work/index.html">Watch the demo meanwhile</a></div></div></section>
+<div class="ctas" style="justify-content:center"><a class="btn btn-ghost" href="ROOT__demo/">Try the demo store meanwhile</a></div></div></section>
 '''
 
 PRIVACY = '''
@@ -439,12 +439,22 @@ PRIVACY = '''
 TERMS = '''
 <section class="block"><div class="wrap prose">
 <h1>Terms</h1>
-<p>Last updated: 6 December 2026. A short summary of how we work. Your project's written scope and price, signed before work starts, is what counts.</p>
-<h2>Scope and price</h2><p>Every project gets a written scope and a fixed price before we begin. Anything outside the scope is quoted separately before we do it.</p>
-<h2>Payments</h2><p>A first payment of <span class="ph">50%</span> starts the work. The remaining amount is due when your store is live and a test order has gone through.</p>
+<p>Last updated: 7 December 2026. This page summarises how we work. Your project's written scope and price, agreed before work starts, is what counts. If the two ever differ, the written scope wins.</p>
+<h2>Refunds and cancellations</h2>
+<p><strong>Before work starts:</strong> if you cancel before we begin, we refund your first payment in full.</p>
+<p><strong>After work starts:</strong> if you cancel part-way, we refund the part of your first payment that covers work not yet done, measured against the written scope. We show you the breakdown in writing before anything is final.</p>
+<p><strong>If we can't deliver:</strong> if something in the scope doesn't work and we can't fix it within the support period, we refund what you paid for that part.</p>
+<p>Refunds go back to the account you paid from, once we've both agreed the amount in writing. Money you paid directly to other companies (see below) is refunded by them under their own rules, not by us.</p>
+<h2>Scope and price</h2><p>Every project gets a written scope and a fixed price before we begin. Anything outside the scope is quoted separately, and we only do it after you say yes.</p>
+<h2>Payments</h2><p>A first payment of 50% starts the work. The rest is due when your store is live and a test order has gone through.</p>
+<h2>Timeline</h2><p>Most stores go live within 21 days of the first payment. The clock starts once we have your products, photos and the logins we need. Waiting on any of these moves the date by the same number of days.</p>
+<h2>Changes</h2><p>Changes that stay within the written scope are included until launch. New pages, features or tools are quoted separately.</p>
 <h2>What you pay others directly</h2><p>Your Shopify plan, payment gateway fees, courier charges, WhatsApp message fees from Meta, and any ad spend are paid by you directly to those companies.</p>
-<h2>Ownership</h2><p>Your store, products, content and customer data belong to you. Accounts are created in your name.</p>
+<h2>Your part</h2><p>You send accurate product details and only content you have the right to use. You keep your own accounts secure, and we ask you to change shared passwords after handover.</p>
+<h2>Ownership</h2><p>Your store, products, content and customer data belong to you. Accounts are created in your name. We only show your store in our work with your written permission.</p>
 <h2>Support</h2><p>Fixes for problems in what we built are included for 30 days after launch.</p>
+<h2>Limit of responsibility</h2><p>We're responsible for the work we agreed to do. Our total responsibility for a project is limited to the amount you paid us for it. We're not responsible for outages or rule changes at Shopify, Meta, payment gateways or couriers.</p>
+<h2>Contact</h2><p>TARANMOS SOLUTIONS, Delhi, India · <a href="mailto:contact@taranmos.com">contact@taranmos.com</a></p>
 </div></section>
 '''
 
@@ -455,6 +465,6 @@ page("about", "About · TARANMOS SOLUTIONS", "A four-person, founder-led team ba
 page("free-store-check", "Free store check · TARANMOS SOLUTIONS", "Send your Etsy or Instagram link and get a free 60-second video of three things costing you sales.", FORM)
 page("thanks", "Thank you · TARANMOS SOLUTIONS", "We got your request.", THANKS)
 page("privacy", "Privacy · TARANMOS SOLUTIONS", "How TARANMOS SOLUTIONS handles your details.", PRIVACY)
-page("terms", "Terms · TARANMOS SOLUTIONS", "How TARANMOS SOLUTIONS works: scope, payments, ownership.", TERMS)
-open(os.path.join(OUT, "_redirects"), "w").write("/demo /work/ 301\n/demo/ /work/ 301\n")
+page("terms", "Terms · TARANMOS SOLUTIONS", "How TARANMOS SOLUTIONS works: refunds, scope, payments, timeline and ownership.", TERMS)
+open(os.path.join(OUT, "_redirects"), "w").write("")
 print("built")
