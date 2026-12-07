@@ -2,116 +2,344 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Enquiries and reach · TARANMOS</title>
+<meta name="theme-color" content="#1B2559">
+<title>Growth dashboard · TARANMOS</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../dash.css">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Brand palette at 50:40:10 → ivory surfaces : indigo structure : saffron accent */
+:root{
+  --ivory:#FBF6EE;--ivory2:#F3EBDD;--card:#FFFFFF;--line:#E9E0D1;--line2:#F1EADF;
+  --indigo:#1B2559;--indigo2:#25306E;--indigo3:#323F8A;--indigo-soft:#E9ECF7;
+  --saffron:#E8891C;--saffron-soft:#FFF1DE;
+  --ink:#14131A;--muted:#5C5750;--muted2:#8A8276;
+  --up:#1F8A4C;--down:#C62828;
+  --r:18px;--shadow:0 1px 2px rgba(27,37,89,.05),0 8px 24px -8px rgba(27,37,89,.12);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--ivory);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+a{color:inherit}
+.mono{font-family:"JetBrains Mono",monospace}
+.muted{color:var(--muted)}
+
+/* ---------- app shell ---------- */
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--indigo);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 10px 18px}
+.brand .mk{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--saffron),#F4A64B);display:grid;place-items:center;font:700 17px Fraunces,serif;color:var(--indigo)}
+.brand b{font:700 17px Fraunces,serif;letter-spacing:.08em}.brand b i{color:var(--saffron);font-style:normal}
+.brand small{display:block;color:#AEB6DD;font-size:11.5px;letter-spacing:.02em;font-weight:500}
+.nav{display:grid;gap:3px}
+.nav button,.nav a{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:#C3C9E6;font-weight:500;font-size:14.5px;position:relative;transition:background .25s var(--ease),color .25s}
+.nav button:hover,.nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav button:focus-visible,.nav a:focus-visible{outline:2px solid var(--saffron)}
+.nav button[aria-selected=true]{background:rgba(255,255,255,.12);color:#fff}
+.nav button[aria-selected=true]::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--saffron)}
+.nav svg{width:19px;height:19px;flex:none}
+.nav .sep{height:1px;background:rgba(255,255,255,.1);margin:10px 8px}
+.side .foot{margin-top:auto;display:grid;gap:8px;padding:0 6px}
+.side .foot .who{font-size:12px;color:#AEB6DD}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer;background:var(--indigo);color:#fff;transition:transform .15s var(--ease),filter .2s}
+.btn:hover{filter:brightness(1.12)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.16)}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.bar{position:sticky;top:0;z-index:20;background:rgba(251,246,238,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line2)}
+.bar .in{display:flex;align-items:center;gap:14px;padding:16px 30px;flex-wrap:wrap}
+.bar h1{font:700 24px Fraunces,serif;margin:0;letter-spacing:-.01em}
+.bar .sub{font-size:12.5px;color:var(--muted)}
+.bar .right{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--saffron-soft);color:#8A4B00;border:1px solid #F7D3A6}
+.pill .pulse{width:7px;height:7px;border-radius:50%;background:var(--saffron);box-shadow:0 0 0 0 rgba(232,137,28,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(232,137,28,0)}100%{box-shadow:0 0 0 0 rgba(232,137,28,0)}}
+.select{appearance:none;padding:9px 34px 9px 14px;border:1px solid var(--line);border-radius:12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231B2559' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;font-weight:500;cursor:pointer}
+.content{padding:24px 30px 60px;max-width:1360px;width:100%}
+
+/* views + motion */
+.view{display:none}
+.view.on{display:block;animation:viewIn .5s var(--ease) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rise{animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0) * 60ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+
+/* ---------- cards ---------- */
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:1.5fr repeat(3,1fr)}
+.g2{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mt{margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);min-width:0;position:relative}
+.card.click{cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s}
+.card.click:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(27,37,89,.06),0 18px 36px -12px rgba(27,37,89,.22);border-color:#DCCFBA}
+.card.click:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+.card .open{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--muted2);transition:background .2s,color .2s}
+.card.click:hover .open{background:var(--ivory2);color:var(--indigo)}
+.card h2{font:600 17px Fraunces,serif;margin:0 0 2px;letter-spacing:-.005em}
+.card p.sub{margin:0 0 10px;color:var(--muted);font-size:13px}
+.card .lab{padding-right:30px}.lab{font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;font-weight:600;color:var(--muted)}
+.big{font:700 34px/1.05 "JetBrains Mono",monospace;letter-spacing:-.03em;margin:8px 0 6px}
+.chg{font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#F2EEE7;color:var(--muted)}
+.chg.up{background:#E7F5EC;color:var(--up)}.chg.down{background:#FCEBEA;color:var(--down)}
+.kpi .row1{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.kpi .foot{font-size:12.5px;color:var(--muted);margin-top:6px}
+.kpi svg.spark{width:110px;height:42px;flex:none;overflow:visible}
+
+.hero{background:radial-gradient(120% 140% at 100% 0%,#33418F 0%,var(--indigo) 55%,#141C47 100%);color:#fff;border:0;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;bottom:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(232,137,28,.35),transparent 70%);pointer-events:none}
+.hero .lab{color:#AEB6DD}.hero .big{font-size:56px}
+.hero .chg{background:rgba(255,255,255,.12);color:#fff}.hero .chg.up{background:rgba(143,224,176,.18);color:#9BE8BA}.hero .chg.down{background:rgba(255,180,171,.16);color:#FFB4AB}
+.hero .foot{color:#C3C9E6}.hero .open{color:#AEB6DD}.hero.click:hover .open{background:rgba(255,255,255,.12);color:#fff}
+
+/* charts */
+.chart{position:relative;height:280px}
+.chart.sm{height:220px}.chart.lg{height:340px}
+.chart svg{width:100%;height:100%;display:block;overflow:visible}
+.ax{font:11px Inter,sans-serif;fill:#8A8276}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;margin:2px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.tip{position:absolute;pointer-events:none;background:rgba(20,19,26,.94);color:#fff;font-size:12.5px;padding:9px 11px;border-radius:12px;transform:translate(-50%,calc(-100% - 14px));opacity:0;transition:opacity .15s;z-index:5;min-width:180px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.tip.on{opacity:1}
+.tip b{display:block;margin-bottom:5px;font-weight:600}
+.tip .r{display:flex;align-items:center;gap:7px;white-space:nowrap}.tip .r span:last-child{margin-left:auto;padding-left:16px;font-family:"JetBrains Mono",monospace}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.1s var(--ease) forwards;animation-delay:calc(var(--i,0) * 120ms)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.fadein{opacity:0;animation:fade .8s ease forwards;animation-delay:.35s}@keyframes fade{to{opacity:1}}
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s var(--ease) both;animation-delay:calc(var(--i,0) * 35ms)}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.seg{display:inline-flex;background:var(--ivory2);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:999px;padding:6px 13px;cursor:pointer;color:var(--muted);font-weight:600;font-size:13px;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:#fff;color:var(--indigo);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+
+/* donut + rows */
+.donutwrap{display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:center}
+.donut{width:170px;height:170px}
+.donut path{transition:opacity .2s}
+.donut text{font-family:"JetBrains Mono",monospace}
+.list{display:grid;gap:9px;font-size:13.5px}
+.list .it{display:flex;align-items:center;gap:9px;cursor:default}
+.list .it span:last-child{margin-left:auto;font-family:"JetBrains Mono",monospace;font-weight:700}
+.rank{display:grid;gap:4px}
+.rank .it{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:10px;border-radius:12px;cursor:pointer;transition:background .2s}
+.rank .it:hover,.rank .it:focus-visible{background:var(--ivory);outline:0}
+.rank .bar2{grid-column:2/4;height:7px;background:var(--ivory2);border-radius:4px;overflow:hidden}
+.rank .bar2 i{display:block;height:100%;border-radius:4px;transform-origin:left;animation:barx .9s var(--ease) both;animation-delay:calc(var(--i,0) * 80ms)}
+@keyframes barx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rank .n{font:700 15px "JetBrains Mono",monospace}
+.rank small{grid-column:2/4;color:var(--muted);font-size:12px}
+.callout{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--saffron-soft);border:1px solid #F7D3A6;font-size:13.5px}
+
+/* channel cards */
+.chcard .top{display:flex;align-items:center;gap:10px}
+.chcard .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font:700 14px Inter}
+.chcard h3{margin:0;font-size:15.5px}
+.chcard .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px}
+.chcard .stats small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.chcard .stats b{font:700 18px "JetBrains Mono",monospace}
+.chcard svg.spark{width:100%;height:56px;overflow:visible}
+
+/* funnel */
+.funnel{display:grid;gap:10px}
+.fs{display:grid;grid-template-columns:150px 1fr 100px;gap:14px;align-items:center}
+.fs .t b{display:block;font-size:14.5px}.fs .t small{color:var(--muted);font-size:12px}
+.fs .track{height:46px;border-radius:12px;background:var(--ivory);position:relative;overflow:hidden}
+.fs .fill{position:absolute;inset:0 auto 0 0;border-radius:12px;background:linear-gradient(90deg,var(--indigo),var(--indigo3));transform-origin:left;animation:barx 1s var(--ease) both;animation-delay:calc(var(--i,0) * 120ms);display:flex;align-items:center;padding-left:14px;color:#fff;font:700 15px "JetBrains Mono",monospace;white-space:nowrap}
+.fs:last-child .fill{background:linear-gradient(90deg,var(--saffron),#F4A64B);color:var(--indigo)}
+.fs .c{text-align:right;font-size:12px;color:var(--muted)}.fs .c b{display:block;font:700 16px "JetBrains Mono",monospace;color:var(--ink)}
+
+/* tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line2);vertical-align:middle}
+th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap}
+tbody tr{transition:background .15s}tbody tr:hover td{background:#FDFAF5}
+td.m,th.m{text-align:right;white-space:nowrap}td.m{font-family:"JetBrains Mono",monospace}
+td.na{color:#C2B8A9;text-align:right}
+details summary{cursor:pointer;color:var(--indigo3);font-size:13.5px;margin-top:10px;font-weight:500}
+
+/* entry */
+#entry input{width:100%;min-width:78px;padding:9px 10px;border:1px solid #DDD2C0;border-radius:10px;text-align:right;font-family:"JetBrains Mono",monospace;background:#fff;transition:border-color .2s,box-shadow .2s}
+#entry input:focus{outline:0;border-color:var(--indigo3);box-shadow:0 0 0 3px var(--indigo-soft)}
+#entry input:disabled{background:var(--ivory);border-color:var(--line2)}
+#entry input.note{text-align:left;font-family:Inter,sans-serif;min-width:150px}
+#entry td.ch b{display:flex;align-items:center;gap:8px}#entry td.ch small{color:var(--muted);font-size:12px}
+.save{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.msg{font-size:14px;color:var(--muted)}.msg.ok{color:var(--up)}.msg.bad{color:var(--down)}
+.note{color:var(--muted);font-size:12.5px;margin:22px 0 0}
+.setup{background:var(--saffron-soft);border:1px solid #F7D3A6;border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:14px}
+code{font-size:.9em;background:var(--ivory2);padding:1px 6px;border-radius:6px}
+
+/* window (dialog) */
+dialog.win{border:0;padding:0;border-radius:22px;width:min(960px,94vw);max-height:90vh;background:var(--ivory);color:var(--ink);box-shadow:0 40px 80px -20px rgba(20,19,26,.45);overflow:hidden}
+dialog.win[open]{animation:winIn .42s var(--ease) both}
+dialog.win.closing{animation:winOut .2s ease-in both}
+dialog.win::backdrop{background:rgba(20,28,71,.42);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+@keyframes winIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes winOut{to{opacity:0;transform:translateY(12px) scale(.98)}}
+.win .wh{display:flex;align-items:center;gap:12px;padding:16px 20px;background:#fff;border-bottom:1px solid var(--line)}
+.win .wh .lights{display:flex;gap:7px;margin-right:6px}.win .wh .lights i{width:12px;height:12px;border-radius:50%;display:block}
+.win .wh h2{margin:0;font:700 19px Fraunces,serif}
+.win .wh button.x{margin-left:auto;border:0;background:transparent;cursor:pointer;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.win .wh button.x:hover{background:var(--ivory2);color:var(--ink)}
+.win .wb{padding:20px;overflow:auto;max-height:calc(90vh - 70px)}
+.minis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.mini{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.mini small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:block}
+.mini b{font:700 20px "JetBrains Mono",monospace;display:block;margin:2px 0}
+
+/* login */
+#login{max-width:400px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;display:grid;gap:12px;box-shadow:var(--shadow)}
+#login h1{font:700 26px Fraunces,serif;margin:0}#login p{margin:0;font-size:14px;color:var(--muted)}
+#login input{padding:12px 14px;border:1px solid #DDD2C0;border-radius:12px;width:100%}
+#login .btn{padding:13px}
+.err{color:var(--down);font-size:14px;min-height:20px}
+.empty{color:var(--muted);font-size:14px;padding:10px 0}
+
+/* responsive: the sidebar becomes a bottom tab bar on phones */
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.kpis .hero{grid-column:1/-1}.g2{grid-template-columns:1fr}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.minis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:40;box-shadow:0 -6px 20px rgba(0,0,0,.18)}
+  .brand,.side .foot,.nav .sep,.nav .ext{display:none}
+  .nav{grid-auto-flow:column;grid-auto-columns:1fr;width:100%}
+  .nav button{flex-direction:column;gap:3px;font-size:11px;padding:7px 4px;justify-content:center;text-align:center}
+  .nav button[aria-selected=true]::before{left:30%;right:30%;top:-6px;bottom:auto;height:3px;width:auto;border-radius:0 0 3px 3px}
+  .bar{position:static}.bar .in{padding:14px 16px 10px;gap:8px}.bar h1{font-size:22px}.bar .right{margin-left:0;width:100%}.bar .right .select{flex:1}.content{padding:12px 16px 100px}
+  .kpis>.card:last-child{grid-column:1/-1}
+  .g3{grid-template-columns:1fr}.donutwrap{grid-template-columns:1fr;justify-items:center}.donutwrap .list{width:100%}
+  .fs{grid-template-columns:1fr 84px}.fs .t{grid-column:1/-1}
+  .minis{grid-template-columns:repeat(2,1fr)}.hero .big{font-size:46px}.kpis{grid-template-columns:1fr 1fr}
+  .kpi svg.spark{width:70px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition:none!important}.draw{stroke-dashoffset:0}}
+</style>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <div class="logo">TARANMOS<i>.</i></div>
-  <nav class="tabs" aria-label="Dashboard pages">
-    <a href="./" aria-current="page">Enquiries &amp; reach</a><a href="../">Website visitors</a><a href="../scan/">Store scanner</a>
-  </nav>
-  <button class="btn ghost" id="logout" hidden>Log out</button>
-</div></header>
-
 <form id="login" hidden>
   <h1>Log in</h1>
-  <p class="muted">Only TARANMOS admins can see this data.</p>
+  <p>Only TARANMOS admins can see this data. Want a look first? <a href="?demo=1">Open the demo</a>.</p>
   <input id="email" type="email" placeholder="Email" autocomplete="username" required>
   <input id="pw" type="password" placeholder="Password" autocomplete="current-password" required>
   <button class="btn" type="submit">Log in</button>
   <div class="err" id="err"></div>
 </form>
 
-<main class="wrap" id="app" hidden>
-  <div class="setup" id="setup" hidden>The table for channel numbers doesn't exist yet. Open Supabase → SQL Editor, paste <code>supabase/003_channel_weekly.sql</code> from the repo and press Run. Website enquiries below still work without it.</div>
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <div class="brand"><div class="mk">T</div><div><b>TARANMOS<i>.</i></b><small>Growth dashboard</small></div></div>
+    <nav class="nav" role="tablist" aria-label="Sections">
+      <button role="tab" data-tab="overview" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Overview</button>
+      <button role="tab" data-tab="channels" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.6 10.6 6.8-3.2M8.6 13.4l6.8 3.2"/></svg>Channels</button>
+      <button role="tab" data-tab="funnel" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Funnel</button>
+      <button role="tab" data-tab="entry" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Weekly entry</button>
+      <div class="sep"></div>
+      <a class="ext" href="../scan/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Store scanner</a>
+      <a class="ext" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Website visitors</a>
+    </nav>
+    <div class="foot"><span class="who" id="who"></span><button class="btn ghost" id="logout" hidden>Log out</button></div>
+  </aside>
 
-  <div class="toolbar">
-    <div><h1 class="pagetitle">Enquiries &amp; reach</h1><p class="muted small" id="range"></p></div>
-    <div class="tools"><label for="week" class="small strong">Week</label><select id="week" aria-label="Week"></select><span class="upd" id="upd"></span></div>
-  </div>
+  <div class="main">
+    <header class="bar"><div class="in">
+      <div><h1 id="vt">Overview</h1><div class="sub" id="range"></div></div>
+      <div class="right"><span class="pill" id="demopill" hidden><span class="pulse"></span>Sample data · demo</span>
+        <select class="select" id="week" aria-label="Week"></select></div>
+    </div></header>
 
-  <section class="kpis" aria-label="Selected week">
-    <div class="kpi hero"><small>Enquiries this week</small><div class="kv"><b id="k-enq">–</b><svg class="spark" id="sp-enq" aria-hidden="true"></svg></div><span id="k-enq-sub"></span></div>
-    <div class="kpi"><small>From the website</small><div class="kv"><b id="k-web">–</b><svg class="spark" id="sp-web" aria-hidden="true"></svg></div><span id="k-web-sub"></span></div>
-    <div class="kpi"><small>Reach</small><div class="kv"><b id="k-reach">–</b><svg class="spark" id="sp-reach" aria-hidden="true"></svg></div><span id="k-reach-sub"></span></div>
-    <div class="kpi"><small>Followers</small><div class="kv"><b id="k-fol">–</b><svg class="spark" id="sp-fol" aria-hidden="true"></svg></div><span id="k-fol-sub"></span></div>
-    <div class="kpi"><small>Enquiries per 1,000 reached</small><div class="kv"><b id="k-eff">–</b></div><span id="k-eff-sub">last 4 weeks, social channels</span></div>
-  </section>
+    <div class="content">
+      <div class="setup" id="setup" hidden>The table for channel numbers doesn't exist yet. Open Supabase → SQL Editor, paste <code>supabase/003_channel_weekly.sql</code> and press Run. Website enquiries still work without it.</div>
 
-  <div class="grid g21">
-    <div class="panel"><div class="ph"><div><h2>Enquiries per week, by channel</h2><p class="sub">Where real prospects came from. The selected week is outlined. Hover a bar for the split, click to select it.</p></div></div>
-      <div class="legend" id="lg-stack"></div>
-      <div class="chart tall" id="c-stack"><svg role="img" aria-label="Stacked bars of enquiries per week by channel, last 13 weeks"></svg><div class="tip"></div></div>
-      <details><summary>Show as table</summary><div class="scroll"><table id="t-stack"></table></div></details>
+      <section class="view on" data-view="overview">
+        <div class="grid kpis">
+          <div class="card kpi hero click rise" style="--i:0" tabindex="0" role="button" data-open="enquiries"><span class="open" aria-hidden="true">↗</span>
+            <div class="lab">Enquiries this week</div><div class="row1"><div class="big mono" id="k-enq">0</div><svg class="spark" id="sp-enq" aria-hidden="true"></svg></div>
+            <div class="foot"><span class="chg" id="c-enq"></span> <span id="k-enq-sub"></span></div></div>
+          <div class="card kpi click rise" style="--i:1" tabindex="0" role="button" data-open="reach"><span class="open" aria-hidden="true">↗</span>
+            <div class="lab">People reached</div><div class="row1"><div class="big mono" id="k-reach">–</div><svg class="spark" id="sp-reach" aria-hidden="true"></svg></div>
+            <div class="foot"><span class="chg" id="c-reach"></span></div></div>
+          <div class="card kpi click rise" style="--i:2" tabindex="0" role="button" data-open="followers"><span class="open" aria-hidden="true">↗</span>
+            <div class="lab">Followers</div><div class="row1"><div class="big mono" id="k-fol">–</div><svg class="spark" id="sp-fol" aria-hidden="true"></svg></div>
+            <div class="foot"><span class="chg" id="c-fol"></span></div></div>
+          <div class="card kpi click rise" style="--i:3" tabindex="0" role="button" data-open="website"><span class="open" aria-hidden="true">↗</span>
+            <div class="lab">From the website</div><div class="row1"><div class="big mono" id="k-web">0</div><svg class="spark" id="sp-web" aria-hidden="true"></svg></div>
+            <div class="foot" id="k-web-sub"></div></div>
+        </div>
+
+        <div class="grid g2 mt">
+          <div class="card rise" style="--i:4"><div class="headrow"><div><h2>Enquiries per week</h2><p class="sub">By channel. Hover for the split, click a week to select it.</p></div></div>
+            <div class="legend" id="lg-stack"></div><div class="chart" id="c-stack"><svg role="img" aria-label="Stacked bars: enquiries per week by channel"></svg><div class="tip"></div></div>
+            <details><summary>Show as table</summary><div class="scroll"><table id="t-stack"></table></div></details></div>
+          <div class="card rise" style="--i:5"><h2>Where enquiries came from</h2><p class="sub">Last 4 weeks, share of all enquiries. Hover a channel.</p>
+            <div class="donutwrap"><svg class="donut" id="donut" viewBox="0 0 170 170" role="img" aria-label="Donut chart of enquiries by channel"></svg><div class="list" id="donutlist"></div></div></div>
+        </div>
+
+        <div class="grid g2 mt">
+          <div class="card rise" style="--i:6"><div class="headrow"><div><h2>Growth curve</h2><p class="sub">Totals across all channels, week by week.</p></div>
+            <div class="seg" role="group" aria-label="Curve"><button data-curve="reach" aria-pressed="true">Reach</button><button data-curve="enq" aria-pressed="false">Enquiries</button><button data-curve="fol" aria-pressed="false">Followers</button></div></div>
+            <div class="chart" id="c-curve"><svg role="img" aria-label="Curve of the chosen total"></svg><div class="tip"></div></div></div>
+          <div class="card rise" style="--i:7"><h2>Where to put your hours</h2><p class="sub">Enquiries per 1,000 people reached, last 4 weeks. Click a channel to open it.</p>
+            <div class="rank" id="rank"></div><div class="callout" id="rank-tip" hidden></div></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="channels">
+        <div class="grid g3" id="chgrid"></div>
+        <div class="card mt rise" style="--i:6"><h2>All channels this week</h2><p class="sub">Blank means not entered or not offered by that channel.</p>
+          <div class="scroll"><table><thead><tr><th>Channel</th><th class="m">Followers</th><th class="m">Reach</th><th class="m">Views</th><th class="m">Visits / clicks</th><th class="m">Enquiries</th><th class="m">vs last week</th></tr></thead><tbody id="tbl"></tbody></table></div></div>
+      </section>
+
+      <section class="view" data-view="funnel">
+        <div class="card rise"><h2>From seen to signed</h2><p class="sub">Selected week, all channels plus the website. Bar length uses a square-root scale so small steps stay visible; the numbers are exact.</p>
+          <div class="funnel" id="funnel"></div></div>
+        <div class="grid g2 mt">
+          <div class="card rise" style="--i:1"><h2>Conversion over time</h2><p class="sub">Enquiries per 1,000 people reached, each week.</p><div class="chart sm" id="c-conv"><svg role="img" aria-label="Curve of enquiries per 1,000 reached"></svg><div class="tip"></div></div></div>
+          <div class="card rise" style="--i:2"><h2>What the funnel says</h2><div id="fun-tips" class="list" style="gap:12px"></div></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="entry">
+        <div class="card rise" id="entrypanel"><h2>Enter this week's numbers</h2><p class="sub">Every Monday, for the week that just ended (Monday to Sunday). About two minutes: open each app's insights for the last 7 days and copy the numbers. Leave a box blank if the account isn't live yet.</p>
+          <form id="entryform"><div class="scroll"><table id="entry"><thead><tr><th>Channel</th><th class="m">Followers</th><th class="m">Reach</th><th class="m">Views</th><th class="m">Visits / clicks</th><th class="m">Enquiries</th><th>Note</th></tr></thead><tbody></tbody></table></div>
+          <div class="save"><button class="btn" type="submit" id="savebtn">Save week</button><span class="msg" id="msg"></span></div></form>
+          <details><summary>Where to find each number</summary><ul id="help" style="font-size:13.5px;color:var(--muted)"></ul></details></div>
+      </section>
+      <p class="note" id="footnote"></p>
     </div>
-    <div class="panel"><div class="ph"><div><h2>Funnel this week</h2><p class="sub">From being seen to becoming a client. Social channels plus website.</p></div></div>
-      <div id="funnel" class="funnel"></div>
-    </div>
   </div>
+</div>
 
-  <div class="grid g21">
-    <div class="panel"><div class="ph"><div><h2>Channel trend</h2><p class="sub">Weekly numbers per channel. Gaps are weeks with nothing entered.</p></div>
-      <div class="seg" role="group" aria-label="Metric"><button data-m="reach" aria-pressed="true">Reach</button><button data-m="views" aria-pressed="false">Views</button><button data-m="followers" aria-pressed="false">Followers</button><button data-m="enquiries" aria-pressed="false">Enquiries</button></div></div>
-      <div class="legend" id="lg-line"></div>
-      <div class="chart tall" id="c-line"><svg role="img" aria-label="Line chart of the chosen metric per channel"></svg><div class="tip"></div></div>
-      <details><summary>Show as table</summary><div class="scroll"><table id="t-line"></table></div></details>
-    </div>
-    <div class="panel"><div class="ph"><div><h2>Where to put your hours</h2><p class="sub">Last 4 weeks. Enquiries per 1,000 people reached: the channel that turns attention into conversations.</p></div></div>
-      <div id="eff" class="rows"></div>
-      <p class="hint" id="eff-tip"></p>
-    </div>
-  </div>
-
-  <div class="panel mt"><div class="ph"><div><h2>All channels this week</h2><p class="sub">Blank means not entered or not offered by that channel. Change is against the week before.</p></div></div>
-    <div class="scroll"><table><thead><tr><th>Channel</th><th class="m">Followers</th><th class="m">Reach</th><th class="m">Views</th><th class="m">Visits / clicks</th><th class="m">Enquiries</th><th class="m">vs last week</th></tr></thead><tbody id="tbl"></tbody></table></div>
-  </div>
-
-  <div class="panel mt" id="entrypanel"><div class="ph"><div><h2>Enter this week's numbers</h2><p class="sub">Every Monday, for the week that just ended (Monday to Sunday). About two minutes: open each app's insights for the last 7 days and copy the numbers. Leave a box blank if the account isn't live yet.</p></div></div>
-    <form id="entryform"><div class="scroll"><table id="entry"><thead><tr><th>Channel</th><th class="m">Followers</th><th class="m">Reach</th><th class="m">Views</th><th class="m">Visits / clicks</th><th class="m">Enquiries</th><th>Note</th></tr></thead><tbody></tbody></table></div>
-    <div class="save"><button class="btn" type="submit">Save week</button><span class="msg" id="msg"></span></div></form>
-    <details><summary>Where to find each number</summary><ul id="help"></ul></details>
-  </div>
-  <p class="note">Website enquiries come from the leads inbox automatically. Channel numbers are typed in by hand until an automatic pull exists. Only admins listed in <code>analytics_admins</code> can see or change this page.</p>
-</main>
+<dialog class="win" id="win" aria-labelledby="wtitle"><div class="wh"><div class="lights" aria-hidden="true"><i style="background:#E8891C"></i><i style="background:#E9E0D1"></i><i style="background:#1B2559"></i></div><h2 id="wtitle"></h2><button class="x" id="wclose" aria-label="Close window"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="wb" id="wbody"></div></dialog>
 
 <script src="../../site.js"></script>
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const C = window.TARANMOS || {};
 const $ = (id) => document.getElementById(id);
-if (!C.supabaseUrl || !C.supabaseKey) {
-  document.body.insertAdjacentHTML("beforeend", '<p class="wrap" style="padding:40px 20px">Not configured yet: add <code>supabaseUrl</code> and <code>supabaseKey</code> in site.js.</p>');
-  throw new Error("not configured");
-}
-const sb = createClient(C.supabaseUrl, C.supabaseKey);
+const DEMO = new URLSearchParams(location.search).has("demo");
 const WEEKS = 12;
 const FIELDS = ["followers", "reach", "views", "visits", "enquiries"];
-// Fixed colour per channel (validated categorical palette, never re-ordered).
+// Channel colours are fixed per channel (validated categorical set): colour follows the channel, never its rank.
 const CH = [
-  { id: "instagram", name: "Instagram", color: "#f47230", f: { followers: "Followers", reach: "Accounts reached", views: "Views", visits: "Profile visits", enquiries: "DMs from prospects" },
-    help: "Instagram app → your profile → Professional dashboard → Insights, set to Last 7 days." },
-  { id: "linkedin", name: "LinkedIn Page", color: "#00b894", f: { followers: "Followers", reach: "Unique impressions", views: "Impressions", visits: "Page views", enquiries: "Messages from prospects" },
-    help: "LinkedIn → your Page (admin view) → Analytics: Content for impressions, Visitors for page views, Followers for the total." },
-  { id: "fiverr", name: "Fiverr", color: "#f2a600", f: { views: "Gig impressions", visits: "Gig clicks", enquiries: "Buyer messages" },
-    help: "Fiverr seller dashboard → Analytics → Gigs (or Overview), last 7 days. Fiverr has no followers or reach number." },
-  { id: "threads", name: "Threads", color: "#ee7fac", f: { followers: "Followers", views: "Views", enquiries: "DMs from prospects" },
-    help: "Threads app → your profile → Insights, last 7 days." },
-  { id: "x", name: "X", color: "#008a17", f: { followers: "Followers", views: "Impressions", visits: "Profile visits", enquiries: "DMs from prospects" },
-    help: "X → Analytics, last 7 days. X may show analytics only on a paid Premium account; if so, enter followers and DMs only." },
-  { id: "whatsapp", name: "WhatsApp", color: "#6a4ce2", f: { enquiries: "New chats from prospects" },
-    help: "WhatsApp Business → count new chats from people who weren't contacts before. Don't count chats you started." },
+  { id: "instagram", name: "Instagram", short: "IG", color: "#f47230", f: { followers: "Followers", reach: "Accounts reached", views: "Views", visits: "Profile visits", enquiries: "DMs from prospects" }, help: "Instagram app → your profile → Professional dashboard → Insights, Last 7 days." },
+  { id: "linkedin", name: "LinkedIn Page", short: "in", color: "#00b894", f: { followers: "Followers", reach: "Unique impressions", views: "Impressions", visits: "Page views", enquiries: "Messages from prospects" }, help: "LinkedIn → your Page (admin view) → Analytics: Content, Visitors, Followers." },
+  { id: "fiverr", name: "Fiverr", short: "fi", color: "#f2a600", f: { views: "Gig impressions", visits: "Gig clicks", enquiries: "Buyer messages" }, help: "Fiverr seller dashboard → Analytics → Gigs, last 7 days. Fiverr has no followers or reach number." },
+  { id: "threads", name: "Threads", short: "@", color: "#ee7fac", f: { followers: "Followers", views: "Views", enquiries: "DMs from prospects" }, help: "Threads app → your profile → Insights, last 7 days." },
+  { id: "x", name: "X", short: "X", color: "#008a17", f: { followers: "Followers", views: "Impressions", visits: "Profile visits", enquiries: "DMs from prospects" }, help: "X → Analytics, last 7 days (may need Premium; if so enter followers and DMs only)." },
+  { id: "whatsapp", name: "WhatsApp", short: "wa", color: "#6a4ce2", f: { enquiries: "New chats from prospects" }, help: "WhatsApp Business → count new chats from people who weren't contacts before." },
 ];
-const WEB = { id: "website", name: "Website", color: "#257de0" };
+const WEB = { id: "website", name: "Website", short: "www", color: "#257de0" };
 const SRC = [WEB, ...CH];
 const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString("en-IN"));
-const fmtK = (n) => n == null ? "–" : n >= 100000 ? (n / 100000).toFixed(1).replace(/\.0$/, "") + "L" : n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(Math.round(n * 10) / 10);
+const fmtK = (n) => n == null ? "–" : n >= 100000 ? (n / 100000).toFixed(1).replace(/\.0$/, "") + "L" : n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(Math.round(n * 10) / 10);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const niceMax = (m) => { if (m <= 4) return 4; const p = Math.pow(10, Math.floor(Math.log10(m / 4))); for (const k of [1, 2, 2.5, 5, 10]) if (k * p * 4 >= m) return k * p * 4; return m; };
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---- weeks (Monday to Sunday, India time) ----
 const istDay = (d) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -122,26 +350,54 @@ const thisMonday = mondayOf(istDay(new Date()));
 const weeks = []; for (let i = WEEKS; i >= 0; i--) weeks.push(addDays(thisMonday, -7 * i));
 const label = (key) => new Date(key + "T00:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 const sel = $("week");
-weeks.slice().reverse().forEach((w) => sel.insertAdjacentHTML("beforeend", `<option value="${w}">${label(w)} – ${label(addDays(w, 6))}${w === thisMonday ? " (so far)" : ""}</option>`));
+weeks.slice().reverse().forEach((w) => sel.insertAdjacentHTML("beforeend", `<option value="${w}">Week of ${label(w)}${w === thisMonday ? " (so far)" : ""}</option>`));
 sel.value = addDays(thisMonday, -7);
-$("range").textContent = `Last ${WEEKS + 1} weeks · ${label(weeks[0])} to ${label(addDays(thisMonday, 6))} · India time`;
+$("range").textContent = `${label(weeks[0])} – ${label(addDays(thisMonday, 6))} · India time`;
 
-let rows = [], leads = [], waTaps = [], tableMissing = false, timer = null, metric = "reach";
+let rows = [], leads = [], waTaps = [], tableMissing = false, timer = null, sb = null, curve = "reach", tab = "overview";
 
+// ---- sample data for the demo: deterministic, and labelled on screen as sample data ----
+function demoData() {
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const r = [], l = [], t = [];
+  weeks.forEach((w, i) => {
+    if (w === thisMonday) return;
+    const g = 1 + i * 0.16, j = () => 0.85 + rnd() * 0.3;
+    r.push({ week_start: w, channel: "instagram", followers: Math.round(180 + i * 58 + i * i * 3), reach: Math.round(900 * g * g * j()), views: Math.round(2100 * g * g * j()), visits: Math.round(60 * g * j()), enquiries: Math.round(1 + i * 0.55 * j()) });
+    r.push({ week_start: w, channel: "linkedin", followers: Math.round(90 + i * 31 + i * i), reach: Math.round(520 * g * j()), views: Math.round(1300 * g * j()), visits: Math.round(34 * g * j()), enquiries: Math.round(i * 0.3 * j()) });
+    if (i >= 3) r.push({ week_start: w, channel: "fiverr", views: Math.round(260 * g * j()), visits: Math.round(19 * g * j()), enquiries: Math.round(0.6 + (i - 3) * 0.35 * j()) });
+    if (i >= 5) r.push({ week_start: w, channel: "threads", followers: Math.round(40 + (i - 5) * 22), views: Math.round(700 * g * j()), enquiries: Math.round((i - 5) * 0.2 * j()) });
+    r.push({ week_start: w, channel: "whatsapp", enquiries: Math.round(1 + i * 0.4 * j()) });
+    const web = Math.round(1 + i * 0.45 * j());
+    for (let k = 0; k < web; k++) l.push({ created_at: new Date(w + "T10:00:00+05:30").getTime() + k * 36e5 * 20, status: k === 0 && i % 3 === 2 ? "won" : "new" });
+    for (let k = 0; k < Math.round(4 + i * 1.2); k++) t.push({ created_at: new Date(w + "T12:00:00+05:30").getTime() + k * 36e5 * 9 });
+  });
+  return { r, l, t };
+}
+
+// ---- boot ----
+async function boot() {
+  if (DEMO) {
+    const d = demoData(); rows = d.r; leads = d.l; waTaps = d.t;
+    $("demopill").hidden = false; $("who").textContent = "Demo with sample data. Nothing here is real.";
+    $("footnote").textContent = "Demo mode: every number on this page is sample data, generated to show how the dashboard works. A real dashboard reads live numbers from the business's own accounts.";
+    $("app").hidden = false; fillForm(); return;
+  }
+  if (!C.supabaseUrl || !C.supabaseKey) { document.body.insertAdjacentHTML("beforeend", '<p style="padding:40px">Not configured: add supabaseUrl and supabaseKey in site.js, or open <a href="?demo=1">the demo</a>.</p>'); return; }
+  const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  sb = createClient(C.supabaseUrl, C.supabaseKey);
+  $("login").addEventListener("submit", async (e) => {
+    e.preventDefault(); $("err").textContent = "Logging in…";
+    const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pw").value });
+    if (error) return showLogin(error.message); showApp();
+  });
+  $("logout").addEventListener("click", async () => { await sb.auth.signOut(); clearInterval(timer); showLogin(); });
+  $("footnote").textContent = "Website enquiries come from the leads inbox automatically. Channel numbers are typed in each Monday. Only admins listed in analytics_admins can see or change this page.";
+  const { data: { session } } = await sb.auth.getSession();
+  session ? await showApp() : showLogin();
+}
 async function showApp() { $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false; await load(); clearInterval(timer); timer = setInterval(load, 300000); }
-function showLogin(msg) { $("login").hidden = false; $("app").hidden = true; $("logout").hidden = true; $("err").textContent = msg || ""; }
-$("login").addEventListener("submit", async (e) => {
-  e.preventDefault(); $("err").textContent = "Logging in…";
-  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pw").value });
-  if (error) return showLogin(error.message);
-  showApp();
-});
-$("logout").addEventListener("click", async () => { await sb.auth.signOut(); clearInterval(timer); showLogin(); });
-sel.addEventListener("change", () => { render(); fillForm(); });
-document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
-  document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", "false"));
-  b.setAttribute("aria-pressed", "true"); metric = b.dataset.m; drawLine();
-}));
+function showLogin(m) { $("login").hidden = false; $("app").hidden = true; $("err").textContent = m || ""; }
 
 async function load() {
   const sinceIso = new Date(weeks[0] + "T00:00:00+05:30").toISOString();
@@ -150,204 +406,293 @@ async function load() {
     sb.from("leads").select("created_at,source,status").gte("created_at", sinceIso).limit(5000),
     sb.from("site_events").select("created_at").eq("event", "whatsapp_click").gte("created_at", sinceIso).limit(5000),
   ]);
-  if (cw.error) {
-    if (/channel_weekly|42P01|PGRST205/i.test(cw.error.message + " " + cw.error.code)) { tableMissing = true; rows = []; }
-    else return showLogin("Could not load data: " + cw.error.message);
-  } else { tableMissing = false; rows = cw.data; }
-  leads = ld.error ? [] : ld.data.filter((l) => l.status !== "spam");
+  if (cw.error) { if (/channel_weekly|42P01|PGRST205/i.test(cw.error.message + " " + cw.error.code)) { tableMissing = true; rows = []; } else return showLogin("Could not load data: " + cw.error.message); }
+  else { tableMissing = false; rows = cw.data; }
+  leads = ld.error ? [] : ld.data.filter((x) => x.status !== "spam");
   waTaps = ev.error ? [] : ev.data;
-  $("setup").hidden = !tableMissing; $("entrypanel").hidden = tableMissing;
+  $("setup").hidden = !tableMissing;
+  try { const u = (await sb.auth.getUser()).data.user; $("who").textContent = u?.email || ""; } catch {}
   render(); fillForm();
-  $("upd").textContent = "Updated " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
 }
+
+// ---- tabs ----
+const TITLES = { overview: "Overview", channels: "Channels", funnel: "Funnel", entry: "Weekly entry" };
+document.querySelectorAll(".nav button[data-tab]").forEach((b) => b.addEventListener("click", () => go(b.dataset.tab)));
+function go(t) {
+  tab = t; document.querySelectorAll(".nav button[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.dataset.view === t));
+  $("vt").textContent = TITLES[t]; history.replaceState(null, "", location.pathname + (DEMO ? "?demo=1" : "") + "#" + t); scrollTo({ top: 0 });
+  render();
+}
+sel.addEventListener("change", () => { render(); fillForm(); });
+document.querySelectorAll("[data-curve]").forEach((b) => b.addEventListener("click", () => { document.querySelectorAll("[data-curve]").forEach((x) => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true"); curve = b.dataset.curve; drawCurve(); }));
 
 // ---- data helpers ----
 const rowFor = (w, ch) => rows.find((r) => r.week_start === w && r.channel === ch);
-const val = (w, ch, f) => { const r = rowFor(w, ch); return r ? r[f] : null; };
+const val = (w, ch, f) => { const r = rowFor(w, ch); return r ? r[f] ?? null : null; };
 const sumField = (w, f) => { let s = 0, any = false; CH.forEach((c) => { const v = val(w, c.id, f); if (v != null) { s += v; any = true; } }); return any ? s : null; };
 const webCount = (w) => leads.filter((l) => weekOf(l.created_at) === w).length;
 const wonCount = (w) => leads.filter((l) => l.status === "won" && weekOf(l.created_at) === w).length;
 const enqBy = (w, id) => id === "website" ? webCount(w) : (val(w, id, "enquiries") || 0);
 const enqTotal = (w) => SRC.reduce((s, c) => s + enqBy(w, c.id), 0);
-const reachOf = (w, id) => { const r = rowFor(w, id); if (!r) return null; return r.reach ?? r.views ?? null; };
+const reachOf = (w, id) => { const r = rowFor(w, id); return r ? (r.reach ?? r.views ?? null) : null; };
 const reachTotal = (w) => { let s = 0, any = false; CH.forEach((c) => { const v = reachOf(w, c.id); if (v != null) { s += v; any = true; } }); return any ? s : null; };
-function change(now, prev, short) {
-  if (prev == null || now == null) return "";
+const shown = () => weeks.slice(0, weeks.indexOf(sel.value) + 1);
+const last4 = () => { const i = weeks.indexOf(sel.value); return weeks.slice(Math.max(0, i - 3), i + 1); };
+function chg(el, now, prev) {
+  if (now == null || prev == null) { el.className = "chg"; el.textContent = "no data last week"; return; }
   const d = now - prev, pct = prev ? Math.round(d / prev * 100) : null;
-  if (d === 0) return `<span class="chg">${short ? "0" : "same as last week"}</span>`;
-  const txt = `${d > 0 ? "▲ +" : "▼ "}${fmt(d)}${pct != null && !short ? ` (${pct > 0 ? "+" : ""}${pct}%)` : ""}`;
-  return `<span class="chg ${d > 0 ? "up" : "down"}">${txt}${short ? "" : " vs last week"}</span>`;
+  el.className = "chg " + (d > 0 ? "up" : d < 0 ? "down" : "");
+  el.textContent = d === 0 ? "same as last week" : `${d > 0 ? "▲ +" : "▼ "}${fmt(d)}${pct != null ? ` (${pct > 0 ? "+" : ""}${pct}%)` : ""}`;
+}
+function countUp(el, to, f = fmt) {
+  if (to == null) { el.textContent = "–"; return; }
+  if (reduced) { el.textContent = f(to); return; }
+  const t0 = performance.now(), dur = 900;
+  const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = f(Math.round(to * e)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+// ---- curves ----
+function smooth(pts) { // Catmull-Rom → cubic Bézier; control points clamped so a curve never dips below its lower neighbour
+  if (pts.length < 2) return pts.length ? `M${pts[0][0]},${pts[0][1]}` : "";
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2, k = 0.18;
+    const c1 = [p1[0] + (p2[0] - p0[0]) * k, p1[1] + (p2[1] - p0[1]) * k], c2 = [p2[0] - (p3[0] - p1[0]) * k, p2[1] - (p3[1] - p1[1]) * k];
+    const lo = Math.max(p1[1], p2[1]); c1[1] = Math.min(c1[1], lo); c2[1] = Math.min(c2[1], lo);
+    d += ` C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+function runs(vals) { const out = []; let cur = []; vals.forEach((v, i) => { if (v == null) { if (cur.length) out.push(cur); cur = []; } else cur.push([i, v]); }); if (cur.length) out.push(cur); return out; }
+function armDraw(svg) { svg.querySelectorAll(".draw").forEach((p) => { const L = Math.ceil(p.getTotalLength ? p.getTotalLength() : 1000) + 2; p.style.setProperty("--len", L); }); }
+let uid = 0;
+function spark(svg, vals, color, onDark) {
+  const W = svg.clientWidth || 110, H = svg.clientHeight || 42, n = vals.length - 1 || 1;
+  const nums = vals.filter((v) => v != null); if (nums.length < 2) { svg.innerHTML = ""; return; }
+  const max = Math.max(1, ...nums), y = (v) => H - 3 - (v / max) * (H - 8), x = (i) => 2 + (i / n) * (W - 6);
+  const id = "g" + (uid++); let g = `<defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="${onDark ? .45 : .25}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>`;
+  runs(vals).forEach((r) => { const pts = r.map(([i, v]) => [x(i), y(v)]); if (pts.length < 2) return; const d = smooth(pts);
+    g += `<path class="fadein" d="${d} L${pts.at(-1)[0]},${H} L${pts[0][0]},${H} Z" fill="url(#${id})"/><path class="draw" d="${d}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/>`; });
+  const lastI = vals.length - 1 - [...vals].reverse().findIndex((v) => v != null);
+  g += `<circle class="fadein" cx="${x(lastI)}" cy="${y(vals[lastI])}" r="3.5" fill="${color}" stroke="${onDark ? "#1B2559" : "#fff"}" stroke-width="2"/>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = g; armDraw(svg);
+}
+function gridLines(W, H, pad, top, f) { let g = ""; for (let i = 0; i <= 4; i++) { const v = top / 4 * i, y = H - pad.b - (v / top) * (H - pad.b - pad.t); g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y}" y2="${y}" stroke="${i ? "#EFE7DA" : "#DDD2C0"}" ${i ? 'stroke-dasharray="2 4"' : ""}/><text x="${pad.l - 10}" y="${y + 4}" class="ax" text-anchor="end">${f(v)}</text>`; } return g; }
+function tip(box, e, html) { const t = box.querySelector(".tip"), b = box.getBoundingClientRect(); t.innerHTML = html; t.classList.add("on"); t.style.left = Math.min(Math.max(e.clientX - b.left, 100), b.width - 100) + "px"; t.style.top = (e.clientY - b.top) + "px"; }
+const untip = (box) => box.querySelector(".tip").classList.remove("on");
+
+// Curved line/area chart, one y-axis. series: [{name,color,vals}]
+function curveChart(box, series, opts = {}) {
+  const svg = box.querySelector("svg"), W = svg.clientWidth || 700, H = svg.clientHeight || 280, pad = { l: 46, r: 14, t: 14, b: 28 }, xs = opts.weeks || shown();
+  const ph = H - pad.t - pad.b, all = series.flatMap((s) => s.vals.filter((v) => v != null)), top = niceMax(Math.max(1, ...all)), f = opts.fmt || fmtK, R = opts.area ? 4.5 : 4;
+  const x = (i) => pad.l + (xs.length < 2 ? 0 : (i / (xs.length - 1)) * (W - pad.l - pad.r)), y = (v) => H - pad.b - (v / top) * ph;
+  let g = gridLines(W, H, pad, top, f);
+  xs.forEach((w, i) => { if ((xs.length - 1 - i) % 2 === 0) g += `<text x="${x(i)}" y="${H - 8}" class="ax" text-anchor="middle">${label(w)}</text>`; });
+  if (!all.length) g += `<text x="${(W + pad.l) / 2}" y="${H / 2}" class="ax" text-anchor="middle">No numbers entered yet for this view.</text>`;
+  series.forEach((s, si) => {
+    const id = "a" + (uid++);
+    if (opts.area) g += `<defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity=".24"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient></defs>`;
+    runs(s.vals).forEach((r) => { const pts = r.map(([i, v]) => [x(i), y(v)]), d = smooth(pts);
+      if (opts.area && pts.length > 1) g += `<path class="fadein" d="${d} L${pts.at(-1)[0]},${H - pad.b} L${pts[0][0]},${H - pad.b} Z" fill="url(#${id})"/>`;
+      if (pts.length > 1) g += `<path class="draw" style="--i:${si}" d="${d}" fill="none" stroke="${s.color}" stroke-width="${opts.area ? 2.6 : 2.2}" stroke-linecap="round"/>`;
+      r.forEach(([i]) => { g += `<circle class="fadein pt" data-i="${i}" cx="${x(i)}" cy="${y(s.vals[i])}" r="${R}" fill="#fff" stroke="${s.color}" stroke-width="2.2"/>`; }); });
+  });
+  g += `<line class="xh" x1="0" x2="0" y1="${pad.t}" y2="${H - pad.b}" stroke="#1B2559" stroke-opacity=".3" stroke-dasharray="3 3" visibility="hidden"/>`;
+  const bw = xs.length > 1 ? (W - pad.l - pad.r) / (xs.length - 1) : W;
+  xs.forEach((w, i) => { g += `<rect class="hit" data-i="${i}" x="${x(i) - bw / 2}" y="${pad.t}" width="${bw}" height="${ph}" fill="transparent"/>`; });
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = g; armDraw(svg);
+  const xh = svg.querySelector(".xh");
+  svg.querySelectorAll(".hit").forEach((el) => { const i = +el.dataset.i;
+    el.addEventListener("mousemove", (e) => { xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
+      svg.querySelectorAll(".pt").forEach((p) => p.setAttribute("r", +p.dataset.i === i ? R + 2 : R));
+      tip(box, e, `<b>${esc(opts.title || "")} · week of ${label(xs[i])}</b>` + series.map((s) => `<div class="r"><span class="sw" style="background:${s.color}"></span>${esc(s.name)}<span>${s.vals[i] == null ? "–" : (opts.tipFmt || fmt)(s.vals[i])}</span></div>`).join("")); });
+    el.addEventListener("mouseleave", () => { untip(box); xh.setAttribute("visibility", "hidden"); svg.querySelectorAll(".pt").forEach((p) => p.setAttribute("r", R)); });
+  });
+}
+
+function stackChart(box, xs, srcs, onPick) {
+  const svg = box.querySelector("svg"), W = svg.clientWidth || 700, H = svg.clientHeight || 280, pad = { l: 34, r: 8, t: 14, b: 28 }, ph = H - pad.t - pad.b;
+  const tot = (w) => srcs.reduce((s, c) => s + enqBy(w, c.id), 0), top = niceMax(Math.max(1, ...xs.map(tot)));
+  const bw = (W - pad.l - pad.r) / xs.length, barW = Math.max(8, Math.min(30, bw * 0.58));
+  let g = gridLines(W, H, pad, top, (v) => fmtK(v));
+  xs.forEach((w, i) => {
+    const x0 = pad.l + i * bw + (bw - barW) / 2; let y0 = H - pad.b; const segs = srcs.map((c) => [c, enqBy(w, c.id)]).filter((s) => s[1] > 0);
+    g += `<g class="grow" style="--i:${i}">`;
+    segs.forEach(([c, v], j) => { const h = v / top * ph, yt = y0 - h, r = j === segs.length - 1 ? Math.min(6, barW / 2, h) : 0;
+      g += r ? `<path d="M${x0},${y0} V${yt + r} Q${x0},${yt} ${x0 + r},${yt} H${x0 + barW - r} Q${x0 + barW},${yt} ${x0 + barW},${yt + r} V${y0} Z" fill="${c.color}" stroke="#fff" stroke-width="2"/>` : `<rect x="${x0}" y="${yt}" width="${barW}" height="${h}" fill="${c.color}" stroke="#fff" stroke-width="2"/>`; y0 = yt; });
+    g += `</g>`;
+    if (onPick && w === sel.value) g += `<rect x="${x0 - 5}" y="${pad.t - 6}" width="${barW + 10}" height="${ph + 12}" rx="9" fill="none" stroke="#E8891C" stroke-width="2"/>`;
+    if ((xs.length - 1 - i) % 2 === 0) g += `<text x="${x0 + barW / 2}" y="${H - 8}" class="ax" text-anchor="middle">${label(w)}</text>`;
+    g += `<rect class="hit" data-i="${i}" x="${pad.l + i * bw}" y="${pad.t}" width="${bw}" height="${ph}" fill="transparent" style="cursor:${onPick ? "pointer" : "default"}"/>`;
+  });
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = g;
+  svg.querySelectorAll(".hit").forEach((el) => { const w = xs[+el.dataset.i];
+    el.addEventListener("mousemove", (e) => tip(box, e, `<b>Week of ${label(w)} · ${tot(w)} enquiries</b>` + srcs.filter((c) => enqBy(w, c.id) > 0).map((c) => `<div class="r"><span class="sw" style="background:${c.color}"></span>${c.name}<span>${enqBy(w, c.id)}</span></div>`).join("")));
+    el.addEventListener("mouseleave", () => untip(box));
+    if (onPick) el.addEventListener("click", () => onPick(w));
+  });
 }
 
 // ---- render ----
 function render() {
-  const w = sel.value, p = addDays(w, -7);
-  const tot = enqTotal(w), web = webCount(w);
-  $("k-enq").textContent = fmt(tot);
-  $("k-enq-sub").innerHTML = `${fmt(web)} website · ${fmt(tot - web)} DMs &amp; messages<br>${change(tot, enqTotal(p))}`;
-  const taps = waTaps.filter((e) => weekOf(e.created_at) === w).length;
-  $("k-web").textContent = fmt(web);
-  $("k-web-sub").innerHTML = `form + email leads, automatic<br>${fmt(taps)} WhatsApp button taps on the site`;
-  const rs = reachTotal(w);
-  $("k-reach").textContent = rs == null ? "–" : fmtK(rs);
-  $("k-reach-sub").innerHTML = rs == null ? "nothing entered for this week" : `social channels together<br>${change(rs, reachTotal(p))}`;
-  const fol = sumField(w, "followers");
-  $("k-fol").textContent = fol == null ? "–" : fmtK(fol);
-  $("k-fol-sub").innerHTML = fol == null ? "nothing entered for this week" : `all channels together<br>${change(fol, sumField(p, "followers"))}`;
-  const idx = weeks.indexOf(w), last4 = weeks.slice(Math.max(0, idx - 3), idx + 1);
-  let r4 = 0, e4 = 0; last4.forEach((wk) => CH.forEach((c) => { const r = reachOf(wk, c.id); if (r) { r4 += r; e4 += enqBy(wk, c.id); } }));
-  $("k-eff").textContent = r4 ? (e4 / r4 * 1000).toFixed(1) : "–";
-  const upTo = weeks.slice(0, idx + 1);
-  spark("sp-enq", upTo.map(enqTotal), "#fff"); spark("sp-web", upTo.map(webCount)); spark("sp-reach", upTo.map(reachTotal)); spark("sp-fol", upTo.map((x) => sumField(x, "followers")));
-
-  drawStack(); drawLine(); drawFunnel(w); drawEff(last4);
-
-  $("tbl").innerHTML = CH.map((c) => {
-    const r = rowFor(w, c.id) || {}, rp = rowFor(p, c.id) || {};
-    const cell = (f) => c.f[f] ? `<td class="m" title="${esc(c.f[f])}">${fmt(r[f])}</td>` : `<td class="na">n/a</td>`;
-    return `<tr><td><span class="dot" style="background:${c.color}"></span><b>${c.name}</b>${r.notes ? `<br><small class="muted">${esc(r.notes)}</small>` : ""}</td>${FIELDS.map(cell).join("")}<td class="m">${change(r.enquiries, rp.enquiries, true) || "–"}</td></tr>`;
-  }).join("") + `<tr><td><span class="dot" style="background:${WEB.color}"></span><b>Website</b><br><small class="muted">automatic</small></td><td class="na">n/a</td><td class="na">n/a</td><td class="na">n/a</td><td class="na">n/a</td><td class="m">${fmt(web)}</td><td class="m">${change(web, webCount(p), true) || "–"}</td></tr>`;
+  if ($("app").hidden) return;
+  const w = sel.value, p = addDays(w, -7), xs = shown();
+  if (tab === "overview") {
+    countUp($("k-enq"), enqTotal(w)); chg($("c-enq"), enqTotal(w), enqTotal(p));
+    $("k-enq-sub").textContent = ` ${webCount(w)} website · ${enqTotal(w) - webCount(w)} DMs & messages`;
+    const rs = reachTotal(w); countUp($("k-reach"), rs, fmtK); chg($("c-reach"), rs, reachTotal(p));
+    const fo = sumField(w, "followers"); countUp($("k-fol"), fo, fmtK); chg($("c-fol"), fo, sumField(p, "followers"));
+    countUp($("k-web"), webCount(w)); $("k-web-sub").textContent = `${waTaps.filter((e) => weekOf(e.created_at) === w).length} WhatsApp taps on the site`;
+    spark($("sp-enq"), xs.map(enqTotal), "#E8891C", true); spark($("sp-reach"), xs.map(reachTotal), "#1B2559"); spark($("sp-fol"), xs.map((x) => sumField(x, "followers")), "#1B2559"); spark($("sp-web"), xs.map(webCount), "#1B2559");
+    const used = SRC.filter((c) => weeks.some((x) => enqBy(x, c.id) > 0));
+    $("lg-stack").innerHTML = (used.length ? used : [WEB]).map((c) => `<span><span class="sw" style="background:${c.color}"></span>${c.name}</span>`).join("");
+    stackChart($("c-stack"), weeks, used, (wk) => { sel.value = wk; render(); fillForm(); });
+    $("t-stack").innerHTML = `<thead><tr><th>Week of</th>${SRC.map((c) => `<th class="m">${c.name}</th>`).join("")}<th class="m">Total</th></tr></thead><tbody>` + weeks.slice().reverse().map((x) => `<tr><td>${label(x)}</td>${SRC.map((c) => `<td class="m">${enqBy(x, c.id)}</td>`).join("")}<td class="m"><b>${enqTotal(x)}</b></td></tr>`).join("") + "</tbody>";
+    drawDonut(); drawCurve(); drawRank();
+  }
+  if (tab === "channels") drawChannels();
+  if (tab === "funnel") drawFunnel();
 }
 
-function spark(id, vals, stroke) {
-  const svg = $(id), W = 84, H = 30, pts = vals.map((v, i) => [i, v]).filter((x) => x[1] != null);
-  if (pts.length < 2) { svg.innerHTML = ""; return; }
-  const max = Math.max(1, ...pts.map((x) => x[1])), min = Math.min(0, ...pts.map((x) => x[1])), n = vals.length - 1 || 1;
-  const xy = pts.map(([i, v]) => [2 + (i / n) * (W - 6), H - 3 - ((v - min) / (max - min || 1)) * (H - 7)]);
-  const col = stroke || "#3F51B5";
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.innerHTML = `<polyline points="${xy.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/><circle cx="${xy.at(-1)[0]}" cy="${xy.at(-1)[1]}" r="3" fill="${col}"/>`;
-}
-
-function legend(id, items) { $(id).innerHTML = items.map((c) => `<span><i style="background:${c.color}"></i>${esc(c.name)}</span>`).join(""); }
-function axes(W, H, pad, top, fmtY) {
-  let g = "";
-  for (let i = 0; i <= 4; i++) { const v = top / 4 * i, y = H - pad.b - (v / top) * (H - pad.b - pad.t); g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y}" y2="${y}" stroke="${i ? "#EFE8DC" : "#CFC5B4"}"/><text x="${pad.l - 8}" y="${y + 4}" class="ax" text-anchor="end">${fmtY(v)}</text>`; }
-  return g;
-}
-function tipAt(box, e, html) { const tip = box.querySelector(".tip"), b = box.getBoundingClientRect(); tip.style.display = "block"; tip.innerHTML = html; const x = Math.min(Math.max(e.clientX - b.left, 100), b.width - 100); tip.style.left = x + "px"; tip.style.top = (e.clientY - b.top) + "px"; }
-function tipOff(box) { box.querySelector(".tip").style.display = "none"; }
-
-function drawStack() {
-  const box = $("c-stack"), svg = box.querySelector("svg"), W = svg.clientWidth || 700, H = svg.clientHeight || 280, pad = { l: 34, r: 8, t: 12, b: 26 };
-  const used = SRC.filter((c) => weeks.some((w) => enqBy(w, c.id) > 0));
-  legend("lg-stack", used.length ? used : [WEB]);
-  const top = niceMax(Math.max(1, ...weeks.map(enqTotal)));
-  const bw = (W - pad.l - pad.r) / weeks.length, barW = Math.max(6, Math.min(34, bw * 0.62)), ph = H - pad.b - pad.t;
-  let g = axes(W, H, pad, top, (v) => fmtK(v));
-  weeks.forEach((w, i) => {
-    const x = pad.l + i * bw + (bw - barW) / 2; let y = H - pad.b;
-    const segs = used.map((c) => [c, enqBy(w, c.id)]).filter((s) => s[1] > 0);
-    segs.forEach(([c, v], j) => {
-      const h = v / top * ph, last = j === segs.length - 1, r = last ? Math.min(4, barW / 2, h) : 0, yt = y - h;
-      g += r ? `<path d="M${x},${y} V${yt + r} Q${x},${yt} ${x + r},${yt} H${x + barW - r} Q${x + barW},${yt} ${x + barW},${yt + r} V${y} Z" fill="${c.color}" stroke="#fff" stroke-width="2"/>` : `<rect x="${x}" y="${yt}" width="${barW}" height="${h}" fill="${c.color}" stroke="#fff" stroke-width="2"/>`;
-      y = yt;
-    });
-    if (w === sel.value) g += `<rect x="${x - 4}" y="${pad.t - 4}" width="${barW + 8}" height="${ph + 8}" rx="6" fill="none" stroke="#1B2559" stroke-width="1.5" stroke-dasharray="3 3"/>`;
-    if ((weeks.length - 1 - i) % 2 === 0) g += `<text x="${x + barW / 2}" y="${H - 8}" class="ax" text-anchor="middle">${label(w)}</text>`;
-    g += `<rect class="hit" data-i="${i}" x="${pad.l + i * bw}" y="${pad.t}" width="${bw}" height="${ph}" fill="transparent"/>`;
+function drawDonut() {
+  const L = last4(), items = SRC.map((c) => [c, L.reduce((s, w) => s + enqBy(w, c.id), 0)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]), tot = items.reduce((s, x) => s + x[1], 0);
+  const svg = $("donut"), R = 78, r = 52, cx = 85, cy = 85; let a0 = -Math.PI / 2, g = "";
+  if (!tot) { svg.innerHTML = `<circle cx="85" cy="85" r="65" fill="none" stroke="#F1EADF" stroke-width="26"/><text x="85" y="90" text-anchor="middle" font-size="13" fill="#8A8276">No enquiries yet</text>`; $("donutlist").innerHTML = ""; return; }
+  items.forEach(([c, v], i) => {
+    const a1 = a0 + v / tot * Math.PI * 2, gap = items.length > 1 ? 0.02 : 0, s = a0 + gap, e = a1 - gap, large = e - s > Math.PI ? 1 : 0;
+    const P = (rad, a) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+    const [x1, y1] = P(R, s), [x2, y2] = P(R, e), [x3, y3] = P(r, e), [x4, y4] = P(r, s);
+    g += items.length === 1 ? `<circle cx="${cx}" cy="${cy}" r="${(R + r) / 2}" fill="none" stroke="${c.color}" stroke-width="${R - r}"/>` :
+      `<path class="rise" style="--i:${i};transform-origin:85px 85px" data-k="${c.id}" d="M${x1},${y1} A${R},${R} 0 ${large} 1 ${x2},${y2} L${x3},${y3} A${r},${r} 0 ${large} 0 ${x4},${y4} Z" fill="${c.color}"><title>${c.name}: ${v}</title></path>`;
+    a0 = a1;
   });
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = g;
-  svg.querySelectorAll(".hit").forEach((el) => {
-    const w = weeks[+el.dataset.i];
-    el.addEventListener("mousemove", (e) => tipAt(box, e, `<b>Week of ${label(w)}: ${enqTotal(w)} enquiries</b>` + SRC.filter((c) => enqBy(w, c.id) > 0).map((c) => `<div><i style="background:${c.color}"></i>${c.name}<span>${enqBy(w, c.id)}</span></div>`).join("")));
-    el.addEventListener("mouseleave", () => tipOff(box));
-    el.addEventListener("click", () => { sel.value = w; render(); fillForm(); });
-  });
-  $("t-stack").innerHTML = `<thead><tr><th>Week of</th>${SRC.map((c) => `<th class="m">${c.name}</th>`).join("")}<th class="m">Total</th></tr></thead><tbody>` +
-    weeks.slice().reverse().map((w) => `<tr><td>${label(w)}</td>${SRC.map((c) => `<td class="m">${enqBy(w, c.id)}</td>`).join("")}<td class="m"><b>${enqTotal(w)}</b></td></tr>`).join("") + "</tbody>";
+  g += `<text x="85" y="86" text-anchor="middle" font-size="30" font-weight="700" fill="#14131A">${tot}</text><text x="85" y="106" text-anchor="middle" font-size="11" fill="#8A8276" style="font-family:Inter">enquiries</text>`;
+  svg.innerHTML = g;
+  $("donutlist").innerHTML = items.map(([c, v]) => `<div class="it" data-k="${c.id}"><span class="sw" style="background:${c.color}"></span>${c.name}<small class="muted">${v}</small><span>${Math.round(v / tot * 100)}%</span></div>`).join("");
+  $("donutlist").querySelectorAll(".it").forEach((it) => { it.addEventListener("mouseenter", () => svg.querySelectorAll("path").forEach((pp) => pp.style.opacity = pp.dataset.k === it.dataset.k ? 1 : .22)); it.addEventListener("mouseleave", () => svg.querySelectorAll("path").forEach((pp) => pp.style.opacity = 1)); });
+}
+function drawCurve() {
+  const xs = shown(), m = { reach: ["Reach", reachTotal, "#1B2559"], enq: ["Enquiries", enqTotal, "#E8891C"], fol: ["Followers", (x) => sumField(x, "followers"), "#323F8A"] }[curve];
+  curveChart($("c-curve"), [{ name: m[0], color: m[2], vals: xs.map(m[1]) }], { area: true, title: m[0], weeks: xs });
+}
+function rankList() {
+  const L = last4();
+  return CH.filter((c) => c.f.reach || c.f.views).map((c) => { let r = 0, e = 0; L.forEach((w) => { const v = reachOf(w, c.id); if (v) r += v; e += enqBy(w, c.id); }); return { c, r, e, rate: r ? e / r * 1000 : null }; }).filter((x) => x.r || x.e).sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));
+}
+function drawRank() {
+  const list = rankList(), m = Math.max(0.0001, ...list.map((x) => x.rate || 0));
+  $("rank").innerHTML = list.length ? list.map((x, i) => `<div class="it" style="--i:${i}" data-ch="${x.c.id}" tabindex="0" role="button"><span class="dot" style="background:${x.c.color}"></span><span>${x.c.name}</span><span class="n">${x.rate == null ? "–" : x.rate.toFixed(1)}</span><div class="bar2"><i style="width:${x.rate ? Math.max(3, x.rate / m * 100) : 0}%;background:${x.c.color};--i:${i}"></i></div><small>${fmt(x.e)} enquiries from ${fmtK(x.r)} reached</small></div>`).join("") : '<div class="empty">Enter two or more weeks of numbers to see which channel turns attention into conversations.</div>';
+  $("rank").querySelectorAll(".it").forEach((it) => { const open = () => openChannel(it.dataset.ch); it.addEventListener("click", open); it.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); }); });
+  const rated = list.filter((x) => x.rate != null), tipEl = $("rank-tip");
+  if (rated.length > 1) { tipEl.hidden = false; tipEl.innerHTML = `<b>${rated[0].c.name}</b> brings the most conversations for its reach. Short on time? Cut <b>${rated.at(-1).c.name}</b> first.`; } else tipEl.hidden = true;
 }
 
-function drawLine() {
-  const box = $("c-line"), svg = box.querySelector("svg"), W = svg.clientWidth || 700, H = svg.clientHeight || 280, pad = { l: 44, r: 12, t: 12, b: 26 };
-  const series = CH.filter((c) => c.f[metric] && weeks.some((w) => val(w, c.id, metric) != null));
-  legend("lg-line", series);
-  const ph = H - pad.b - pad.t, top = niceMax(Math.max(1, ...series.flatMap((c) => weeks.map((w) => val(w, c.id, metric) || 0))));
-  const xAt = (i) => pad.l + (i / (weeks.length - 1)) * (W - pad.l - pad.r), yAt = (v) => H - pad.b - (v / top) * ph;
-  let g = axes(W, H, pad, top, fmtK);
-  weeks.forEach((w, i) => { if ((weeks.length - 1 - i) % 2 === 0) g += `<text x="${xAt(i)}" y="${H - 8}" class="ax" text-anchor="middle">${label(w)}</text>`; });
-  if (!series.length) g += `<text x="${W / 2}" y="${H / 2}" class="ax" text-anchor="middle">No ${metric} entered yet. Fill in the weekly numbers below.</text>`;
-  series.forEach((c) => {
-    let d = "", pen = false;
-    weeks.forEach((w, i) => { const v = val(w, c.id, metric); if (v == null) { pen = false; return; } d += `${pen ? "L" : "M"}${xAt(i)},${yAt(v)} `; pen = true; });
-    g += `<path d="${d}" fill="none" stroke="${c.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    weeks.forEach((w, i) => { const v = val(w, c.id, metric); if (v != null) g += `<circle cx="${xAt(i)}" cy="${yAt(v)}" r="4" fill="${c.color}" stroke="#fff" stroke-width="2"/>`; });
-  });
-  g += `<line id="xh" x1="0" x2="0" y1="${pad.t}" y2="${H - pad.b}" stroke="#14131A" stroke-opacity=".35" stroke-dasharray="3 3" visibility="hidden"/>`;
-  const bw = (W - pad.l - pad.r) / (weeks.length - 1);
-  weeks.forEach((w, i) => { g += `<rect class="hit" data-i="${i}" x="${xAt(i) - bw / 2}" y="${pad.t}" width="${bw}" height="${ph}" fill="transparent"/>`; });
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = g;
-  const xh = svg.querySelector("#xh"), name = { reach: "Reach", views: "Views", followers: "Followers", enquiries: "Enquiries" }[metric];
-  svg.querySelectorAll(".hit").forEach((el) => {
-    const i = +el.dataset.i, w = weeks[i];
-    el.addEventListener("mousemove", (e) => { xh.setAttribute("x1", xAt(i)); xh.setAttribute("x2", xAt(i)); xh.setAttribute("visibility", "visible");
-      tipAt(box, e, `<b>${name}, week of ${label(w)}</b>` + (series.map((c) => `<div><i style="background:${c.color}"></i>${c.name}<span>${fmt(val(w, c.id, metric))}</span></div>`).join("") || "<div>No data</div>")); });
-    el.addEventListener("mouseleave", () => { tipOff(box); xh.setAttribute("visibility", "hidden"); });
-  });
-  $("t-line").innerHTML = `<thead><tr><th>Week of</th>${series.map((c) => `<th class="m">${c.name}</th>`).join("")}</tr></thead><tbody>` +
-    weeks.slice().reverse().map((w) => `<tr><td>${label(w)}</td>${series.map((c) => `<td class="m">${fmt(val(w, c.id, metric))}</td>`).join("")}</tr>`).join("") + "</tbody>";
+function drawChannels() {
+  const w = sel.value, p = addDays(w, -7), xs = shown();
+  $("chgrid").innerHTML = CH.map((c, i) => {
+    const has = xs.some((x) => rowFor(x, c.id)), main = c.f.reach ? "reach" : c.f.views ? "views" : "enquiries";
+    const a = val(w, c.id, c.f.followers ? "followers" : "visits"), b = val(w, c.id, main), e = enqBy(w, c.id), ep = enqBy(p, c.id);
+    return `<div class="card chcard click rise" style="--i:${i}" tabindex="0" role="button" data-ch="${c.id}"><span class="open" aria-hidden="true">↗</span>
+      <div class="top"><div class="ic" style="background:${c.color}">${esc(c.short)}</div><div><h3>${c.name}</h3><small class="muted">${has ? "Open for details" : "No numbers yet"}</small></div></div>
+      <div class="stats"><div><small>${c.f.followers ? "Followers" : c.f.visits ? "Clicks" : "—"}</small><b>${fmtK(a)}</b></div><div><small>${main === "reach" ? "Reach" : main === "views" ? "Views" : "Chats"}</small><b>${fmtK(b)}</b></div><div><small>Enquiries</small><b>${fmt(e)}</b></div></div>
+      <svg class="spark" data-sp="${c.id}" data-m="${main}" aria-hidden="true"></svg>
+      <div style="margin-top:6px"><span class="chg ${e > ep ? "up" : e < ep ? "down" : ""}">${e === ep ? "Enquiries same as last week" : `${e > ep ? "▲ +" : "▼ "}${e - ep} enquiries vs last week`}</span></div></div>`;
+  }).join("");
+  $("chgrid").querySelectorAll("svg[data-sp]").forEach((s) => { const c = CH.find((x) => x.id === s.dataset.sp); spark(s, xs.map((x) => val(x, c.id, s.dataset.m)), c.color); });
+  $("chgrid").querySelectorAll(".chcard").forEach((el) => { const open = () => openChannel(el.dataset.ch); el.addEventListener("click", open); el.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); }); });
+  $("tbl").innerHTML = CH.map((c) => { const r = rowFor(w, c.id) || {}, rp = rowFor(p, c.id) || {};
+    const d = r.enquiries != null && rp.enquiries != null ? r.enquiries - rp.enquiries : null;
+    return `<tr><td><span class="dot" style="background:${c.color};margin-right:8px"></span><b>${c.name}</b>${r.notes ? `<br><small class="muted">${esc(r.notes)}</small>` : ""}</td>${FIELDS.map((f) => c.f[f] ? `<td class="m">${fmt(r[f])}</td>` : `<td class="na">n/a</td>`).join("")}<td class="m">${d == null ? "–" : (d > 0 ? "+" : "") + d}</td></tr>`; }).join("")
+    + `<tr><td><span class="dot" style="background:${WEB.color};margin-right:8px"></span><b>Website</b><br><small class="muted">automatic</small></td><td class="na">n/a</td><td class="na">n/a</td><td class="na">n/a</td><td class="na">n/a</td><td class="m">${webCount(w)}</td><td class="m">${(webCount(w) - webCount(p) > 0 ? "+" : "") + (webCount(w) - webCount(p))}</td></tr>`;
 }
 
-function drawFunnel(w) {
-  const reach = reachTotal(w), visits = sumField(w, "visits"), enq = enqTotal(w), won = wonCount(w);
+function drawFunnel() {
+  const w = sel.value, reach = reachTotal(w), visits = sumField(w, "visits"), enq = enqTotal(w), won = wonCount(w);
   const steps = [["Reached", reach, "people who saw a post"], ["Visited", visits, "profile, page or gig visits"], ["Enquired", enq, "messaged or sent the form"], ["Became clients", won, "leads marked won"]];
   const max = Math.max(1, ...steps.map((s) => s[1] || 0));
-  $("funnel").innerHTML = steps.map(([n, v, d], i) => {
-    const prev = i ? steps[i - 1][1] : null, conv = prev && v != null ? (v / prev * 100) : null;
-    return `<div class="fstep"><div class="fhead"><span><b>${n}</b> <small class="muted">${d}</small></span><span class="n">${fmt(v)}</span></div>
-      <div class="ftrack"><div class="ffill" style="width:${v ? Math.max(1.5, Math.sqrt(v / max) * 100) : 0}%"></div></div>
-      ${i ? `<small class="conv">${conv == null ? "–" : (conv < 1 ? conv.toFixed(2) : conv.toFixed(1)) + "%"} of the step above</small>` : ""}</div>`;
-  }).join("") + `<p class="hint">Bar widths use a square-root scale so small steps stay visible; the numbers are exact.</p>`;
+  $("funnel").innerHTML = steps.map(([n, v, d], i) => { const prev = i ? steps[i - 1][1] : null, conv = prev && v != null ? v / prev * 100 : null;
+    return `<div class="fs"><div class="t"><b>${n}</b><small>${d}</small></div><div class="track"><div class="fill" style="--i:${i};width:${v ? Math.max(9, Math.sqrt(v / max) * 100) : 0}%">${v ? fmt(v) : ""}</div></div><div class="c">${i ? `<b>${conv == null ? "–" : (conv < 1 ? conv.toFixed(2) : conv.toFixed(1)) + "%"}</b>of step above` : `<b>${fmt(v)}</b>top of funnel`}</div></div>`; }).join("");
+  const xs = shown();
+  curveChart($("c-conv"), [{ name: "Enquiries per 1,000 reached", color: "#E8891C", vals: xs.map((x) => { const r = reachTotal(x); return r ? Math.round(enqTotal(x) / r * 10000) / 10 : null; }) }], { area: true, title: "Per 1,000 reached", weeks: xs, fmt: (v) => v.toFixed(1), tipFmt: (v) => v.toFixed(1) });
+  const tips = [];
+  if (reach && visits != null) tips.push(visits / reach < 0.02 ? ["Few people who see a post visit the profile.", "Give every post one clear reason to tap: a before and after, a price, a result."] : ["People who see posts do visit the profile.", "Keep the format that's working and post it more often."]);
+  if (visits && enq != null) tips.push(enq / visits < 0.05 ? ["Visitors aren't messaging.", "Make the bio say exactly what to send: \"DM your shop link for a free check\"."] : ["Visitors turn into conversations well.", "The profile is doing its job; spend the time on reach."]);
+  if (enq) tips.push(won ? [`${won} enquir${won === 1 ? "y" : "ies"} became a client this week.`, "Note what that conversation had in common and repeat it."] : ["No enquiry became a client this week.", "Reply within an hour and offer the free store check before any price."]);
+  $("fun-tips").innerHTML = tips.length ? tips.map(([a, b]) => `<div><b style="display:block">${esc(a)}</b><span class="muted" style="font-size:13.5px">${esc(b)}</span></div>`).join("") : '<div class="empty">Enter a week of numbers to get advice here.</div>';
 }
 
-function drawEff(last4) {
-  const list = CH.filter((c) => c.f.reach || c.f.views).map((c) => {
-    let r = 0, e = 0; last4.forEach((w) => { const rv = reachOf(w, c.id); if (rv) r += rv; e += enqBy(w, c.id); });
-    return { c, r, e, rate: r ? e / r * 1000 : null };
-  }).filter((x) => x.r || x.e);
-  if (!list.length) { $("eff").innerHTML = '<div class="empty">Enter two or more weeks of numbers and this shows which channel brings the most conversations for the attention it gets.</div>'; $("eff-tip").textContent = ""; return; }
-  list.sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));
-  const m = Math.max(0.0001, ...list.map((x) => x.rate || 0));
-  $("eff").innerHTML = list.map((x) => `<div class="row"><span><span class="dot" style="background:${x.c.color}"></span>${x.c.name}</span><span class="n">${x.rate == null ? "no reach" : x.rate.toFixed(1)}</span>
-    <div class="track"><div class="fill" style="width:${x.rate ? Math.max(2, x.rate / m * 100) : 0}%;background:${x.c.color}"></div></div><small class="muted">${fmt(x.e)} enquiries from ${fmtK(x.r)} reached</small></div>`).join("");
-  const rated = list.filter((x) => x.rate != null), best = rated[0], worst = rated.at(-1);
-  $("eff-tip").innerHTML = best && worst && best !== worst ? `<b>${best.c.name}</b> turns reach into conversations best right now. If you're short on time, cut effort on <b>${worst.c.name}</b> first.` : "";
+// ---- windows ----
+const win = $("win");
+function openWin(title, html, after) {
+  $("wtitle").textContent = title; $("wbody").innerHTML = html; win.classList.remove("closing");
+  if (!win.open) win.showModal(); requestAnimationFrame(() => after && after());
 }
+function closeWin() { if (reduced) return win.close(); win.classList.add("closing"); setTimeout(() => { win.close(); win.classList.remove("closing"); }, 190); }
+$("wclose").addEventListener("click", closeWin);
+win.addEventListener("click", (e) => { if (e.target === win) closeWin(); });
+win.addEventListener("cancel", (e) => { e.preventDefault(); closeWin(); });
+
+function openChannel(id) {
+  const c = CH.find((x) => x.id === id), w = sel.value, p = addDays(w, -7), xs = shown(), metrics = FIELDS.filter((f) => c.f[f]);
+  let m = metrics.includes("reach") ? "reach" : metrics[0];
+  const mini = metrics.map((f) => { const v = val(w, id, f), pv = val(p, id, f), d = v != null && pv != null ? v - pv : null;
+    return `<div class="mini"><small>${esc(c.f[f])}</small><b>${fmt(v)}</b><span class="chg ${d > 0 ? "up" : d < 0 ? "down" : ""}">${d == null ? "–" : (d > 0 ? "▲ +" : d < 0 ? "▼ " : "") + fmt(d)}</span></div>`; }).join("");
+  openWin(c.name, `<div class="minis">${mini}</div>
+    <div class="card"><div class="headrow"><div><h2>Trend</h2><p class="sub">Last ${xs.length} weeks.</p></div><div class="seg" id="wseg">${metrics.map((f) => `<button data-m="${f}" aria-pressed="${f === m}">${esc(c.f[f].replace(/ from prospects/, ""))}</button>`).join("")}</div></div>
+      <div class="chart lg" id="wchart"><svg role="img" aria-label="${esc(c.name)} trend"></svg><div class="tip"></div></div></div>
+    <div class="card mt"><h2>Week by week</h2><div class="scroll"><table><thead><tr><th>Week of</th>${metrics.map((f) => `<th class="m">${esc(c.f[f])}</th>`).join("")}</tr></thead><tbody>${xs.slice().reverse().map((x) => `<tr><td>${label(x)}</td>${metrics.map((f) => `<td class="m">${fmt(val(x, id, f))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <p class="note" style="margin-top:12px">Where to find these numbers: ${esc(c.help)}</p></div>`, () => {
+      const draw = () => curveChart($("wchart"), [{ name: c.f[m], color: c.color, vals: xs.map((x) => val(x, id, m)) }], { area: true, title: c.f[m], weeks: xs });
+      draw(); $("wseg").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { $("wseg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true"); m = b.dataset.m; draw(); }));
+    });
+}
+function openTotal(kind) {
+  const xs = shown();
+  if (kind === "enquiries" || kind === "website") {
+    let srcs = kind === "website" ? [WEB] : SRC.filter((c) => xs.some((x) => enqBy(x, c.id) > 0)); if (!srcs.length) srcs = [WEB];
+    openWin(kind === "website" ? "Website enquiries" : "Enquiries by channel", `<div class="legend">${srcs.map((c) => `<span><span class="sw" style="background:${c.color}"></span>${c.name}</span>`).join("")}</div>
+      <div class="card"><div class="chart lg" id="wchart"><svg role="img" aria-label="Enquiries per week"></svg><div class="tip"></div></div></div>
+      <div class="card mt"><h2>Every week</h2><div class="scroll"><table><thead><tr><th>Week of</th>${srcs.map((c) => `<th class="m">${c.name}</th>`).join("")}<th class="m">Total</th></tr></thead><tbody>${xs.slice().reverse().map((x) => `<tr><td>${label(x)}</td>${srcs.map((c) => `<td class="m">${enqBy(x, c.id)}</td>`).join("")}<td class="m"><b>${srcs.reduce((s, c) => s + enqBy(x, c.id), 0)}</b></td></tr>`).join("")}</tbody></table></div></div>`,
+      () => stackChart($("wchart"), xs, srcs, null));
+  } else {
+    const f = kind === "reach" ? (x, c) => reachOf(x, c.id) : (x, c) => val(x, c.id, "followers");
+    const series = CH.filter((c) => (kind !== "followers" || c.f.followers) && xs.some((x) => f(x, c) != null)).map((c) => ({ name: c.name, color: c.color, vals: xs.map((x) => f(x, c)) }));
+    openWin(kind === "reach" ? "Reach by channel" : "Followers by channel", `<div class="legend">${series.map((s) => `<span><span class="sw" style="background:${s.color}"></span>${s.name}</span>`).join("")}</div>
+      <div class="card"><div class="chart lg" id="wchart"><svg role="img" aria-label="${kind} by channel"></svg><div class="tip"></div></div></div>
+      <p class="note">${kind === "reach" ? "Channels without a reach number (Fiverr, Threads, X) use views instead." : ""}</p>`,
+      () => curveChart($("wchart"), series, { title: kind === "reach" ? "Reach" : "Followers", weeks: xs }));
+  }
+}
+document.querySelectorAll("[data-open]").forEach((el) => { const open = () => openTotal(el.dataset.open); el.addEventListener("click", open); el.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); }); });
 
 // ---- weekly entry ----
 $("help").innerHTML = CH.map((c) => `<li><b>${c.name}:</b> ${esc(c.help)}</li>`).join("");
 function fillForm() {
   const w = sel.value;
-  document.querySelector("#entry tbody").innerHTML = CH.map((c) => {
-    const r = rowFor(w, c.id) || {};
-    const inp = (f) => c.f[f]
-      ? `<td><input type="number" min="0" step="1" inputmode="numeric" name="${c.id}.${f}" value="${r[f] ?? ""}" placeholder="${esc(c.f[f])}" title="${esc(c.f[f])}" aria-label="${c.name} ${esc(c.f[f])}"></td>`
-      : `<td><input disabled aria-label="${c.name} ${f}: not offered" placeholder="n/a"></td>`;
-    return `<tr><td class="ch"><b><span class="dot" style="background:${c.color}"></span>${c.name}</b><small>${Object.values(c.f).join(" · ")}</small></td>${FIELDS.map(inp).join("")}<td><input class="note" name="${c.id}.notes" maxlength="300" value="${esc(r.notes ?? "")}" aria-label="${c.name} note"></td></tr>`;
-  }).join("");
-  $("msg").textContent = ""; $("msg").className = "msg";
+  document.querySelector("#entry tbody").innerHTML = CH.map((c) => { const r = rowFor(w, c.id) || {};
+    const inp = (f) => c.f[f] ? `<td><input type="number" min="0" step="1" inputmode="numeric" name="${c.id}.${f}" value="${r[f] ?? ""}" placeholder="${esc(c.f[f])}" title="${esc(c.f[f])}" aria-label="${c.name} ${esc(c.f[f])}"></td>` : `<td><input disabled aria-label="${c.name} ${f}: not offered" placeholder="n/a"></td>`;
+    return `<tr><td class="ch"><b><span class="dot" style="background:${c.color}"></span>${c.name}</b><small>${Object.values(c.f).join(" · ")}</small></td>${FIELDS.map(inp).join("")}<td><input class="note" name="${c.id}.notes" maxlength="300" value="${esc(r.notes ?? "")}" aria-label="${c.name} note"></td></tr>`; }).join("");
+  $("msg").textContent = DEMO ? "Demo: saving is switched off." : ""; $("msg").className = "msg"; $("savebtn").disabled = DEMO || tableMissing;
 }
 $("entryform").addEventListener("submit", async (e) => {
-  e.preventDefault();
+  e.preventDefault(); if (DEMO) return;
   const w = sel.value, fd = new FormData(e.target), up = [];
-  for (const c of CH) {
-    const row = { week_start: w, channel: c.id, source: "manual", updated_at: new Date().toISOString() };
-    let any = false;
+  for (const c of CH) { const row = { week_start: w, channel: c.id, source: "manual", updated_at: new Date().toISOString() }; let any = false;
     for (const f of FIELDS) { if (!c.f[f]) continue; const v = (fd.get(`${c.id}.${f}`) || "").trim(); row[f] = v === "" ? null : Math.max(0, Math.round(+v)); if (v !== "") any = true; }
     const note = (fd.get(`${c.id}.notes`) || "").trim(); row.notes = note || null; if (note) any = true;
-    if (any || rowFor(w, c.id)) up.push(row);
-  }
+    if (any || rowFor(w, c.id)) up.push(row); }
   if (!up.length) { $("msg").textContent = "Nothing to save: all boxes are empty."; $("msg").className = "msg bad"; return; }
   $("msg").textContent = "Saving…"; $("msg").className = "msg";
   const { error } = await sb.from("channel_weekly").upsert(up, { onConflict: "week_start,channel" });
   if (error) { $("msg").textContent = "Could not save: " + error.message; $("msg").className = "msg bad"; return; }
-  await load();
-  $("msg").textContent = `Saved ${up.length} channel${up.length > 1 ? "s" : ""} for the week of ${label(w)}.`; $("msg").className = "msg ok";
+  await load(); $("msg").textContent = `Saved ${up.length} channel${up.length > 1 ? "s" : ""} for the week of ${label(w)}.`; $("msg").className = "msg ok";
 });
 
-const { data: { session } } = await sb.auth.getSession();
-session ? showApp() : showLogin();
-let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (!$("app").hidden) render(); }, 150); });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 160); });
+await boot();
+const start = location.hash.slice(1); go(TITLES[start] ? start : "overview");
 </script>
 </body>
 </html>
