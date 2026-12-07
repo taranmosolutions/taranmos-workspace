@@ -108,7 +108,7 @@ var TARANMOS = {
       var plan = !names.length ? null : picked.custom ? P.custom : (picked.big || picked.speed || picked.dashboard) ? P.growth : P.starter;
       out.textContent = plan ? plan.inr : "Pick what you need";
       if (planEl) planEl.textContent = plan ? plan.name + " · one-time setup" : "Estimated one-time setup";
-      if (usdEl) usdEl.textContent = plan ? plan.usd + " outside India" : "";
+      if (usdEl) usdEl.textContent = plan ? "GST extra where applicable · " + plan.usd + " outside India" : "";
       list.textContent = names.length ? names.join(" + ") : "Nothing selected yet";
       var wa = document.getElementById("est-wa");
       if (wa) {
