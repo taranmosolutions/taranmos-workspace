@@ -89,8 +89,8 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0 0 10px;line-height:1.12}
 .price{font-weight:700;color:var(--indigo)}
 .quick{border:0;background:var(--indigo);color:#fff;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600}
 .quick:hover{background:var(--saffron)}
-.badge{position:absolute;left:12px;top:12px;background:#fff;border-radius:99px;font-size:11px;padding:4px 10px;font-weight:700;color:var(--indigo)}
-.badge.acc{background:var(--saffron);color:#fff;left:auto;right:12px}
+.badge{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 4px rgba(27,37,89,.15);background:#fff;border-radius:99px;font-size:11px;padding:4px 10px;font-weight:700;color:var(--indigo)}
+.badge.acc{background:var(--saffron);color:#fff;left:auto;right:12px;bottom:auto;top:12px;box-shadow:0 0 0 2px #fff}
 .trust{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:34px 0}
 .trust div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;font-size:13.5px}
 .trust b{display:block;color:var(--indigo);font-size:14.5px;margin-bottom:2px}
@@ -233,6 +233,7 @@ input:focus{outline:none;border-color:var(--indigo)}
   .b-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:560px){
+  .badge{left:8px;bottom:8px;padding:4px 8px}.badge.acc{right:8px;top:8px}
   .dbar .in{flex-wrap:wrap;gap:8px;padding:8px 12px}
   .dbar .lbl{width:100%;font-size:11.5px}
   .dbar .sp,.dbar .back{display:none}
@@ -260,6 +261,7 @@ input:focus{outline:none;border-color:var(--indigo)}
   .notif{top:auto;bottom:16px;right:12px;transform:translateY(160%)}
   .hero h1{font-size:30px}
 }
+@media(max-width:350px){.badge{font-size:10px;padding:3px 7px}}
 </style>
 </head>
 <body>
@@ -289,7 +291,7 @@ var PRODUCTS=[
  {id:"ajrakh-stole",name:"Ajrakh stole",price:1650,pat:"ajrakh",desc:"Natural-dye Ajrakh on modal silk. Light enough for summer.",sizes:["One size"]}
 ];
 var CUR={INR:{s:"₹",r:1,d:0},USD:{s:"$",r:85,d:2},GBP:{s:"£",r:107,d:2},EUR:{s:"€",r:92,d:2},AED:{s:"AED ",r:23,d:0},CAD:{s:"C$",r:61,d:2}};
-var COUNTRIES={IN:{n:"India",c:"INR",ship:79,free:1499,days:"3–5 days"},GB:{n:"United Kingdom",c:"GBP",ship:1450,days:"7–10 days"},US:{n:"United States",c:"USD",ship:1650,days:"8–12 days"},CA:{n:"Canada",c:"CAD",ship:1650,days:"8–12 days"},AE:{n:"UAE",c:"AED",ship:950,days:"5–7 days"},DE:{n:"Germany",c:"EUR",ship:1500,days:"7–10 days"}};
+var COUNTRIES={IN:{n:"India",c:"INR",ship:79,free:1499,days:"3–5 days"},GB:{n:"United Kingdom",s:"the UK",c:"GBP",ship:1450,days:"7–10 days"},US:{n:"United States",s:"the USA",c:"USD",ship:1650,days:"8–12 days"},CA:{n:"Canada",c:"CAD",ship:1650,days:"8–12 days"},AE:{n:"UAE",c:"AED",ship:950,days:"5–7 days"},DE:{n:"Germany",c:"EUR",ship:1500,days:"7–10 days"}};
 var MSG={
  new:function(o){return "Hi "+o.first+", thank you for your order "+o.no+" from Demo Textiles 🙏\nTotal: "+money(o.total,o.cur)+"\nWe'll message you here when it ships.";},
  packed:function(o){return "Your order "+o.no+" is packed and leaves our studio today 📦";},
@@ -378,7 +380,7 @@ function aFoot(){
   return '<footer class="a-foot"><div class="in"><div><b>Demo Textiles</b>Handmade in Lucknow, Jaipur and Kutch.</div><div><b>Contact</b>hello@demotextiles.example<br>WhatsApp +91 9XXXX XXXX0</div><div><b>Returns</b>7-day returns on unused items</div><div><b>Payments</b>UPI, cards, international cards (demo)</div></div></footer>';
 }
 function pcard(p){
-  return '<div class="pc"><a href="#/p/'+p.id+'" class="sw">'+swatch(p)+'<span class="badge">'+(S.country==="IN"?"Free delivery over ₹1,499":"Ships to "+esc(COUNTRIES[S.country].n))+'</span>'+(p.tag?'<span class="badge acc">'+p.tag+'</span>':'')+'</a><div class="body"><a href="#/p/'+p.id+'"><h3>'+esc(p.name)+'</h3></a><div class="row"><span class="price">'+money(p.price,S.cur)+'</span><button class="quick" data-add="'+p.id+'">+ Add</button></div></div></div>';
+  return '<div class="pc"><a href="#/p/'+p.id+'" class="sw">'+swatch(p)+'<span class="badge">'+(S.country==="IN"?"Free delivery ₹1,499+":"Ships to "+esc(COUNTRIES[S.country].s||COUNTRIES[S.country].n))+'</span>'+(p.tag?'<span class="badge acc">'+p.tag+'</span>':'')+'</a><div class="body"><a href="#/p/'+p.id+'"><h3>'+esc(p.name)+'</h3></a><div class="row"><span class="price">'+money(p.price,S.cur)+'</span><button class="quick" data-add="'+p.id+'">+ Add</button></div></div></div>';
 }
 function aHome(){
   var hero='<div class="hero"><div><h1>Handmade in India.<br><em>Delivered anywhere.</em></h1><p>Six pieces from small workshops. Prices in your currency, shipping worked out before you pay, and updates on WhatsApp from the moment you order.</p><a class="btn btn-acc" href="#/" id="shopnow">Shop the collection</a></div><div class="sws"><div class="sw">'+swatch(PRODUCTS[0])+'</div><div class="sw" style="margin-top:30px">'+swatch(PRODUCTS[2])+'</div></div></div>';
