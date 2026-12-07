@@ -121,7 +121,7 @@ Deno.serve(async (req) => {
 
   if (text.includes(HANDOFF)) { handoff = true; text = text.split(HANDOFF).join("").trim(); }
   if (!text) { text = ERROR_REPLY; handoff = true; }
-  if (RISKY.test(text.replace(/(first )?30 days of fixes/gi, ""))) { console.warn("blocked reply", text); text = BLOCKED_REPLY; handoff = true; }
+  if (RISKY.test(text.replace(/within 7 days of handover/gi, ""))) { console.warn("blocked reply", text); text = BLOCKED_REPLY; handoff = true; }
 
   await save([
     { role: "user", content: message },
