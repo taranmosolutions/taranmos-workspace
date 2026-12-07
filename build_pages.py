@@ -333,7 +333,7 @@ HOME = f'''
   <div class="wrap">
     <div class="final reveal">
       <h2>Send your shop link.<br><em>Get a free 60-second store check.</em></h2>
-      <p class="lead" style="margin:0 auto;max-width:52ch">Within 48 hours you get a short video of the three things we'd fix first. No pitch unless you ask.</p>
+      <p class="lead" style="margin:0 auto;max-width:52ch">Store checks start on 1 January 2027. Send your link now to get a place in the queue: you'll get a short video of the three things we'd fix first. No pitch unless you ask.</p>
       <div class="ctas"><a class="btn btn-wa" data-wa="{WA_CHECK}">{WA}Free store check on WhatsApp</a><a class="btn btn-ghost" href="ROOT__free-store-check/index.html">Prefer a form?</a></div>
     </div>
   </div>
@@ -396,7 +396,7 @@ FORM = f'''
   <div class="wrap" style="max-width:660px">
     <p class="eyebrow">Free, no obligation</p>
     <h1>Free 60-second <em>store check</em></h1>
-    <p class="lead">Tell us where you sell. Within 48 hours you get a short screen-recorded video of the three things we'd fix first. Rather chat? <a data-wa="{WA_CHECK}">Message us on WhatsApp</a>.</p>
+    <p class="lead">Tell us where you sell. Store checks start on 1 January 2027, and you'll get a short screen-recorded video of the three things we'd fix first. Rather chat? <a data-wa="{WA_CHECK}">Message us on WhatsApp</a>.</p>
     <form class="lead-form" style="margin-top:28px" action="https://api.web3forms.com/submit" method="POST">
       <input type="hidden" name="access_key" value="">
       <input type="hidden" name="subject" value="New free store check request · TARANMOS website">
@@ -418,7 +418,7 @@ FORM = f'''
 
 THANKS = '''
 <section class="block"><div class="wrap" style="max-width:640px;text-align:center">
-<h1>Got it. <em>Thank you.</em></h1><p class="lead" style="margin:0 auto">Jusvin will look at your shop and send your store check within 48 hours, on WhatsApp.</p>
+<h1>Got it. <em>Thank you.</em></h1><p class="lead" style="margin:0 auto">Jusvin will look at your shop and send your store check on WhatsApp once checks start on 1 January 2027.</p>
 <div class="ctas" style="justify-content:center"><a class="btn btn-ghost" href="ROOT__work/index.html">Watch the demo meanwhile</a></div></div></section>
 '''
 
