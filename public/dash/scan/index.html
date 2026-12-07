@@ -82,7 +82,7 @@ textarea{width:100%;min-height:150px;padding:12px;border:1px solid #D6CCBB;borde
       <div class="panel"><div class="ph"><div><h2>What the store runs on</h2><p class="sub">Spotted from the files the page loads. A guess, not a certainty.</p></div></div><div class="facts" id="facts"></div></div>
     </div>
     <div class="grid g21">
-      <div class="panel"><div class="ph"><div><h2>Findings, biggest first</h2><p class="sub">Only things a seller would care about, in plain words.</p></div></div><ul class="findings" id="findings"></ul></div>
+      <div class="panel"><div class="ph"><div><h2>Three things to fix first</h2><p class="sub">The same "three things we'd fix first" the public free store check promises, then anything else found.</p></div></div><ul class="findings" id="findings"></ul></div>
       <div class="panel"><div class="ph"><div><h2>DM opener</h2><p class="sub">Edit the name, then copy. Uses the top two findings.</p></div></div>
         <textarea id="dm" aria-label="DM opener"></textarea>
         <div class="save"><button class="btn" type="button" id="copydm">Copy DM</button><button class="btn light" type="button" id="copyrep">Copy full report</button><span class="msg" id="copymsg"></span></div>
@@ -146,11 +146,14 @@ const DETECT = [
   ["Meta Pixel (for ads)", [[/connect\.facebook\.net|fbevents/i, "Installed"]], "Not installed"],
   ["Google Analytics / Tag Manager", [[/googletagmanager|google-analytics|gtag\/js/i, "Installed"]], "Not installed"],
 ];
+const MARKET = [[/(^|\.)etsy\.com$/i, "Etsy"], [/(^|\.)instagram\.com$/i, "Instagram"], [/(^|\.)amazon\./i, "Amazon"], [/(^|\.)flipkart\.com$/i, "Flipkart"], [/(^|\.)meesho\.com$/i, "Meesho"], [/(^|\.)facebook\.com$/i, "Facebook"]].map(([re, name]) => ({ re, name }));
 const band = (s) => s >= 0.9 ? ["good", "Good"] : s >= 0.5 ? ["warn", "Needs work"] : ["bad", "Poor"];
 
 $("scanform").addEventListener("submit", async (e) => {
   e.preventDefault();
   let url = $("url").value.trim(); if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  const mk = MARKET.find((m) => { try { return m.re.test(new URL(url).hostname); } catch { return false; } });
+  if (mk) { $("scanerr").textContent = `${mk.name} controls how that page loads, so a speed scan would grade ${mk.name}, not the seller. For marketplace and Instagram sellers, the pitch is an own store: check their photos, prices and reviews by eye, and use the WhatsApp opener from the DM playbook.`; return; }
   const key = (localStorage.getItem(KEY) || $("key").value || "").trim();
   if (!key) { $("scanerr").textContent = "Add the free Google API key first (steps just below the box)."; return; }
   $("scanerr").textContent = ""; $("loading").hidden = false; $("go").disabled = true; $("result").hidden = true;
@@ -198,7 +201,7 @@ function show(rep) {
   $("scores").innerHTML = Object.entries(rep.scores).map(([n, s]) => { const [cls, txt] = band(s ?? 0); return `<div class="panel score">${ring(s)}<div><b>${n}</b><span class="badge ${cls}">${s == null ? "No score" : txt}</span></div></div>`; }).join("");
   $("vitals").innerHTML = rep.vitals.map(([n, v, s]) => { const [cls, txt] = band(s ?? 0); return `<div class="vital"><small>${n}</small><b>${esc(v)}</b>${s == null ? "" : `<span class="badge ${cls}">${txt}</span>`}</div>`; }).join("");
   $("facts").innerHTML = rep.facts.map(([n, v]) => `<div class="fact"><span>${n}</span><span>${esc(v)}</span></div>`).join("");
-  $("findings").innerHTML = rep.finds.length ? rep.finds.map((f) => `<li><span class="badge ${f.impact === 3 ? "bad" : f.impact === 2 ? "warn" : "neutral"}">${f.impact === 3 ? "Costs sales" : f.impact === 2 ? "Fix soon" : "Polish"}</span><p>${esc(f.text)}</p></li>`).join("") : `<li><span class="badge good">Good</span><p>Nothing big found. This store is in good shape on speed and Google basics; pitch WhatsApp automation or a dashboard instead.</p></li>`;
+  $("findings").innerHTML = rep.finds.length ? rep.finds.map((f, i) => (i === 3 ? `<li style="display:block;border:0;padding:4px 0 0"><b class="small muted">Also found</b></li>` : "") + `<li><span class="badge ${f.impact === 3 ? "bad" : f.impact === 2 ? "warn" : "neutral"}">${f.impact === 3 ? "Costs sales" : f.impact === 2 ? "Fix soon" : "Polish"}</span><p>${esc(f.text)}</p></li>`).join("") : `<li><span class="badge good">Good</span><p>Nothing big found. This store is in good shape on speed and Google basics; pitch WhatsApp automation or a dashboard instead.</p></li>`;
   const host = (() => { try { return new URL(rep.url).hostname.replace(/^www\./, ""); } catch { return rep.url; } })();
   const top = rep.finds.slice(0, 2).map((f) => f.short);
   const wa = rep.facts.find((f) => f[0] === "WhatsApp chat button")?.[1];
@@ -214,7 +217,7 @@ $("copyrep").addEventListener("click", () => {
   const r = window.__rep; if (!r) return;
   const t = [`Store check: ${r.url}`, `Checked ${new Date(r.at).toLocaleDateString("en-IN")} on a simulated phone (Google PageSpeed Insights)`, "",
     ...Object.entries(r.scores).map(([n, s]) => `${n}: ${s == null ? "–" : Math.round(s * 100)}/100 (${band(s ?? 0)[1]})`), "",
-    ...r.vitals.map(([n, v]) => `${n}: ${v}`), "", "Findings:", ...(r.finds.length ? r.finds.map((f, i) => `${i + 1}. ${f.text}`) : ["Nothing big found."]), "",
+    ...r.vitals.map(([n, v]) => `${n}: ${v}`), "", "Findings:", "Three things we'd fix first:", ...(r.finds.length ? r.finds.slice(0, 3).map((f, i) => `${i + 1}. ${f.text}`) : ["Nothing big found."]), ...(r.finds.length > 3 ? ["", "Also found:", ...r.finds.slice(3).map((f) => `- ${f.text}`)] : []), "",
     ...r.facts.map(([n, v]) => `${n}: ${v}`)].join("\n");
   copy(t, "Report");
 });
