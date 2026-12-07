@@ -52,3 +52,15 @@ To switch it on:
 5. In `site.js` set `chatEnabled: true` and push.
 
 Edit what the assistant knows in `supabase/functions/site-chat/prompt.ts` (the FACTS section) and redeploy. Optional secrets: `CHAT_MODEL` (default `claude-opus-5-5`; `claude-haiku-5-5` costs about 40 times less), `CHAT_PER_DAY`, `CHAT_PER_CHAT`, `CHAT_PER_VISITOR_HOUR`, `CHAT_ALLOWED_ORIGINS`. Add a line to the Privacy page about chat logs before switching it on.
+
+## Enquiries and reach
+`/dash/reach/` (same login). Headline: enquiries per week = website form + email leads (automatic, from `leads`) + DMs, Fiverr buyer messages and new WhatsApp chats typed in each Monday. Reach, views and followers per channel (Instagram, LinkedIn Page, Fiverr, Threads, X) sit beside it. Schema: `supabase/003_channel_weekly.sql` (run once in the SQL Editor).
+
+## Store scanner
+`/dash/scan/` (same login). Paste a shop link: Google PageSpeed Insights runs a phone test, the page turns it into plain-word findings, spots the platform, WhatsApp button, payments and Meta Pixel, and drafts a DM opener. Needs a free PageSpeed Insights API key, pasted once on the page and kept only in that browser (restrict it to `taranmos.com/*`).
+
+## Fiverr pipeline
+`/dash/reach/#fiverr`: paste a buyer's brief, get a 0–100 score, a verdict (Must take / Could take / Skip) and the minimum price, then save it to a board (new → offered → won / lost). Rules live in the page; minimum prices start from the gig Basic prices and can be changed per browser. Nothing is read from Fiverr: it has no seller API and doesn't allow scraping. Schema: `supabase/004_fiverr_briefs.sql`.
+
+## Buffer sync
+`workers/buffer-sync/`: a Cloudflare Worker that copies Instagram, LinkedIn Page and Threads post numbers from Buffer into `post_metrics_weekly` daily. The dashboard uses them when reach or views weren't typed in. Setup in that folder's README. Schema: `supabase/005_post_metrics_weekly.sql`.
