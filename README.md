@@ -46,3 +46,9 @@ Own anonymous analytics in Supabase. Schema: `supabase/001_site_events.sql`. Das
 
 ## Store scanner
 `/dash/scan/` (same login). Paste a shop link: Google PageSpeed Insights runs a phone test, the page turns it into plain-word findings, spots the platform, WhatsApp button, payments and Meta Pixel, and drafts a DM opener. Needs a free PageSpeed Insights API key, pasted once on the page and kept only in that browser (restrict it to `taranmos.com/*`).
+
+## Fiverr pipeline
+`/dash/reach/#fiverr`: paste a buyer's brief, get a 0–100 score, a verdict (Must take / Could take / Skip) and the minimum price, then save it to a board (new → offered → won / lost). Rules live in the page; minimum prices start from the gig Basic prices and can be changed per browser. Nothing is read from Fiverr: it has no seller API and doesn't allow scraping. Schema: `supabase/004_fiverr_briefs.sql`.
+
+## Buffer sync
+`workers/buffer-sync/`: a Cloudflare Worker that copies Instagram, LinkedIn Page and Threads post numbers from Buffer into `post_metrics_weekly` daily. The dashboard uses them when reach or views weren't typed in. Setup in that folder's README. Schema: `supabase/005_post_metrics_weekly.sql`.

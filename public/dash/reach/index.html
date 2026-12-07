@@ -176,6 +176,34 @@ details summary{cursor:pointer;color:var(--indigo3);font-size:13.5px;margin-top:
 .setup{background:var(--saffron-soft);border:1px solid #F7D3A6;border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:14px}
 code{font-size:.9em;background:var(--ivory2);padding:1px 6px;border-radius:6px}
 
+/* fiverr */
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
+@media(max-width:1100px){.fgrid{grid-template-columns:1fr}}
+.field{display:grid;gap:5px;margin-bottom:10px;font-size:13px;font-weight:600;color:var(--muted)}
+.field input,.field textarea{width:100%;min-width:0;font:15px/1.5 Inter,sans-serif;color:var(--ink);padding:10px 12px;border:1px solid #DDD2C0;border-radius:12px;background:#fff;font-weight:400}
+.field textarea{min-height:150px;resize:vertical}
+.field input:focus,.field textarea:focus{outline:0;border-color:var(--indigo3);box-shadow:0 0 0 3px var(--indigo-soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:16px;border-radius:16px;margin-top:14px;animation:rise .5s var(--ease) both}
+.verdict.must{background:#E7F5EC;border:1px solid #BFE3CC}.verdict.could{background:var(--saffron-soft);border:1px solid #F7D3A6}.verdict.skip{background:#FCEBEA;border:1px solid #F3C4C0}
+.verdict h3{margin:0;font:700 22px Fraunces,serif}.verdict p{margin:2px 0 0;font-size:14px}
+.reasons{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:13.5px}
+.reasons li{display:flex;gap:8px}.reasons li b{font-family:"JetBrains Mono",monospace;min-width:34px;text-align:right}
+.reasons .pos b{color:var(--up)}.reasons .neg b{color:var(--down)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.col{background:var(--ivory);border:1px solid var(--line2);border-radius:14px;padding:10px;min-height:120px}
+.col h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:flex;justify-content:space-between}
+.bcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer;font-size:13px;transition:transform .2s var(--ease),box-shadow .2s}
+.bcard:hover{transform:translateY(-2px);box-shadow:0 8px 18px -8px rgba(27,37,89,.25)}
+.bcard b{display:block;font-size:13.5px;margin-bottom:4px;line-height:1.3}
+.bcard .meta{display:flex;justify-content:space-between;color:var(--muted);font-family:"JetBrains Mono",monospace;font-size:12px}
+.vb{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px}
+.vb.must{background:#E7F5EC;color:var(--up)}.vb.could{background:var(--saffron-soft);color:#8A4B00}.vb.skip{background:#FCEBEA;color:var(--down)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.line{background:#fff;color:var(--indigo);border:1px solid var(--line)}
+.floors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+
 /* window (dialog) */
 dialog.win{border:0;padding:0;border-radius:22px;width:min(960px,94vw);max-height:90vh;background:var(--ivory);color:var(--ink);box-shadow:0 40px 80px -20px rgba(20,19,26,.45);overflow:hidden}
 dialog.win[open]{animation:winIn .42s var(--ease) both}
@@ -238,6 +266,7 @@ dialog.win::backdrop{background:rgba(20,28,71,.42);backdrop-filter:blur(4px);-we
       <button role="tab" data-tab="overview" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Overview</button>
       <button role="tab" data-tab="channels" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.6 10.6 6.8-3.2M8.6 13.4l6.8 3.2"/></svg>Channels</button>
       <button role="tab" data-tab="funnel" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Funnel</button>
+      <button role="tab" data-tab="fiverr" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/><path d="m9 13 2 2 4-4"/></svg>Fiverr</button>
       <button role="tab" data-tab="entry" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Weekly entry</button>
       <div class="sep"></div>
       <a class="ext" href="../scan/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Store scanner</a>
@@ -304,6 +333,32 @@ dialog.win::backdrop{background:rgba(20,28,71,.42);backdrop-filter:blur(4px);-we
         </div>
       </section>
 
+      <section class="view" data-view="fiverr">
+        <div class="grid kpis" style="grid-template-columns:repeat(4,1fr)">
+          <div class="card kpi rise" style="--i:0"><div class="lab">Briefs scored</div><div class="big mono" id="f-n">0</div><div class="foot">last 30 days</div></div>
+          <div class="card kpi rise" style="--i:1"><div class="lab">Worth taking</div><div class="big mono" id="f-good">0</div><div class="foot">Must take + Could take</div></div>
+          <div class="card kpi rise" style="--i:2"><div class="lab">Win rate</div><div class="big mono" id="f-win">–</div><div class="foot">won ÷ (won + lost)</div></div>
+          <div class="card kpi rise" style="--i:3"><div class="lab">Won</div><div class="big mono" id="f-usd">$0</div><div class="foot">order value, last 30 days</div></div>
+        </div>
+        <div class="fgrid mt">
+          <div class="card rise" style="--i:4"><h2>Score a brief</h2><p class="sub">Paste a buyer's message or a project you were matched with. Nothing is read from Fiverr automatically: its rules don't allow it.</p>
+            <form id="fform">
+              <label class="field">Short title<input id="f-title" maxlength="140" placeholder="e.g. WhatsApp order alerts for UK Shopify store" required></label>
+              <label class="field">Brief or message<textarea id="f-brief" maxlength="6000" placeholder="Paste the buyer's words here" required></textarea></label>
+              <div class="two"><label class="field">Budget (USD)<input id="f-budget" type="number" min="0" step="1" inputmode="decimal" placeholder="e.g. 120"></label>
+              <label class="field">Deadline (days)<input id="f-days" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 7"></label></div>
+              <div class="btnrow"><button class="btn" type="submit">Score it</button><button class="btn line" type="button" id="f-save" disabled>Save to pipeline</button><span class="msg" id="f-msg"></span></div>
+            </form>
+            <div id="f-result"></div>
+            <details><summary>Your minimum prices (Basic package)</summary><p class="sub" style="margin-top:8px">Start from your gig prices. Raise them after 5 reviews. Saved in this browser.</p>
+              <div class="floors"><label class="field">WhatsApp<input id="fl-whatsapp" type="number" min="0"></label><label class="field">Checkout audit<input id="fl-checkout" type="number" min="0"></label><label class="field">Dashboard<input id="fl-dashboard" type="number" min="0"></label></div></details>
+          </div>
+          <div class="card rise" style="--i:5"><h2>Pipeline</h2><p class="sub">Click a card to open it and move it along.</p>
+            <div class="board" id="board"></div><p class="hint" id="f-skipped" style="font-size:12.5px;color:var(--muted);margin:10px 0 0"></p>
+            <div class="setup" id="f-setup" hidden style="margin-top:12px">To save briefs, run <code>supabase/004_fiverr_briefs.sql</code> once in Supabase → SQL Editor. Scoring works without it.</div></div>
+        </div>
+      </section>
+
       <section class="view" data-view="entry">
         <div class="card rise" id="entrypanel"><h2>Enter this week's numbers</h2><p class="sub">Every Monday, for the week that just ended (Monday to Sunday). About two minutes: open each app's insights for the last 7 days and copy the numbers. Leave a box blank if the account isn't live yet.</p>
           <form id="entryform"><div class="scroll"><table id="entry"><thead><tr><th>Channel</th><th class="m">Followers</th><th class="m">Reach</th><th class="m">Views</th><th class="m">Visits / clicks</th><th class="m">Enquiries</th><th>Note</th></tr></thead><tbody></tbody></table></div>
@@ -354,6 +409,7 @@ weeks.slice().reverse().forEach((w) => sel.insertAdjacentHTML("beforeend", `<opt
 sel.value = addDays(thisMonday, -7);
 $("range").textContent = `${label(weeks[0])} – ${label(addDays(thisMonday, 6))} · India time`;
 
+let briefs = [], pm = [], briefsMissing = false;
 let rows = [], leads = [], waTaps = [], tableMissing = false, timer = null, sb = null, curve = "reach", tab = "overview";
 
 // ---- sample data for the demo: deterministic, and labelled on screen as sample data ----
@@ -378,7 +434,7 @@ function demoData() {
 // ---- boot ----
 async function boot() {
   if (DEMO) {
-    const d = demoData(); rows = d.r; leads = d.l; waTaps = d.t;
+    const d = demoData(); rows = d.r; leads = d.l; waTaps = d.t; briefs = demoBriefs();
     $("demopill").hidden = false; $("who").textContent = "Demo with sample data. Nothing here is real.";
     $("footnote").textContent = "Demo mode: every number on this page is sample data, generated to show how the dashboard works. A real dashboard reads live numbers from the business's own accounts.";
     $("app").hidden = false; fillForm(); return;
@@ -406,6 +462,11 @@ async function load() {
     sb.from("leads").select("created_at,source,status").gte("created_at", sinceIso).limit(5000),
     sb.from("site_events").select("created_at").eq("event", "whatsapp_click").gte("created_at", sinceIso).limit(5000),
   ]);
+  const [fb, pmr] = await Promise.all([
+    sb.from("fiverr_briefs").select("*").order("created_at", { ascending: false }).limit(500),
+    sb.from("post_metrics_weekly").select("*").gte("week_start", weeks[0]),
+  ]);
+  briefsMissing = !!fb.error; briefs = fb.error ? [] : fb.data; pm = pmr.error ? [] : pmr.data;
   if (cw.error) { if (/channel_weekly|42P01|PGRST205/i.test(cw.error.message + " " + cw.error.code)) { tableMissing = true; rows = []; } else return showLogin("Could not load data: " + cw.error.message); }
   else { tableMissing = false; rows = cw.data; }
   leads = ld.error ? [] : ld.data.filter((x) => x.status !== "spam");
@@ -416,7 +477,7 @@ async function load() {
 }
 
 // ---- tabs ----
-const TITLES = { overview: "Overview", channels: "Channels", funnel: "Funnel", entry: "Weekly entry" };
+const TITLES = { overview: "Overview", channels: "Channels", funnel: "Funnel", fiverr: "Fiverr", entry: "Weekly entry" };
 document.querySelectorAll(".nav button[data-tab]").forEach((b) => b.addEventListener("click", () => go(b.dataset.tab)));
 function go(t) {
   tab = t; document.querySelectorAll(".nav button[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
@@ -429,13 +490,15 @@ document.querySelectorAll("[data-curve]").forEach((b) => b.addEventListener("cli
 
 // ---- data helpers ----
 const rowFor = (w, ch) => rows.find((r) => r.week_start === w && r.channel === ch);
-const val = (w, ch, f) => { const r = rowFor(w, ch); return r ? r[f] ?? null : null; };
+const pmFor = (w, ch) => pm.find((r) => r.week_start === w && r.channel === ch);
+// Typed-in numbers win; Buffer post numbers fill reach and views when nothing was typed.
+const val = (w, ch, f) => { const r = rowFor(w, ch), v = r ? r[f] ?? null : null; if (v != null || (f !== "reach" && f !== "views")) return v; const q = pmFor(w, ch); return q ? (f === "views" ? q.views ?? q.impressions : q.reach) ?? null : null; };
 const sumField = (w, f) => { let s = 0, any = false; CH.forEach((c) => { const v = val(w, c.id, f); if (v != null) { s += v; any = true; } }); return any ? s : null; };
 const webCount = (w) => leads.filter((l) => weekOf(l.created_at) === w).length;
 const wonCount = (w) => leads.filter((l) => l.status === "won" && weekOf(l.created_at) === w).length;
 const enqBy = (w, id) => id === "website" ? webCount(w) : (val(w, id, "enquiries") || 0);
 const enqTotal = (w) => SRC.reduce((s, c) => s + enqBy(w, c.id), 0);
-const reachOf = (w, id) => { const r = rowFor(w, id); return r ? (r.reach ?? r.views ?? null) : null; };
+const reachOf = (w, id) => val(w, id, "reach") ?? val(w, id, "views");
 const reachTotal = (w) => { let s = 0, any = false; CH.forEach((c) => { const v = reachOf(w, c.id); if (v != null) { s += v; any = true; } }); return any ? s : null; };
 const shown = () => weeks.slice(0, weeks.indexOf(sel.value) + 1);
 const last4 = () => { const i = weeks.indexOf(sel.value); return weeks.slice(Math.max(0, i - 3), i + 1); };
@@ -554,6 +617,7 @@ function render() {
   }
   if (tab === "channels") drawChannels();
   if (tab === "funnel") drawFunnel();
+  if (tab === "fiverr") drawFiverr();
 }
 
 function drawDonut() {
@@ -666,6 +730,120 @@ function openTotal(kind) {
   }
 }
 document.querySelectorAll("[data-open]").forEach((el) => { const open = () => openTotal(el.dataset.open); el.addEventListener("click", open); el.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); }); });
+
+// ---- Fiverr: brief scorer + pipeline (nothing is read from Fiverr; you paste the brief) ----
+const GIGS = {
+  whatsapp: { name: "WhatsApp order updates", floor: 79, std: 189, kw: /whats\s?app|order (update|notification|alert|status)|shipping (update|notification)|abandoned cart|cod confirm|cash on delivery|wati|interakt|twilio|template message|broadcast/i },
+  checkout: { name: "Checkout audit & fixes", floor: 45, std: 135, kw: /checkout|conversion|cro\b|cart|audit|add to cart|sales (are )?low|no sales|bounce|page speed|site speed|slow (store|site)|trust badge/i },
+  dashboard: { name: "Sales & profit dashboard", floor: 69, std: 179, kw: /dashboard|analytics|report(ing)?|roas|profit|looker|data studio|kpi|metrics|google sheets|power bi|sales data/i },
+};
+const FLOORS_KEY = "taranmos_fiverr_floors";
+const floors = Object.assign(Object.fromEntries(Object.entries(GIGS).map(([k, g]) => [k, g.floor])), JSON.parse(localStorage.getItem(FLOORS_KEY) || "{}"));
+Object.keys(GIGS).forEach((k) => { const el = $("fl-" + k); el.value = floors[k]; el.addEventListener("change", () => { floors[k] = Math.max(0, +el.value || GIGS[k].floor); localStorage.setItem(FLOORS_KEY, JSON.stringify(floors)); }); });
+
+const FLAGS = [
+  { re: /(pay|payment|talk|chat|contact|message) (me )?(outside|off) (of )?fiverr|whats\s?app me|telegram|skype me|my (email|number) is|\b\S+@\S+\.\S+|\+?\d[\d\s-]{9,}/i, pts: -100, why: "Asks to move off Fiverr. That breaks Fiverr's rules and can get the account banned.", hard: true },
+  { re: /\b(urgent|asap|today|tonight|within (an? )?hours?|in \d+ hours?|right now|immediately)\b/i, pts: -10, why: "Rush job: high stress, usually low pay." },
+  { re: /\b(simple|quick|easy|small|tiny|5 min(ute)?s?|few minutes)\b.{0,20}\b(job|task|fix|work|change)?/i, pts: -10, why: "\"Simple, quick job\" usually means the buyer has underestimated the work." },
+  { re: /\b(free|unpaid) (sample|test|trial)|test task|do a sample/i, pts: -15, why: "Wants free work first." },
+  { re: /\b(cheap|cheapest|lowest (price|budget|rate)|low budget|tight budget)\b/i, pts: -12, why: "Price is the buyer's main concern." },
+  { re: /\b(guarantee|guaranteed)\b.{0,30}\b(sales|rank|traffic|#?1|first page|results?)/i, pts: -10, why: "Wants guaranteed results nobody can promise." },
+  { re: /\blong[- ]term\b|\bongoing\b|\bmonthly\b|\bmore work\b/i, pts: 0, why: "Mentions long-term work. Good only if this first job is paid properly.", info: true },
+  { re: /shopify/i, pts: 10, why: "Shopify store: your strongest platform." },
+  { re: /woocommerce|wordpress/i, pts: 3, why: "WooCommerce: doable, but less your speciality." },
+  { re: /https?:\/\/|\.myshopify\.com|\.(com|co\.uk|in|store|shop)\b/i, pts: 5, why: "Shares a store link, so it's a real business." },
+  { re: /\b(uk|united kingdom|usa|us store|united states|canada|australia|europe|eu|germany|uae|dubai)\b/i, pts: 4, why: "Store in a higher-paying market." },
+  { re: /\b\d{2,}\s*(orders|sales)\b|\borders (a|per) (day|week|month)\b/i, pts: 5, why: "Gives order volume, a sign of a serious seller." },
+  { re: /^\s*([-•*]|\d+[.)])\s+/m, pts: 5, why: "Clear list of what's needed." },
+  { re: /\b(logo|video edit|translation|data entry|voice ?over|mobile app|android app|ios app|crypto|nft|game|seo backlinks?|instagram followers)\b/i, pts: -25, why: "Outside your gigs: not what TARANMOS sells." },
+];
+
+function scoreBrief(text, budget, days) {
+  const reasons = []; let score = 30, hard = false;
+  const fits = Object.entries(GIGS).map(([k, g]) => [k, (text.match(new RegExp(g.kw.source, "gi")) || []).length]).sort((a, b) => b[1] - a[1]);
+  const gig = fits[0][1] ? fits[0][0] : "other";
+  if (gig === "other") { score -= 10; reasons.push([-10, "Doesn't clearly match any of your three gigs."]); }
+  else { const p = Math.min(30, 15 + fits[0][1] * 5); score += p; reasons.push([p, `Matches your "${GIGS[gig].name}" gig.`]); }
+  for (const f of FLAGS) if (f.re.test(text)) { if (f.hard) hard = true; if (!f.info) score += f.pts; reasons.push([f.info ? 0 : f.pts, f.why]); }
+  const floor = gig === "other" ? Math.min(...Object.values(floors)) : floors[gig], std = gig === "other" ? null : GIGS[gig].std;
+  if (budget != null && budget !== "") {
+    budget = +budget;
+    if (std && budget >= std) { score += 25; reasons.push([25, `Budget $${budget} reaches your Standard package ($${std}).`]); }
+    else if (budget >= floor) { score += 15; reasons.push([15, `Budget $${budget} is above your minimum ($${floor}).`]); }
+    else if (budget >= floor * 0.7) { score -= 5; reasons.push([-5, `Budget $${budget} is a little under your minimum ($${floor}). Offer the minimum, not less.`]); }
+    else { score -= 25; reasons.push([-25, `Budget $${budget} is far below your minimum ($${floor}).`]); }
+  } else reasons.push([0, "No budget given. Ask for it before you write an offer.", true]);
+  if (days != null && days !== "") { days = +days; if (days <= 1) { score -= 10; reasons.push([-10, "Deadline of a day or less."]); } else if (days >= 5) { score += 5; reasons.push([5, `Reasonable deadline (${days} days).`]); } }
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  const verdict = hard ? "skip" : score >= 70 ? "must" : score >= 45 ? "could" : "skip";
+  const offer = Math.max(floor, budget && budget > floor ? Math.round(budget / 5) * 5 : floor);
+  return { score, verdict, gig, floor, offer, reasons: reasons.sort((a, b) => Math.abs(b[0]) - Math.abs(a[0])) };
+}
+const VERD = { must: ["Must take", "Strong fit and fair money. Reply fast."], could: ["Could take", "Worth an offer, but only at your price."], skip: ["Skip", "Not worth your hours."] };
+function ring(score, verdict) {
+  const col = { must: "#1F8A4C", could: "#E8891C", skip: "#C62828" }[verdict], r = 34, c = 2 * Math.PI * r;
+  return `<svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="8"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c * score / 100} ${c}" transform="rotate(-90 42 42)" class="draw" style="--len:${c}"/><text x="42" y="49" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="22" fill="#14131A">${score}</text></svg>`;
+}
+let lastScore = null;
+$("fform").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const t = $("f-brief").value + " " + $("f-title").value, res = scoreBrief(t, $("f-budget").value, $("f-days").value);
+  lastScore = { ...res, title: $("f-title").value.trim(), brief: $("f-brief").value.trim(), budget: $("f-budget").value === "" ? null : +$("f-budget").value, days: $("f-days").value === "" ? null : +$("f-days").value };
+  $("f-result").innerHTML = resultHtml(res);
+  $("f-save").disabled = DEMO || briefsMissing; $("f-msg").textContent = DEMO ? "Demo: saving is off." : ""; $("f-msg").className = "msg";
+});
+function resultHtml(res) {
+  return `<div class="verdict ${res.verdict}">${ring(res.score, res.verdict)}<div><h3>${VERD[res.verdict][0]}</h3><p>${VERD[res.verdict][1]}</p>
+    <p style="margin-top:6px"><b>${res.gig === "other" ? "No gig matched" : esc(GIGS[res.gig].name)}</b> · ${res.verdict === "skip" ? "If you still reply, " : ""}don't offer less than <b>$${res.floor}</b>${res.offer > res.floor ? ` · suggested offer <b>$${res.offer}</b>` : ""}</p></div></div>
+    <ul class="reasons">${res.reasons.map(([p, w]) => `<li class="${p > 0 ? "pos" : p < 0 ? "neg" : ""}"><b>${p > 0 ? "+" + p : p < 0 ? p : "·"}</b><span>${esc(w)}</span></li>`).join("")}</ul>`;
+}
+$("f-save").addEventListener("click", async () => {
+  if (!lastScore || DEMO) return;
+  const row = { title: lastScore.title, brief: lastScore.brief, budget_usd: lastScore.budget, deadline_days: lastScore.days, gig: lastScore.gig, score: lastScore.score, verdict: lastScore.verdict, offer_usd: lastScore.offer, status: lastScore.verdict === "skip" ? "skipped" : "new" };
+  $("f-msg").textContent = "Saving…";
+  const { error } = await sb.from("fiverr_briefs").insert(row);
+  if (error) { $("f-msg").textContent = "Could not save: " + error.message; $("f-msg").className = "msg bad"; return; }
+  $("f-msg").textContent = "Saved to the pipeline."; $("f-msg").className = "msg ok"; $("f-save").disabled = true; await load();
+});
+
+function drawFiverr() {
+  $("f-setup").hidden = DEMO || !briefsMissing;
+  const since = Date.now() - 30 * 864e5, recent = briefs.filter((b) => new Date(b.created_at).getTime() >= since);
+  countUp($("f-n"), recent.length); countUp($("f-good"), recent.filter((b) => b.verdict !== "skip").length);
+  const won = recent.filter((b) => b.status === "won"), lost = recent.filter((b) => b.status === "lost");
+  $("f-win").textContent = won.length + lost.length ? Math.round(won.length / (won.length + lost.length) * 100) + "%" : "–";
+  countUp($("f-usd"), won.reduce((s, b) => s + (+b.won_usd || +b.offer_usd || 0), 0), (v) => "$" + fmt(v));
+  const cols = [["new", "New"], ["offered", "Offered"], ["won", "Won"], ["lost", "Lost"]];
+  $("board").innerHTML = cols.map(([k, n]) => { const items = briefs.filter((b) => b.status === k);
+    return `<div class="col"><h4><span>${n}</span><span>${items.length}</span></h4>${items.slice(0, 12).map((b, i) => `<div class="bcard rise" style="--i:${i}" data-id="${b.id}" tabindex="0" role="button"><b>${esc(b.title)}</b><span class="vb ${b.verdict}">${VERD[b.verdict]?.[0] || ""} · ${b.score}</span><div class="meta" style="margin-top:6px"><span>${b.budget_usd != null ? "$" + fmt(+b.budget_usd) : "no budget"}</span><span>min $${fmt(+b.offer_usd || 0)}</span></div></div>`).join("") || '<div class="empty" style="font-size:12.5px">Nothing here.</div>'}</div>`; }).join("");
+  const sk = briefs.filter((b) => b.status === "skipped").length; $("f-skipped").textContent = sk ? `${sk} brief${sk === 1 ? "" : "s"} skipped and hidden.` : "";
+  $("board").querySelectorAll(".bcard").forEach((el) => { const open = () => openBrief(+el.dataset.id); el.addEventListener("click", open); el.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); }); });
+}
+function openBrief(id) {
+  const b = briefs.find((x) => x.id === id); if (!b) return;
+  const res = scoreBrief(b.brief || b.title, b.budget_usd, b.deadline_days);
+  openWin(b.title, `${resultHtml(res)}<div class="card mt"><h2>The brief</h2><p style="white-space:pre-wrap;font-size:14px;margin:8px 0 0">${esc(b.brief || "")}</p>
+    <p class="sub" style="margin-top:10px">Budget ${b.budget_usd != null ? "$" + fmt(+b.budget_usd) : "not given"} · deadline ${b.deadline_days != null ? b.deadline_days + " days" : "not given"} · saved ${new Date(b.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p></div>
+    <div class="card mt"><h2>Move it along</h2><div class="btnrow">${[["offered", "I sent an offer"], ["won", "Won it"], ["lost", "Lost it"], ["skipped", "Skip"], ["new", "Back to new"]].map(([k, n]) => `<button class="btn ${b.status === k ? "" : "line"}" data-st="${k}" ${DEMO ? "disabled" : ""}>${n}</button>`).join("")}</div>
+    <label class="field" style="margin-top:12px">Order value if won (USD)<input id="w-won" type="number" min="0" value="${b.won_usd ?? ""}" ${DEMO ? "disabled" : ""}></label><span class="msg" id="w-msg">${DEMO ? "Demo: changes are off." : ""}</span></div>`, () => {
+    $("wbody").querySelectorAll("[data-st]").forEach((btn) => btn.addEventListener("click", async () => {
+      const won = $("w-won").value === "" ? null : +$("w-won").value;
+      const { error } = await sb.from("fiverr_briefs").update({ status: btn.dataset.st, won_usd: won, updated_at: new Date().toISOString() }).eq("id", id);
+      if (error) { $("w-msg").textContent = "Could not save: " + error.message; $("w-msg").className = "msg bad"; return; }
+      await load(); closeWin();
+    }));
+  });
+}
+function demoBriefs() {
+  const d = (n) => new Date(Date.now() - n * 864e5).toISOString();
+  return [
+    { id: 1, created_at: d(1), title: "WhatsApp shipping alerts for UK Shopify store", brief: "We run a UK Shopify store (about 40 orders a day). Need WhatsApp messages when an order ships and is delivered.\n- order confirmation\n- shipped with tracking\n- delivered\nBudget $200, 7 days.", budget_usd: 200, deadline_days: 7, gig: "whatsapp", score: 92, verdict: "must", offer_usd: 200, status: "offered" },
+    { id: 2, created_at: d(3), title: "Checkout audit, sales dropped", brief: "Our Shopify store gets traffic but checkout conversion fell. Want an audit of the cart and checkout with fixes.", budget_usd: 90, deadline_days: 5, gig: "checkout", score: 80, verdict: "must", offer_usd: 90, status: "won", won_usd: 135 },
+    { id: 3, created_at: d(4), title: "Profit dashboard for Meta ads", brief: "Need a dashboard with ROAS and profit per product from Shopify and Meta ads.", budget_usd: 60, deadline_days: 6, gig: "dashboard", score: 58, verdict: "could", offer_usd: 69, status: "new" },
+    { id: 4, created_at: d(6), title: "Simple quick fix, urgent", brief: "Simple quick job, need it today. Cheap budget. WhatsApp me on my number.", budget_usd: 10, deadline_days: 0, gig: "other", score: 0, verdict: "skip", offer_usd: 45, status: "skipped" },
+    { id: 5, created_at: d(9), title: "Abandoned cart WhatsApp reminders", brief: "Woocommerce store, want abandoned cart reminders on WhatsApp.", budget_usd: 70, deadline_days: 4, gig: "whatsapp", score: 56, verdict: "could", offer_usd: 79, status: "lost" },
+  ];
+}
 
 // ---- weekly entry ----
 $("help").innerHTML = CH.map((c) => `<li><b>${c.name}:</b> ${esc(c.help)}</li>`).join("");

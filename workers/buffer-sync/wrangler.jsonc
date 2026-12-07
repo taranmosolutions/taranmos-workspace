@@ -1,0 +1,18 @@
+{
+  "name": "taranmos-buffer-sync",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "workers_dev": false,
+  // 02:30 India time every day: refreshes last week and this week.
+  "triggers": { "crons": ["0 21 * * *"] },
+  "vars": {
+    "SUPABASE_URL": "https://tefldidcwjfeigevanvs.supabase.co",
+    "BUFFER_ORG_ID": "6b165b9aeca906e4bfcf0bca",
+    // Buffer channel id → dashboard channel name
+    "BUFFER_CHANNELS": "{\"6b165c8d5ead0a865d40d5ea\":\"instagram\",\"6b1666c45ead0a865d412125\":\"linkedin\",\"6b166b635ead0a865d419512\":\"threads\"}"
+  }
+  // Secrets (Cloudflare → Worker → Settings → Variables and Secrets, type "Secret"):
+  //   BUFFER_API_KEY             personal key from https://publish.buffer.com/settings/api
+  //   SUPABASE_SERVICE_ROLE_KEY  Supabase → Project Settings → API keys → secret (service_role) key
+}
