@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#14131A;--paper:#F8F4EC;--card:#fff;--line:#E4DACB;--muted:#5C5750;--indigo:#1B2559;--indigo5:#3F51B5;--bar:#3F51B5;--saffron:#E8891C;--wa:#1F8A4C}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
 .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
 header{background:var(--indigo);color:#fff}header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
 .logo{font:700 19px Fraunces,serif;letter-spacing:.08em}.logo i{color:var(--saffron);font-style:normal}
@@ -58,7 +58,7 @@ details summary{cursor:pointer;color:var(--indigo5);font-size:13.5px;margin-top:
 </style>
 </head>
 <body>
-<header><div class="wrap"><div class="logo">TARANMOS<i>.</i> <small style="font:500 13px Inter;letter-spacing:0">visitor dashboard</small></div><button class="btn ghost" id="logout" hidden>Log out</button></div></header>
+<header><div class="wrap"><div class="logo">TARANMOS<i>.</i> <small style="font:500 13px Inter;letter-spacing:0">visitor dashboard</small></div><div style="display:flex;gap:8px;align-items:center"><a href="reach/" style="color:#fff;text-decoration:none;font-size:13.5px;padding:7px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.25)">Enquiries &amp; reach</a><a href="scan/" style="color:#fff;text-decoration:none;font-size:13.5px;padding:7px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.25)">Store scanner</a><button class="btn ghost" id="logout" hidden>Log out</button></div></div></header>
 
 <form id="login" hidden>
   <h1>Log in</h1>
