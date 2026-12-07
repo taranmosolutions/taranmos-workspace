@@ -5,6 +5,9 @@ var TARANMOS = {
   // Own analytics (Supabase). Fill both to switch tracking on. The publishable key is safe to be public.
   supabaseUrl: "https://tefldidcwjfeigevanvs.supabase.co",
   supabaseKey: "sb_publishable_ZqnI5Ux0OQmqIXSRqQunGA_2Qu6RJC0",
+  // Website chat assistant (Supabase edge function "site-chat"). Leave false until the function is deployed
+  // and ANTHROPIC_API_KEY is set; see README "Website chat".
+  chatEnabled: false,
   pricesConfirmed: false,                 // set true once Jusvin has set real prices below
   // Estimator: one-time setup ranges in ₹ [low, high]. Fill in real numbers, then set pricesConfirmed: true.
   modules: {
@@ -116,6 +119,82 @@ var TARANMOS = {
     }
     est.addEventListener("change", calc); calc();
   }
+
+  // Website chat assistant. Answers come from the site-chat edge function; prices and timelines always go to WhatsApp.
+  if (TARANMOS.chatEnabled && TARANMOS.supabaseUrl && location.pathname.indexOf("/dash") !== 0) (function () {
+    var KEY = "t_chat", store = {};
+    try { store = JSON.parse(sessionStorage.getItem(KEY) || "{}"); } catch (e) {}
+    if (!store.id) store.id = crypto.randomUUID ? crypto.randomUUID() : null;
+    if (!store.id) return;
+    store.log = store.log || [];
+    function persist() { try { sessionStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+    function waLink(q) {
+      var msg = "Hi Jusvin, I was chatting on the TARANMOS website." + (q ? " My question: " + q : "");
+      return "https://wa.me/" + TARANMOS.whatsapp + "?text=" + encodeURIComponent(msg);
+    }
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+    var btn = el("button", "chat-launch"); btn.type = "button"; btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "chat-panel");
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Ask a question</span>';
+    var panel = el("section", "chat-panel"); panel.id = "chat-panel"; panel.hidden = true; panel.setAttribute("aria-label", "Ask TARANMOS");
+    var head = el("div", "chat-head");
+    var ht = el("div"); ht.appendChild(el("b", null, "Ask TARANMOS")); ht.appendChild(el("small", null, "AI assistant. It can be wrong; prices and timelines come from Jusvin."));
+    var x = el("button", "chat-x", "×"); x.type = "button"; x.setAttribute("aria-label", "Close chat");
+    head.appendChild(ht); head.appendChild(x);
+    var list = el("div", "chat-log"); list.setAttribute("aria-live", "polite");
+    var sugg = el("div", "chat-sugg");
+    ["What do you build?", "Can you work with my Etsy or Instagram shop?", "How does pricing work?"].forEach(function (q) {
+      var b = el("button", null, q); b.type = "button"; b.addEventListener("click", function () { send(q); }); sugg.appendChild(b);
+    });
+    var form = el("form", "chat-form");
+    var inp = el("input"); inp.type = "text"; inp.maxLength = 600; inp.placeholder = "Type your question"; inp.setAttribute("aria-label", "Your question"); inp.autocomplete = "off";
+    var go = el("button", null, "Send"); go.type = "submit";
+    form.appendChild(inp); form.appendChild(go);
+    var foot = el("a", "chat-foot", "Prefer a person? Talk to Jusvin on WhatsApp"); foot.href = waLink(""); foot.target = "_blank"; foot.rel = "noopener";
+    [head, list, sugg, form, foot].forEach(function (n) { panel.appendChild(n); });
+    document.body.appendChild(btn); document.body.appendChild(panel);
+
+    function bubble(m) {
+      var b = el("div", "chat-msg " + (m.role === "user" ? "me" : "bot"), m.content);
+      if (m.handoff) {
+        var a = el("a", "btn btn-wa btn-sm chat-wa", "Continue on WhatsApp"); a.href = waLink(m.q || ""); a.target = "_blank"; a.rel = "noopener";
+        b.appendChild(el("br")); b.appendChild(a);
+      }
+      list.appendChild(b); list.scrollTop = list.scrollHeight; return b;
+    }
+    if (!store.log.length) bubble({ role: "bot", content: "Hi! Ask me anything about what TARANMOS builds for online sellers. For prices and timelines, Jusvin answers on WhatsApp." });
+    store.log.forEach(bubble);
+    sugg.hidden = store.log.length > 0;
+
+    var busy = false;
+    function send(q) {
+      q = (q || "").trim(); if (!q || busy) return;
+      busy = true; go.disabled = true; sugg.hidden = true; inp.value = "";
+      var mine = { role: "user", content: q }; store.log.push(mine); bubble(mine); persist();
+      var wait = el("div", "chat-msg bot chat-wait", "Thinking…"); list.appendChild(wait); list.scrollTop = list.scrollHeight;
+      track("chat_message");
+      fetch(TARANMOS.supabaseUrl + "/functions/v1/site-chat", { method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": TARANMOS.supabaseKey },
+        body: JSON.stringify({ session_id: store.id, message: q, path: location.pathname }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { return d && d.reply ? d : { reply: "Sorry, I couldn't answer that just now. Jusvin can help you directly on WhatsApp.", handoff: true }; })
+        .catch(function () { return { reply: "Sorry, I couldn't reach the assistant. Jusvin can help you directly on WhatsApp.", handoff: true }; })
+        .then(function (d) {
+          wait.remove();
+          var m = { role: "bot", content: d.reply, handoff: !!d.handoff, q: q }; store.log.push(m); bubble(m); persist();
+          if (d.limited) { inp.disabled = true; go.disabled = true; } else { go.disabled = false; inp.focus(); }
+          busy = false;
+        });
+    }
+    form.addEventListener("submit", function (e) { e.preventDefault(); send(inp.value); });
+    function toggle(open) {
+      panel.hidden = !open; btn.setAttribute("aria-expanded", String(open)); document.body.classList.toggle("chat-open", open);
+      if (open) { inp.focus(); list.scrollTop = list.scrollHeight; track("chat_open"); } else btn.focus();
+    }
+    btn.addEventListener("click", function () { toggle(panel.hidden); });
+    x.addEventListener("click", function () { toggle(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) toggle(false); });
+  })();
 
   // Form: redirect to thanks page on this domain
   var rd = document.getElementById("redirect");
