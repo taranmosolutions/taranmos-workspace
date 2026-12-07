@@ -96,7 +96,7 @@ input{font:inherit;width:100%;padding:11px 12px;border:1px solid #ddd;border-rad
 .bad{outline:2px dashed #C0392B;outline-offset:3px}
 .intro{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:22px;font-size:14px}
 @media(max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}.pd,.two,.dgrid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:480px){.grid{gap:12px}.shead .in{flex-wrap:wrap}}
+@media(max-width:480px){.grid{gap:12px}.shead .in{flex-wrap:wrap}.pd .sw{aspect-ratio:auto;height:240px}.dbar .in{gap:6px;padding:6px 10px;font-size:11.5px}.dbar .in>span:first-child{width:100%}.dbar .sp{display:none}.dbar a,.dbar button{padding:3px 9px;font-size:11.5px}.dbar .back{display:none}main{padding-top:14px}}
 </style>
 </head>
 <body>
@@ -105,7 +105,7 @@ input{font:inherit;width:100%;padding:11px 12px;border:1px solid #ddd;border-rad
   <span class="sp"></span>
   <span class="seg" title="See the same store before and after our fixes"><button data-mode="before">Before</button><button data-mode="after">After</button></span>
   <span class="seg"><a href="#/">Store</a><a href="#/dashboard">Seller dashboard</a></span>
-  <a href="../work/index.html">← taranmos.com</a>
+  <a class="back" href="../work/index.html">← taranmos.com</a>
 </div></div>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
