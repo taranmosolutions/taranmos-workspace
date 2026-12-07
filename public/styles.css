@@ -92,13 +92,13 @@ section.dark .lead,section.dark p{color:#C3C9E6}
 .kpi .up{color:var(--wa);font-size:11px}
 .bars{display:flex;align-items:flex-end;gap:7px;height:90px;padding:6px 0;border-bottom:1px solid var(--line)}
 .bars span{flex:1;background:linear-gradient(var(--indigo5),var(--indigo));border-radius:5px 5px 0 0;opacity:.85}
-.bars span:last-child{background:var(--saffron);animation:grow 8s infinite}
+.bars span:last-child{background:var(--saffron);animation:grow 9s infinite}
 @keyframes grow{0%,30%{height:40%}45%,100%{height:88%}}
 .orders{margin-top:12px;font-size:13px}
 .orow{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .orow code{font-family:var(--mono);color:var(--indigo)}
-.orow.new{animation:newrow 8s infinite;background:var(--saffron-soft);border-radius:8px;padding:8px}
-@keyframes newrow{0%,25%{opacity:0;transform:translateY(-8px)}32%,100%{opacity:1;transform:none}}
+.orow.new{animation:newrow 9s infinite;background:var(--saffron-soft);border-radius:8px;padding:8px}
+@keyframes newrow{0%,3%{opacity:0;transform:translateY(-8px)}8%,100%{opacity:1;transform:none}}
 .st{font-size:11px;padding:2px 8px;border-radius:999px;background:#E6F4EC;color:var(--wa);font-weight:600;white-space:nowrap}
 .phone{position:absolute;right:0;top:0;width:224px;height:460px;z-index:2;background:#0F0F14;border-radius:38px;padding:10px;box-shadow:0 40px 70px -20px rgba(20,19,26,.45)}
 .screen{background:#ECE5DD;height:100%;border-radius:30px;overflow:hidden;display:flex;flex-direction:column}
@@ -108,9 +108,9 @@ section.dark .lead,section.dark p{color:#C3C9E6}
 .bub{background:#fff;border-radius:10px;padding:9px 11px;max-width:92%;box-shadow:0 1px 1px rgba(0,0,0,.08)}
 .bub small{display:block;text-align:right;color:#999;font-size:10px;margin-top:3px}
 .bub .track{display:block;margin-top:6px;color:#0a7cff}
-.b1{animation:pop 8s infinite}.b2{animation:pop2 8s infinite}
-@keyframes pop{0%,35%{opacity:0;transform:translateY(10px) scale(.96)}42%,100%{opacity:1;transform:none}}
-@keyframes pop2{0%,60%{opacity:0;transform:translateY(10px) scale(.96)}67%,100%{opacity:1;transform:none}}
+.b1{animation:pop 9s infinite}.b2{animation:pop2 9s infinite}
+@keyframes pop{0%,12%{opacity:0;transform:translateY(10px) scale(.96)}16%,94%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes pop2{0%,44%{opacity:0;transform:translateY(10px) scale(.96)}48%,94%{opacity:1;transform:none}100%{opacity:0}}
 .live-tag{position:absolute;left:24px;bottom:12px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--wa);animation:pulse 1.6s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,138,76,.5)}70%{box-shadow:0 0 0 10px rgba(31,138,76,0)}100%{box-shadow:0 0 0 0 rgba(31,138,76,0)}}
@@ -305,3 +305,17 @@ footer.site .legal{border-top:1px solid rgba(255,255,255,.12);margin-top:36px;pa
 .logo img{display:block;height:36px;width:auto}
 footer.site .logo img{height:34px;margin-bottom:6px}
 @media(max-width:420px){header.site .logo img{height:30px}}
+
+/* hero phone: never empty, typing dots + notification banners (9s loop) */
+.msgs{position:relative;flex:1}
+.typing{position:absolute;left:10px;bottom:14px;background:#fff;border-radius:12px;padding:9px 11px;display:flex;gap:4px;opacity:0;animation:typ 9s infinite}
+.typing span{width:6px;height:6px;border-radius:50%;background:#8a9;animation:blinkd 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes typ{0%,2%{opacity:0}4%,11%{opacity:1}13%,32%{opacity:0}34%,43%{opacity:1}45%,100%{opacity:0}}
+@keyframes blinkd{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.screen{position:relative}
+.wnote{position:absolute;left:8px;right:8px;top:8px;z-index:3;background:rgba(255,255,255,.97);border-radius:12px;padding:8px 10px;font-size:11px;line-height:1.35;box-shadow:0 8px 20px -6px rgba(0,0,0,.35);opacity:0;transform:translateY(-120%);animation:wn1 9s infinite}
+.wnote b{color:#1F8A4C}
+.wnote.n2{animation-name:wn2}
+@keyframes wn1{0%,12%{opacity:0;transform:translateY(-120%)}15%,26%{opacity:1;transform:none}30%,100%{opacity:0;transform:translateY(-120%)}}
+@keyframes wn2{0%,44%{opacity:0;transform:translateY(-120%)}47%,60%{opacity:1;transform:none}64%,100%{opacity:0;transform:translateY(-120%)}}
