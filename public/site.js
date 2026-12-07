@@ -8,14 +8,12 @@ var TARANMOS = {
   // Website chat assistant (Supabase edge function "site-chat"). Leave false until the function is deployed
   // and ANTHROPIC_API_KEY is set; see README "Website chat".
   chatEnabled: false,
-  pricesConfirmed: false,                 // set true once Jusvin has set real prices below
-  // Estimator: one-time setup ranges in ₹ [low, high]. Fill in real numbers, then set pricesConfirmed: true.
-  modules: {
-    store:     [0, 0],
-    whatsapp:  [0, 0],
-    orders:    [0, 0],
-    dashboard: [0, 0],
-    custom:    [0, 0]
+  pricesConfirmed: true,
+  // Packages (one-time setup). Set 7 Dec 2026. Standard prices, not introductory.
+  plans: {
+    starter: { name: "Starter", inr: "₹24,999", usd: "$349" },
+    growth:  { name: "Growth",  inr: "₹59,999", usd: "$799" },
+    custom:  { name: "Custom build", inr: "₹1,20,000 – ₹4,00,000", usd: "$1,500 – $5,000" }
   }
 };
 
@@ -98,22 +96,23 @@ var TARANMOS = {
     var e0 = document.getElementById("estimator"); if (e0) e0.style.display = "none";
   }
 
-  // Estimator
+  // Estimator: maps what the seller ticks to a package price.
   var est = TARANMOS.pricesConfirmed ? document.getElementById("estimator") : null;
   if (est) {
-    var out = document.getElementById("est-range"), list = document.getElementById("est-list");
-    var fmt = function (n) { return "₹" + n.toLocaleString("en-IN"); };
+    var out = document.getElementById("est-range"), list = document.getElementById("est-list"),
+        planEl = document.getElementById("est-plan"), usdEl = document.getElementById("est-usd");
     function calc() {
-      var lo = 0, hi = 0, names = [];
-      est.querySelectorAll("input[type=checkbox]:checked").forEach(function (c) {
-        var m = TARANMOS.modules[c.value]; lo += m[0]; hi += m[1]; names.push(c.dataset.label);
-      });
-      out.textContent = !names.length ? "Pick what you need" : (TARANMOS.pricesConfirmed ? fmt(lo) + " – " + fmt(hi) : "₹[price range]");
-      out.classList.toggle("ph", !TARANMOS.pricesConfirmed);
+      var picked = {}, names = [];
+      est.querySelectorAll("input[type=checkbox]:checked").forEach(function (c) { picked[c.value] = true; names.push(c.dataset.label); });
+      var P = TARANMOS.plans;
+      var plan = !names.length ? null : picked.custom ? P.custom : (picked.big || picked.speed || picked.dashboard) ? P.growth : P.starter;
+      out.textContent = plan ? plan.inr : "Pick what you need";
+      if (planEl) planEl.textContent = plan ? plan.name + " · one-time setup" : "Estimated one-time setup";
+      if (usdEl) usdEl.textContent = plan ? plan.usd + " outside India" : "";
       list.textContent = names.length ? names.join(" + ") : "Nothing selected yet";
       var wa = document.getElementById("est-wa");
       if (wa) {
-        var msg = "Hi Jusvin, I used the estimator on your site. I need: " + (names.join(", ") || "not sure yet") + ". My shop link is: ";
+        var msg = "Hi Jusvin, I used the estimator on your site" + (plan ? " (" + plan.name + ")" : "") + ". I need: " + (names.join(", ") || "not sure yet") + ". My shop link is: ";
         wa.href = "https://wa.me/" + TARANMOS.whatsapp + "?text=" + encodeURIComponent(msg);
       }
     }

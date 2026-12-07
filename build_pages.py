@@ -257,7 +257,7 @@ HOME = f'''
       <div class="tstep"><div class="when">Day 1–3</div><h3>Plan &amp; fixed price</h3><p>A 15-minute call, then scope and price in writing.</p></div>
       <div class="tstep"><div class="when">Day 4–18</div><h3>We build</h3><p>Store, WhatsApp, orders, dashboard. You approve each part.</p></div>
       <div class="tstep"><div class="when">Day 19–21</div><h3>Test order, launch</h3><p>We place a real test order together, then you go live.</p></div>
-      <div class="tstep"><div class="when">After</div><h3>30 days of support</h3><p>Fixes and small changes included. Ads only if it makes sense.</p></div>
+      <div class="tstep"><div class="when">After</div><h3>Free fixes</h3><p>Report any defect within 7 days of handover and we fix it free. Revision rounds can be used for 14 days.</p></div>
     </div>
   </div>
 </section>
@@ -270,31 +270,33 @@ HOME = f'''
       <p class="lead">Shopify's own plan and any ad spend are paid by you directly, never through us.</p>
     </div>
     <div class="price-grid">
-      <div class="plan reveal"><h3>Starter</h3><span class="from">one-time setup, from</span><div class="amt"><span class="ph">₹[X]</span></div><p style="color:var(--muted);margin:0">Your own store and WhatsApp updates.</p>
-        <ul class="ticks"><li>Shopify store, up to <span class="ph">[N]</span> products</li><li>Payments in India &amp; abroad</li><li>WhatsApp order &amp; shipping updates</li><li>30 days of fixes</li></ul>
+      <div class="plan reveal"><h3>Starter</h3><span class="from">one-time setup</span><div class="amt">₹24,999</div><span class="usd">$349 outside India</span><p style="color:var(--muted);margin:0">Your own store, set up or cleaned up, with WhatsApp updates.</p>
+        <ul class="ticks"><li>Store setup or cleanup, up to 50 products</li><li>Payments in India &amp; abroad</li><li>WhatsApp order notifications</li><li>1 revision round</li></ul>
         <a class="btn btn-ghost" data-wa="Hi Jusvin, I'm interested in the Starter package. My shop link is: ">Ask about Starter</a></div>
-      <div class="plan featured reveal"><h3>Growth</h3><span class="from">one-time setup, from</span><div class="amt"><span class="ph">₹[Y]</span></div><p style="color:var(--muted);margin:0">Store plus the system to run it.</p>
-        <ul class="ticks"><li>Everything in Starter</li><li>Orders &amp; inventory</li><li>Business dashboard</li><li>Shipping &amp; courier set up</li></ul>
+      <div class="plan featured reveal"><h3>Growth</h3><span class="from">one-time setup</span><div class="amt">₹59,999</div><span class="usd">$799 outside India</span><p style="color:var(--muted);margin:0">A bigger store plus the system to run it.</p>
+        <ul class="ticks"><li>Everything in Starter</li><li>Up to 500 products</li><li>Checkout &amp; speed fixes</li><li>Order status dashboard</li><li>WhatsApp automation</li><li>2 revision rounds</li></ul>
         <a class="btn btn-wa" data-wa="Hi Jusvin, I'm interested in the Growth package. My shop link is: ">{WA}Ask about Growth</a></div>
-      <div class="plan reveal"><h3>Custom</h3><span class="from">priced after a call</span><div class="amt">Let's talk</div><p style="color:var(--muted);margin:0">Tools built for your exact business.</p>
-        <ul class="ticks"><li>Invoices &amp; GST</li><li>Customer records (CRM)</li><li>Wholesale / B2B price lists</li><li>Monthly ads management</li></ul>
+      <div class="plan reveal"><h3>Custom</h3><span class="from">custom build, usually</span><div class="amt amt-range">₹1,20,000 – ₹4,00,000</div><span class="usd">$1,500 – $5,000 outside India</span><p style="color:var(--muted);margin:0">Tools built for your exact business. Fixed price after a call.</p>
+        <ul class="ticks"><li>Invoices &amp; GST</li><li>Customer records (CRM)</li><li>Wholesale / B2B price lists</li><li>2 revision rounds</li></ul>
         <a class="btn btn-ghost" data-wa="Hi Jusvin, I need something custom for my business. Here's what I do: ">Describe what you need</a></div>
     </div>
 
     <form class="est reveal" id="estimator" onsubmit="return false">
       <fieldset>
-        <legend>Build your system</legend>
-        <label class="opt"><input type="checkbox" value="store" data-label="Store" checked> Online store <small>start here</small></label>
-        <label class="opt"><input type="checkbox" value="whatsapp" data-label="WhatsApp" checked> WhatsApp automation</label>
-        <label class="opt"><input type="checkbox" value="orders" data-label="Orders &amp; inventory"> Orders &amp; inventory</label>
-        <label class="opt"><input type="checkbox" value="dashboard" data-label="Dashboard"> Business dashboard</label>
-        <label class="opt"><input type="checkbox" value="custom" data-label="Custom tool"> A custom tool (invoices, CRM…)</label>
+        <legend>What do you need?</legend>
+        <label class="opt"><input type="checkbox" value="store" data-label="Store, up to 50 products" checked> Online store, set up or cleaned up <small>up to 50 products</small></label>
+        <label class="opt"><input type="checkbox" value="whatsapp" data-label="WhatsApp order notifications" checked> WhatsApp order notifications</label>
+        <label class="opt"><input type="checkbox" value="big" data-label="Up to 500 products"> More than 50 products <small>up to 500</small></label>
+        <label class="opt"><input type="checkbox" value="speed" data-label="Checkout and speed fixes"> Checkout &amp; speed fixes</label>
+        <label class="opt"><input type="checkbox" value="dashboard" data-label="Order status dashboard"> Order status dashboard &amp; WhatsApp automation</label>
+        <label class="opt"><input type="checkbox" value="custom" data-label="Custom tool"> A custom tool (invoices, CRM, wholesale…)</label>
       </fieldset>
       <div class="est-out" aria-live="polite">
-        <small style="color:#C3C9E6">Estimated one-time setup</small>
+        <small style="color:#C3C9E6" id="est-plan">Estimated one-time setup</small>
         <div class="range" id="est-range">–</div>
         <p id="est-list"></p>
-        <p>A rough range, not a quote. Your final price is fixed in writing after a 15-minute call.</p>
+        <p id="est-usd"></p>
+        <p>An estimate, not a quote. Your final price is fixed in writing after a 15-minute call.</p>
         <a class="btn btn-wa" id="est-wa" href="#" target="_blank" rel="noopener">{WA}Send this to Jusvin</a>
       </div>
     </form>
@@ -325,7 +327,7 @@ HOME = f'''
     <details><summary>Will WhatsApp messages cost me money?</summary><p>Meta charges small per-message fees for some business messages. We show you the expected cost before launch, and you pay Meta directly.</p></details>
     <details><summary>I don't have time to learn software.</summary><p>That's the point. Orders arrive in one place and updates go out by themselves. We walk you through everything on a call, in your language.</p></details>
     <details><summary>Why trust a new agency?</summary><p>Fair question. You talk to the founder, the price is fixed in writing, and you pay the second half only after launch. Watch the demo to see the system working first.</p></details>
-    <details><summary>What if I want changes later?</summary><p>The first 30 days of fixes are included. After that, small changes are charged by the task, and you always get the price before we start.</p></details>
+    <details><summary>What if I want changes later?</summary><p>Your package includes revision rounds (1 on Starter, 2 on Growth and custom builds), usable within 14 days of handover. Defects you report within 7 days of handover are fixed free. After that, small changes are charged by the task, and you always get the price before we start.</p></details>
   </div>
 </section>
 
@@ -442,17 +444,18 @@ TERMS = '''
 <p>Last updated: 7 December 2026. This page summarises how we work. Your project's written scope and price, agreed before work starts, is what counts. If the two ever differ, the written scope wins.</p>
 <h2>Refunds and cancellations</h2>
 <p><strong>Before work starts:</strong> if you cancel before we begin, we refund your first payment in full.</p>
-<p><strong>After work starts:</strong> if you cancel part-way, we refund the part of your first payment that covers work not yet done, measured against the written scope. We show you the breakdown in writing before anything is final.</p>
-<p><strong>If we can't deliver:</strong> if something in the scope doesn't work and we can't fix it within the support period, we refund what you paid for that part.</p>
+<p><strong>After work starts:</strong> if you cancel part-way, we refund pro-rata for the work not yet delivered, measured against the written scope. We show you the breakdown in writing before anything is final.</p>
+<p><strong>If we can't deliver:</strong> if something in the scope doesn't work and we can't fix it, we refund what you paid for that part.</p>
 <p>Refunds go back to the account you paid from, once we've both agreed the amount in writing. Money you paid directly to other companies (see below) is refunded by them under their own rules, not by us.</p>
 <h2>Scope and price</h2><p>Every project gets a written scope and a fixed price before we begin. Anything outside the scope is quoted separately, and we only do it after you say yes.</p>
-<h2>Payments</h2><p>A first payment of 50% starts the work. The rest is due when your store is live and a test order has gone through.</p>
+<p>Our standard prices for a one-time setup: <strong>Starter ₹24,999</strong> ($349 outside India), up to 50 products. <strong>Growth ₹59,999</strong> ($799 outside India), up to 500 products. <strong>Custom builds</strong> usually ₹1,20,000 to ₹4,00,000 ($1,500 to $5,000), fixed after a call.</p>
+<h2>Payments</h2><p>You pay 50% when we start and 50% at launch, once your store is live and a test order has gone through.</p>
 <h2>Timeline</h2><p>Most stores go live within 21 days of the first payment. The clock starts once we have your products, photos and the logins we need. Waiting on any of these moves the date by the same number of days.</p>
-<h2>Changes</h2><p>Changes that stay within the written scope are included until launch. New pages, features or tools are quoted separately.</p>
+<h2>Revisions</h2><p>Starter includes 1 revision round. Growth and custom builds include 2. Use them within 14 days of handover, the day your store goes live and we hand over the accounts. New pages, features or tools are quoted separately.</p>
 <h2>What you pay others directly</h2><p>Your Shopify plan, payment gateway fees, courier charges, WhatsApp message fees from Meta, and any ad spend are paid by you directly to those companies.</p>
 <h2>Your part</h2><p>You send accurate product details and only content you have the right to use. You keep your own accounts secure, and we ask you to change shared passwords after handover.</p>
 <h2>Ownership</h2><p>Your store, products, content and customer data belong to you. Accounts are created in your name. We only show your store in our work with your written permission.</p>
-<h2>Support</h2><p>Fixes for problems in what we built are included for 30 days after launch.</p>
+<h2>Defects</h2><p>If something we built doesn't work as agreed, tell us within 7 days of handover and we fix it free. After that, fixes and small changes are charged by the task, and you get the price before we start.</p>
 <h2>Limit of responsibility</h2><p>We're responsible for the work we agreed to do. Our total responsibility for a project is limited to the amount you paid us for it. We're not responsible for outages or rule changes at Shopify, Meta, payment gateways or couriers.</p>
 <h2>Contact</h2><p>TARANMOS SOLUTIONS, Delhi, India · <a href="mailto:contact@taranmos.com">contact@taranmos.com</a></p>
 </div></section>
@@ -465,6 +468,6 @@ page("about", "About · TARANMOS SOLUTIONS", "A four-person, founder-led team ba
 page("free-store-check", "Free store check · TARANMOS SOLUTIONS", "Send your Etsy or Instagram link and get a free 60-second video of three things costing you sales.", FORM)
 page("thanks", "Thank you · TARANMOS SOLUTIONS", "We got your request.", THANKS)
 page("privacy", "Privacy · TARANMOS SOLUTIONS", "How TARANMOS SOLUTIONS handles your details.", PRIVACY)
-page("terms", "Terms · TARANMOS SOLUTIONS", "How TARANMOS SOLUTIONS works: refunds, scope, payments, timeline and ownership.", TERMS)
+page("terms", "Terms · TARANMOS SOLUTIONS", "How TARANMOS SOLUTIONS works: refunds, prices, payments, revisions, timeline and ownership.", TERMS)
 open(os.path.join(OUT, "_redirects"), "w").write("")
 print("built")

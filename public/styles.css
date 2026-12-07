@@ -232,7 +232,9 @@ section.alt .card{background:var(--paper)}
 .plan{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;display:flex;flex-direction:column}
 .plan.featured{border:2px solid var(--indigo);box-shadow:var(--lift)}
 .plan .from{font-size:13px;color:var(--muted)}
-.plan .amt{font-family:var(--serif);font-size:38px;font-weight:700;margin:2px 0 6px}
+.plan .amt{font-family:var(--serif);font-size:38px;font-weight:700;margin:2px 0 0}
+.plan .amt.amt-range{font-size:26px;line-height:1.2;margin-top:6px}
+.plan .usd{display:block;font-size:13px;color:var(--muted);margin:0 0 10px}
 .ticks{list-style:none;padding:0;margin:14px 0 22px;flex:1}
 .ticks li{padding:6px 0 6px 28px;position:relative;font-size:15.5px}
 .ticks li:before{content:"✓";position:absolute;left:0;color:var(--wa);font-weight:700}
