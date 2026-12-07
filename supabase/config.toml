@@ -1,0 +1,4 @@
+# The site calls this function with the publishable key, which is not a JWT, so Supabase must not require one.
+# The function checks the origin and enforces its own limits instead.
+[functions.site-chat]
+verify_jwt = false
