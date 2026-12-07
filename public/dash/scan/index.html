@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Store scanner · TARANMOS</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../dash.css">
+<style>
+.scanbar{display:flex;gap:10px;flex-wrap:wrap}
+.scanbar input{flex:1;min-width:240px;padding:13px 15px;border:1px solid #D6CCBB;border-radius:12px;background:#fff;font-size:16px}
+.scanbar .btn{padding:13px 22px;font-size:15px}
+.keyrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:13.5px}
+.keyrow input{padding:8px 10px;border:1px solid #D6CCBB;border-radius:9px;min-width:280px;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+.scores{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+@media(max-width:800px){.scores{grid-template-columns:repeat(2,1fr)}}
+.score{display:flex;gap:14px;align-items:center}
+.ring{width:72px;height:72px;flex:none}
+.score b{display:block;font:700 15px Inter,sans-serif}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+.badge.good{background:#E6F4EC;color:#1F6B3F}.badge.warn{background:#FFF3DD;color:#8A5300}.badge.bad{background:#FDE8E6;color:#9C2A20}.badge.neutral{background:#EEF0FA;color:#1B2559}
+.vitals{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:800px){.vitals{grid-template-columns:repeat(2,1fr)}}
+.vital{border:1px solid var(--line);border-radius:12px;padding:12px}
+.vital small{display:block;color:var(--muted);font-size:12px}
+.vital b{display:block;font:700 22px "JetBrains Mono",monospace;margin:2px 0 6px}
+.facts{display:grid;gap:8px;font-size:14px}
+.fact{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.fact span:last-child{font-weight:600;text-align:right}
+.findings{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.findings li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.findings li .badge{align-self:start;margin-top:2px}
+.findings li p{margin:0;font-size:14px}.findings li small{grid-column:2;color:var(--muted);font-size:12.5px}
+textarea{width:100%;min-height:150px;padding:12px;border:1px solid #D6CCBB;border-radius:12px;font:14px/1.55 Inter,sans-serif;resize:vertical}
+.hist{display:grid;gap:6px;font-size:13.5px}
+.hist button{all:unset;cursor:pointer;color:var(--indigo5)}
+.loading{display:flex;align-items:center;gap:12px;color:var(--muted);margin-top:14px}
+.spin{width:18px;height:18px;border:2.5px solid #D6CCBB;border-top-color:var(--indigo5);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="logo">TARANMOS<i>.</i></div>
+  <nav class="tabs" aria-label="Dashboard pages">
+    <a href="../reach/">Enquiries &amp; reach</a><a href="../">Website visitors</a><a href="./" aria-current="page">Store scanner</a>
+  </nav>
+  <button class="btn ghost" id="logout" hidden>Log out</button>
+</div></header>
+
+<form id="login" hidden>
+  <h1>Log in</h1>
+  <p class="muted">Only TARANMOS admins can use the scanner.</p>
+  <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password" required>
+  <button class="btn" type="submit">Log in</button>
+  <div class="err" id="err"></div>
+</form>
+
+<main class="wrap" id="app" hidden>
+  <div class="toolbar"><div><h1 class="pagetitle">Store scanner</h1><p class="muted small">Paste a prospect's shop link. Get a phone-speed and Google check in about 30 seconds, written in plain words, with a DM opener you can send.</p></div></div>
+
+  <div class="panel">
+    <form id="scanform" class="scanbar"><input id="url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://their-shop.com" aria-label="Shop link" required><button class="btn" id="go" type="submit">Scan store</button></form>
+    <div class="keyrow" id="keyrow"><label for="key"><b>Google API key</b> (free, saved only in this browser):</label><input id="key" placeholder="AIza…" autocomplete="off"><button class="btn light" type="button" id="savekey">Save key</button>
+      <details style="flex-basis:100%"><summary>How to get the free key (about 3 minutes, once)</summary><ul>
+        <li>Open <a href="https://console.cloud.google.com/apis/library/pagespeedonline.googleapis.com" target="_blank" rel="noopener">PageSpeed Insights API in Google Cloud</a> with the TARANMOS Google account, create a project if asked, and press <b>Enable</b>. No card needed.</li>
+        <li>Go to <b>APIs &amp; Services → Credentials → Create credentials → API key</b>. Copy it.</li>
+        <li>Press <b>Edit API key</b>: under <b>Application restrictions</b> pick <b>Websites</b> and add <code>taranmos.com/*</code>; under <b>API restrictions</b> pick <b>PageSpeed Insights API</b>. Save, paste the key here.</li>
+      </ul></details>
+    </div>
+    <div class="loading" id="loading" hidden><div class="spin"></div><span>Testing the store on a simulated phone. This takes 20 to 60 seconds…</span></div>
+    <div class="err" id="scanerr" style="margin-top:10px"></div>
+  </div>
+
+  <div id="result" hidden>
+    <div class="scores" id="scores"></div>
+    <div class="grid g21">
+      <div class="panel"><div class="ph"><div><h2>What a shopper on a phone feels</h2><p class="sub">Lab test on a mid-range phone with a slow 4G connection, the same test Google uses. <span id="final"></span></p></div></div><div class="vitals" id="vitals"></div></div>
+      <div class="panel"><div class="ph"><div><h2>What the store runs on</h2><p class="sub">Spotted from the files the page loads. A guess, not a certainty.</p></div></div><div class="facts" id="facts"></div></div>
+    </div>
+    <div class="grid g21">
+      <div class="panel"><div class="ph"><div><h2>Findings, biggest first</h2><p class="sub">Only things a seller would care about, in plain words.</p></div></div><ul class="findings" id="findings"></ul></div>
+      <div class="panel"><div class="ph"><div><h2>DM opener</h2><p class="sub">Edit the name, then copy. Uses the top two findings.</p></div></div>
+        <textarea id="dm" aria-label="DM opener"></textarea>
+        <div class="save"><button class="btn" type="button" id="copydm">Copy DM</button><button class="btn light" type="button" id="copyrep">Copy full report</button><span class="msg" id="copymsg"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel mt"><div class="ph"><div><h2>Recent scans</h2><p class="sub">Last 15, kept in this browser only.</p></div></div><div class="hist" id="hist"></div></div>
+  <p class="note">Scores come from Google PageSpeed Insights. Lab scores move a few points between runs, so quote findings, not exact scores, to prospects.</p>
+</main>
+
+<script src="../../site.js"></script>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const C = window.TARANMOS || {};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+if (!C.supabaseUrl || !C.supabaseKey) { document.body.insertAdjacentHTML("beforeend", '<p class="wrap">Not configured: add supabaseUrl and supabaseKey in site.js.</p>'); throw new Error("not configured"); }
+const sb = createClient(C.supabaseUrl, C.supabaseKey);
+
+// Login gate: same admins as the other dashboard pages.
+function showApp() { $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false; }
+function showLogin(m) { $("login").hidden = false; $("app").hidden = true; $("logout").hidden = true; $("err").textContent = m || ""; }
+$("login").addEventListener("submit", async (e) => { e.preventDefault(); $("err").textContent = "Logging in…"; const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pw").value }); error ? showLogin(error.message) : showApp(); });
+$("logout").addEventListener("click", async () => { await sb.auth.signOut(); showLogin(); });
+
+// ---- API key (kept in this browser, never in the repo) ----
+const KEY = "taranmos_psi_key";
+$("key").value = localStorage.getItem(KEY) || "";
+$("savekey").addEventListener("click", () => { localStorage.setItem(KEY, $("key").value.trim()); $("savekey").textContent = "Saved"; setTimeout(() => ($("savekey").textContent = "Save key"), 1500); });
+
+// ---- plain-word findings. impact: 3 = costs sales, 2 = hurts Google or trust, 1 = polish ----
+const LCP_GOOD = 2500, LCP_POOR = 4000; // Google's Core Web Vitals thresholds (ms)
+const FIND = {
+  "largest-contentful-paint": { impact: 3, say: (a) => `The main product image or headline takes ${a.displayValue} to appear on a phone. Google calls anything over 2.5 s slow.`, short: (a) => `the main image takes ${a.displayValue} to show up` },
+  "uses-optimized-images": { impact: 3, say: (a) => `Product photos are heavier than they need to be${a.displayValue ? ` (${a.displayValue.replace(/^Potential savings of /i, "could save ")})` : ""}. Smaller photos load faster on mobile data.`, short: () => "the product photos are heavier than they need to be" },
+  "modern-image-formats": { impact: 2, say: (a) => `Photos aren't in a modern format like WebP${a.displayValue ? ` (${a.displayValue.replace(/^Potential savings of /i, "could save ")})` : ""}.`, short: () => "photos aren't in a modern format" },
+  "uses-responsive-images": { impact: 2, say: () => "Phones download desktop-size photos and then shrink them.", short: () => "phones download desktop-size photos" },
+  "offscreen-images": { impact: 2, say: () => "Photos further down the page load before the shopper scrolls to them, slowing the first screen.", short: () => "photos below the fold slow down the first screen" },
+  "render-blocking-resources": { impact: 2, say: () => "Scripts and styles block the page from drawing until they finish loading.", short: () => "scripts block the page from appearing" },
+  "unused-javascript": { impact: 2, say: (a) => `The page loads code it never uses${a.displayValue ? ` (${a.displayValue.replace(/^Potential savings of /i, "")})` : ""}, often from old apps or plugins.`, short: () => "old apps or plugins load code the page never uses" },
+  "third-party-summary": { impact: 2, say: (a) => `Third-party apps and widgets hold up the page${a.displayValue ? ` (${a.displayValue})` : ""}.`, short: () => "third-party apps hold up the page" },
+  "total-byte-weight": { impact: 2, say: (a) => `The page is heavy: ${a.displayValue.replace(/^Total size was /i, "")} to download. That's slow and costly on mobile data.`, short: (a) => `the page weighs ${a.displayValue.replace(/^Total size was /i, "")}` },
+  "cumulative-layout-shift": { impact: 2, say: () => "The page jumps around while loading, so shoppers tap the wrong thing.", short: () => "the page jumps around while it loads" },
+  "total-blocking-time": { impact: 2, say: (a) => `The page freezes for ${a.displayValue} while loading; taps don't respond.`, short: () => "taps don't respond while it loads" },
+  "meta-description": { impact: 2, say: () => "No description for Google, so search results show random text from the page.", short: () => "Google shows random text under the store in search" },
+  "document-title": { impact: 2, say: () => "The page has no proper title for Google and browser tabs.", short: () => "the page has no proper title for Google" },
+  "image-alt": { impact: 1, say: () => "Product images have no descriptions (alt text), which costs Google Images traffic.", short: () => "product images have no descriptions for Google" },
+  "viewport": { impact: 3, say: () => "The page isn't set up for phones: it shows a shrunken desktop page.", short: () => "it isn't set up for phones" },
+  "is-on-https": { impact: 3, say: () => "Parts of the site aren't secure (no HTTPS). Browsers warn shoppers.", short: () => "browsers may show a 'not secure' warning" },
+  "font-size": { impact: 1, say: () => "Some text is too small to read on a phone.", short: () => "some text is too small on a phone" },
+  "tap-targets": { impact: 1, say: () => "Buttons and links are too close together to tap easily.", short: () => "buttons are hard to tap" },
+  "color-contrast": { impact: 1, say: () => "Some text is hard to read against its background.", short: () => "some text is hard to read" },
+  "link-text": { impact: 1, say: () => "Links say things like 'click here', which Google can't understand.", short: () => "links don't describe where they go" },
+  "errors-in-console": { impact: 1, say: () => "The page throws errors in the background; something may be broken.", short: () => "something on the page is throwing errors" },
+};
+const DETECT = [
+  ["Platform", [[/cdn\.shopify\.com|myshopify\.com|shopifycdn/i, "Shopify"], [/woocommerce|wc-ajax/i, "WooCommerce"], [/wp-content|wp-includes/i, "WordPress"], [/wixstatic|parastorage|wix\.com/i, "Wix"], [/dukaan/i, "Dukaan"], [/instamojo/i, "Instamojo"], [/squarespace/i, "Squarespace"], [/bigcommerce/i, "BigCommerce"], [/godaddy|img1\.wsimg/i, "GoDaddy"], [/zohocommerce|zohostatic/i, "Zoho Commerce"]], "Not recognised"],
+  ["WhatsApp chat button", [[/whatsapp|wa\.me|wati\.io|interakt|gallabox|aisensy|getbutton|elfsight/i, "Found"]], "Not found"],
+  ["Online payments", [[/razorpay/i, "Razorpay"], [/cashfree/i, "Cashfree"], [/payu/i, "PayU"], [/phonepe/i, "PhonePe"], [/paypal/i, "PayPal"], [/stripe/i, "Stripe"], [/shop\.app|shopifycloud\/checkout/i, "Shopify checkout"]], "None spotted on this page"],
+  ["Meta Pixel (for ads)", [[/connect\.facebook\.net|fbevents/i, "Installed"]], "Not installed"],
+  ["Google Analytics / Tag Manager", [[/googletagmanager|google-analytics|gtag\/js/i, "Installed"]], "Not installed"],
+];
+const band = (s) => s >= 0.9 ? ["good", "Good"] : s >= 0.5 ? ["warn", "Needs work"] : ["bad", "Poor"];
+
+$("scanform").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  let url = $("url").value.trim(); if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  const key = (localStorage.getItem(KEY) || $("key").value || "").trim();
+  if (!key) { $("scanerr").textContent = "Add the free Google API key first (steps just below the box)."; return; }
+  $("scanerr").textContent = ""; $("loading").hidden = false; $("go").disabled = true; $("result").hidden = true;
+  try {
+    const q = new URLSearchParams({ url, strategy: "mobile", key });
+    ["performance", "seo", "accessibility", "best-practices"].forEach((c) => q.append("category", c));
+    const r = await fetch("https://www.googleapis.com/pagespeedonline/v5/runPagespeed?" + q);
+    const j = await r.json();
+    if (!r.ok || j.error) throw new Error(j.error?.message || ("HTTP " + r.status));
+    const rep = analyse(j, url); show(rep); saveHist(rep);
+  } catch (err) {
+    $("scanerr").textContent = /API key not valid|API_KEY/i.test(err.message) ? "Google rejected the API key. Check it was copied fully and that the PageSpeed Insights API is enabled." :
+      /Quota|RESOURCE_EXHAUSTED/i.test(err.message) ? "Google's daily limit for this key is used up. Try again tomorrow." :
+      /FAILED_DOCUMENT_REQUEST|ERRORED_DOCUMENT|NO_FCP|DNS/i.test(err.message) ? "Google couldn't open that link. Check the address works in your browser." : "Scan failed: " + err.message;
+  } finally { $("loading").hidden = true; $("go").disabled = false; }
+});
+
+function analyse(j, asked) {
+  const lr = j.lighthouseResult || {}, au = lr.audits || {}, cats = lr.categories || {};
+  const urls = (au["network-requests"]?.details?.items || []).map((i) => i.url || "").join("\n");
+  const facts = DETECT.map(([name, rules, none]) => { const hits = [...new Set(rules.filter(([re]) => re.test(urls)).map(([, v]) => v))]; return [name, hits.length ? hits.join(", ") : none]; });
+  const finds = Object.entries(FIND).map(([id, f]) => {
+    const a = au[id], tp = id === "third-party-summary"; if (!a || a.scoreDisplayMode === "notApplicable" || (!tp && (a.score == null || a.scoreDisplayMode === "informative"))) return null;
+    if (tp && !(a.details?.summary?.wastedMs > 250)) return null;
+    if (!tp && a.score >= 0.9) return null;
+    return { id, impact: f.impact, sev: tp ? 1 : a.score < 0.5 ? 2 : 1, text: f.say(a), short: f.short(a), title: a.title };
+  }).filter(Boolean).sort((x, y) => (y.impact * 2 + y.sev) - (x.impact * 2 + x.sev));
+  return {
+    url: lr.finalDisplayedUrl || lr.finalUrl || asked, at: new Date().toISOString(),
+    scores: { Speed: cats.performance?.score, "Google search": cats.seo?.score, "Easy to use": cats.accessibility?.score, "Best practice": cats["best-practices"]?.score },
+    vitals: [["Main content shows", au["largest-contentful-paint"]], ["First thing shows", au["first-contentful-paint"]], ["Freezes for", au["total-blocking-time"]], ["Page jumping", au["cumulative-layout-shift"]]].map(([n, a]) => [n, a?.displayValue ?? "–", a?.score]),
+    facts, finds,
+  };
+}
+
+function ring(score) {
+  const s = Math.round((score ?? 0) * 100), [cls] = band(score ?? 0), col = { good: "#1F8A4C", warn: "#C77700", bad: "#C8372D" }[cls];
+  const r = 30, c = 2 * Math.PI * r;
+  return `<svg class="ring" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="${r}" fill="none" stroke="#EFE8DC" stroke-width="7"/><circle cx="36" cy="36" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c * s / 100} ${c}" transform="rotate(-90 36 36)"/><text x="36" y="42" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="19" fill="#14131A">${score == null ? "–" : s}</text></svg>`;
+}
+
+function show(rep) {
+  $("result").hidden = false;
+  $("final").textContent = "Tested: " + rep.url;
+  $("scores").innerHTML = Object.entries(rep.scores).map(([n, s]) => { const [cls, txt] = band(s ?? 0); return `<div class="panel score">${ring(s)}<div><b>${n}</b><span class="badge ${cls}">${s == null ? "No score" : txt}</span></div></div>`; }).join("");
+  $("vitals").innerHTML = rep.vitals.map(([n, v, s]) => { const [cls, txt] = band(s ?? 0); return `<div class="vital"><small>${n}</small><b>${esc(v)}</b>${s == null ? "" : `<span class="badge ${cls}">${txt}</span>`}</div>`; }).join("");
+  $("facts").innerHTML = rep.facts.map(([n, v]) => `<div class="fact"><span>${n}</span><span>${esc(v)}</span></div>`).join("");
+  $("findings").innerHTML = rep.finds.length ? rep.finds.map((f) => `<li><span class="badge ${f.impact === 3 ? "bad" : f.impact === 2 ? "warn" : "neutral"}">${f.impact === 3 ? "Costs sales" : f.impact === 2 ? "Fix soon" : "Polish"}</span><p>${esc(f.text)}</p></li>`).join("") : `<li><span class="badge good">Good</span><p>Nothing big found. This store is in good shape on speed and Google basics; pitch WhatsApp automation or a dashboard instead.</p></li>`;
+  const host = (() => { try { return new URL(rep.url).hostname.replace(/^www\./, ""); } catch { return rep.url; } })();
+  const top = rep.finds.slice(0, 2).map((f) => f.short);
+  const wa = rep.facts.find((f) => f[0] === "WhatsApp chat button")?.[1];
+  $("dm").value = top.length
+    ? `Hi [name], I'm Jusvin from TARANMOS. I ran a free check on ${host} on a phone and noticed ${top.join(", and ")}.${wa === "Not found" ? " There's also no WhatsApp button for shoppers with questions." : ""} These usually cost sales quietly and are quick to fix. Want me to send the full one-page check? No charge.`
+    : `Hi [name], I'm Jusvin from TARANMOS. I ran a free check on ${host} and it's fast and well set up. Nice work. Do you handle order updates and customer questions on WhatsApp by hand? That's what we automate.`;
+  $("copymsg").textContent = "";
+  window.__rep = rep;
+}
+async function copy(text, what) { try { await navigator.clipboard.writeText(text); $("copymsg").textContent = what + " copied"; $("copymsg").className = "msg ok"; } catch { $("copymsg").textContent = "Copy failed: select the text and copy by hand."; $("copymsg").className = "msg bad"; } }
+$("copydm").addEventListener("click", () => copy($("dm").value, "DM"));
+$("copyrep").addEventListener("click", () => {
+  const r = window.__rep; if (!r) return;
+  const t = [`Store check: ${r.url}`, `Checked ${new Date(r.at).toLocaleDateString("en-IN")} on a simulated phone (Google PageSpeed Insights)`, "",
+    ...Object.entries(r.scores).map(([n, s]) => `${n}: ${s == null ? "–" : Math.round(s * 100)}/100 (${band(s ?? 0)[1]})`), "",
+    ...r.vitals.map(([n, v]) => `${n}: ${v}`), "", "Findings:", ...(r.finds.length ? r.finds.map((f, i) => `${i + 1}. ${f.text}`) : ["Nothing big found."]), "",
+    ...r.facts.map(([n, v]) => `${n}: ${v}`)].join("\n");
+  copy(t, "Report");
+});
+
+// ---- history (this browser only) ----
+const HK = "taranmos_scan_hist";
+function saveHist(rep) { const h = JSON.parse(localStorage.getItem(HK) || "[]").filter((x) => x.url !== rep.url); h.unshift(rep); localStorage.setItem(HK, JSON.stringify(h.slice(0, 15))); drawHist(); }
+function drawHist() {
+  const h = JSON.parse(localStorage.getItem(HK) || "[]");
+  $("hist").innerHTML = h.length ? h.map((r, i) => `<div class="fact"><span><button data-i="${i}">${esc(r.url)}</button></span><span class="muted" style="font-weight:500">Speed ${r.scores.Speed == null ? "–" : Math.round(r.scores.Speed * 100)} · ${r.finds.length} finding${r.finds.length === 1 ? "" : "s"} · ${new Date(r.at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span></div>`).join("") : '<div class="empty">No scans yet.</div>';
+  $("hist").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { show(h[+b.dataset.i]); scrollTo({ top: 0, behavior: "smooth" }); }));
+}
+drawHist();
+
+const { data: { session } } = await sb.auth.getSession();
+session ? showApp() : showLogin();
+</script>
+</body>
+</html>

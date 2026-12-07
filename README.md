@@ -43,3 +43,6 @@ Own anonymous analytics in Supabase. Schema: `supabase/001_site_events.sql`. Das
 
 ## Enquiries and reach
 `/dash/reach/` (same login). Headline: enquiries per week = website form + email leads (automatic, from `leads`) + DMs, Fiverr buyer messages and new WhatsApp chats typed in each Monday. Reach, views and followers per channel (Instagram, LinkedIn Page, Fiverr, Threads, X) sit beside it. Schema: `supabase/003_channel_weekly.sql` (run once in the SQL Editor).
+
+## Store scanner
+`/dash/scan/` (same login). Paste a shop link: Google PageSpeed Insights runs a phone test, the page turns it into plain-word findings, spots the platform, WhatsApp button, payments and Meta Pixel, and drafts a DM opener. Needs a free PageSpeed Insights API key, pasted once on the page and kept only in that browser (restrict it to `taranmos.com/*`).
