@@ -68,7 +68,7 @@ def page(path, title, desc, body, active=""):
     <div class="cols">
       <div class="f-brand"><a class="logo" href="{root}index.html"><img src="{root}brand/taranmos-logo-white.svg" alt="TARANMOS SOLUTIONS" width="186" height="36"></a><p>We build the systems growing brands run on: store, WhatsApp, orders, dashboards and custom tools.</p><p class="f-meta">Founder-led · Delhi, India · Sellers worldwide</p></div>
       <div><b class="f-h">Company</b><ul><li><a href="{root}services/index.html">Services</a></li><li><a href="{root}work/index.html">Work &amp; demo</a></li><li><a href="{root}index.html#pricing">Pricing</a></li><li><a href="{root}about/index.html">About</a></li></ul></div>
-      <div><b class="f-h">Get started</b><ul><li><a data-wa="{WA_CHECK}">WhatsApp us</a></li><li><a href="{root}free-store-check/index.html">Free store check</a></li></ul></div>
+      <div><b class="f-h">Get started</b><ul><li><a data-wa="{WA_CHECK}">WhatsApp us</a></li><li><a href="{root}free-store-check/index.html">Free store check</a></li><li><a href="https://www.fiverr.com/taranmos/automate-order-and-shipping-updates-by-email-sms-and-whatsapp" target="_blank" rel="noopener">Hire us on Fiverr ↗</a></li></ul></div>
       <div><b class="f-h">Follow</b>{SOCIAL}</div>
     </div>
     <div class="legal"><span>© <span data-year></span> TARANMOS SOLUTIONS · Made in India</span><span class="f-legal"><a href="{root}privacy/index.html">Privacy</a><a href="{root}terms/index.html">Terms</a></span></div>
