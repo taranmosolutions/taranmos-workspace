@@ -653,3 +653,35 @@ h1 em,h2 em{font-style:italic}
 .ld-stage{background:#FBF6EE}
 .hero-glow{position:relative}
 @media(max-width:760px){.livedemo .aw-chrome i{display:block;width:9px;height:9px}.livedemo .aw-url{min-width:0;flex:1;margin:0 8px}}
+
+/* ===== polished WhatsApp phone beside the demo ===== */
+.hero-stage{position:relative;max-width:1180px;margin:0 auto}
+.iphone{position:absolute;right:-54px;bottom:-70px;z-index:5;width:236px;height:486px;padding:9px;border-radius:46px;background:linear-gradient(145deg,#3a3a40,#17171b 40%,#2b2b31);box-shadow:inset 0 0 0 1.5px #55555c,inset 0 0 0 3px #0b0b0d,0 50px 80px -30px rgba(20,19,26,.55),0 18px 30px -12px rgba(20,19,26,.35);text-align:left}
+.ip-btn{position:absolute;width:3px;border-radius:2px;background:#2a2a30}
+.ip-b1{left:-3px;top:96px;height:26px}.ip-b2{left:-3px;top:136px;height:44px}.ip-b3{right:-3px;top:140px;height:64px}
+.ip-screen{position:relative;height:100%;border-radius:38px;overflow:hidden;background:#EFE7DE;display:flex;flex-direction:column;
+  background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:14px 14px}
+.ip-status{display:flex;justify-content:space-between;align-items:center;padding:10px 22px 4px;font:600 12px var(--sans);color:#fff;background:#075E54;position:relative;z-index:2}
+.ip-island{position:absolute;left:50%;top:7px;transform:translateX(-50%);width:78px;height:22px;border-radius:20px;background:#000}
+.ip-sig{font-size:10px;letter-spacing:.04em}
+.ip-head{display:flex;align-items:center;gap:9px;padding:8px 12px 10px;background:#075E54;color:#fff;font-size:13px;line-height:1.2;position:relative;z-index:2}
+.ip-head small{display:block;font-size:10.5px;opacity:.75}
+.ip-back{font-size:22px;line-height:1;opacity:.9;margin-right:-2px}
+.ip-head .pic{width:30px;height:30px;border-radius:50%;background:var(--saffron);display:grid;place-items:center;font-weight:700;color:var(--ink);font-size:11px;flex:none}
+.iphone .msgs{flex:1;padding:10px 10px 6px;gap:8px;font-size:12px}
+.ip-day{align-self:center;font-size:10px;background:rgba(255,255,255,.85);color:#667;padding:3px 9px;border-radius:7px;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.iphone .bub{border-radius:4px 12px 12px 12px;padding:8px 10px 6px;max-width:88%}
+.iphone .bub small{display:flex;justify-content:flex-end;gap:4px;align-items:center}
+.tick{font-style:normal;color:#34B7F1;font-size:10px;letter-spacing:-2px}
+.iphone .wnote{top:34px;left:8px;right:8px;border-radius:16px;backdrop-filter:blur(10px);background:rgba(255,255,255,.92)}
+.ip-input{display:flex;align-items:center;gap:8px;margin:0 8px 8px;font-size:12px}
+.ip-input span{flex:1;background:#fff;border-radius:18px;padding:8px 12px;color:#999}
+.ip-input i{width:30px;height:30px;border-radius:50%;background:#00A884;flex:none}
+.ip-home{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:96px;height:4px;border-radius:3px;background:rgba(0,0,0,.35)}
+@media(max-width:1300px){.iphone{right:-16px}}
+@media(max-width:1000px){.iphone{width:200px;height:412px;right:-8px;bottom:-60px;border-radius:40px}.ip-screen{border-radius:32px}}
+@media(max-width:760px){.iphone{position:relative;right:auto;bottom:auto;margin:-30px auto 0;width:220px;height:450px}}
+.builton{margin-top:110px}
+@media(max-width:760px){.builton{margin-top:40px}}
+.ld-short{display:none}
+@media(max-width:760px){.ld-long{display:none}.ld-short{display:inline}.ld-start{white-space:nowrap}}
