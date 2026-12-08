@@ -447,3 +447,31 @@ header.site.menu-open .menu-btn span:last-child{top:19.5px;transform:rotate(-45d
   .tstep:after{top:-8px;left:-10px;right:0}
 }
 @media(prefers-reduced-motion:reduce){.timeline.tl-anim .tstep{opacity:1;transform:none}.timeline .fill:after{display:none}}
+
+/* Footer, organised: brand | Company | Get started | Follow; legal row with Privacy and Terms */
+footer.site .cols{grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px;align-items:start}
+footer.site .f-brand p{margin:12px 0 0;max-width:340px;line-height:1.6}
+footer.site .f-meta{color:#8F97C2;font-size:13px}
+footer.site .f-h{display:block;color:#fff;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px}
+footer.site ul{margin:0;gap:10px}
+footer.site ul a,footer.site .f-legal a{color:#C3C9E6;transition:color .2s ease}
+footer.site ul a:hover,footer.site .f-legal a:hover{color:#fff}
+footer.site .social{flex-direction:column;gap:10px;margin:0}
+footer.site .social a{width:auto;height:auto;background:none;display:inline-flex;align-items:center;gap:10px;color:#C3C9E6;border-radius:0}
+footer.site .social a:hover{background:none;color:#fff}
+footer.site .social svg{width:30px;height:30px;padding:6px;border-radius:8px;background:rgba(255,255,255,.07);transition:background-color .2s ease}
+footer.site .social a:hover svg{background:rgba(255,255,255,.16)}
+footer.site .legal{font-size:13px;color:#8F97C2}
+footer.site .f-legal{display:flex;gap:20px}
+@media(max-width:900px){footer.site .cols{grid-template-columns:1fr 1fr}footer.site .f-brand{grid-column:1/-1}}
+@media(max-width:420px){footer.site .cols{gap:28px 20px}}
+
+/* Timeline line runs from the first dot to the last dot only (length set by site.js, CSS fallback for desktop) */
+.timeline:before{left:10px;right:auto;width:var(--tl-len,calc(100% - (100% - 72px)/5))}
+.timeline .fill{left:10px}
+.timeline.in .fill{width:var(--tl-len,calc(100% - (100% - 72px)/5))}
+@media(max-width:900px){
+  .timeline:before{left:9px;top:10px;bottom:auto;width:2px;height:var(--tl-len,0)}
+  .timeline .fill{left:9px;top:10px;width:2px;height:0}
+  .timeline.in .fill{width:2px;height:var(--tl-len,0)}
+}

@@ -107,6 +107,17 @@ var TARANMOS = {
       var h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = "scaleX(" + (h > 0 ? scrollY / h : 0) + ")"; tick = false; }); }, { passive: true });
   }
 
+  // Timeline line length: from the centre of the first dot to the centre of the last one.
+  var sizeTimelines = function () {
+    document.querySelectorAll(".timeline").forEach(function (tl) {
+      var st = tl.querySelectorAll(".tstep"); if (st.length < 2) return;
+      var a = st[0].getBoundingClientRect(), b = st[st.length - 1].getBoundingClientRect();
+      var len = matchMedia("(max-width:900px)").matches ? b.top - a.top : b.left - a.left;
+      tl.style.setProperty("--tl-len", Math.max(0, Math.round(len)) + "px");
+    });
+  };
+  sizeTimelines(); addEventListener("resize", sizeTimelines); addEventListener("load", sizeTimelines);
+
   // Timeline: steps light up as the line reaches them, then a highlight walks through them.
   if (!calm && "IntersectionObserver" in window) document.querySelectorAll(".timeline").forEach(function (tl) {
     var steps = [].slice.call(tl.querySelectorAll(".tstep")); if (!steps.length) return;
