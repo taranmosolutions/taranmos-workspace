@@ -4,11 +4,18 @@ WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M
 WA_HI = "Hi Jusvin, I saw the TARANMOS website. I sell on Etsy/Instagram/WhatsApp and want to know more."
 WA_CHECK = "Hi Jusvin, I'd like a free store check. My shop link is: "
 
+import hashlib as _h, os as _os
+_here = _os.path.dirname(_os.path.abspath(__file__))
+def _hash(fn):
+    try: return _h.sha1(open(_os.path.join(_here, "public", fn), "rb").read()).hexdigest()[:8]
+    except OSError: return "0"
+ASSET_V = _hash("styles.css") + _hash("site.js")[:4]
+
 SOCIAL = (
   '<div class="social" aria-label="TARANMOS on social media">'
-  '<a href="https://www.instagram.com/taranmos_solutions/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a>'
-  '<a href="https://www.linkedin.com/company/145551635/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.6 4.77 6v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4z"/></svg><span>LinkedIn</span></a>'
-  '<a href="https://www.threads.net/@taranmos_solutions" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M17.5 8.5C16.6 5.6 14.6 4 11.9 4 7.6 4 5 7.1 5 12s2.6 8 6.9 8c3.6 0 6.1-2 6.1-4.9 0-2.5-1.9-3.9-5-3.9-2.3 0-3.7 1-3.7 2.5 0 1.3 1.1 2.2 2.6 2.2 2.6 0 3.8-2 3.6-6.4"/></svg><span>Threads</span></a>'
+  '<a href="https://www.instagram.com/taranmos_solutions/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a>'
+  '<a href="https://www.linkedin.com/company/145551635/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.6 4.77 6v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4z"/></svg><span>LinkedIn</span></a>'
+  '<a href="https://www.threads.net/@taranmos_solutions" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M17.5 8.5C16.6 5.6 14.6 4 11.9 4 7.6 4 5 7.1 5 12s2.6 8 6.9 8c3.6 0 6.1-2 6.1-4.9 0-2.5-1.9-3.9-5-3.9-2.3 0-3.7 1-3.7 2.5 0 1.3 1.1 2.2 2.6 2.2 2.6 0 3.8-2 3.6-6.4"/></svg><span>Threads</span></a>'
   '</div>')
 
 def page(path, title, desc, body, active=""):
@@ -35,7 +42,7 @@ def page(path, title, desc, body, active=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{root}styles.css">
+<link rel="stylesheet" href="{root}styles.css?v={ASSET_V}">
 </head>
 <body>
 <a class="sr" href="#main">Skip to content</a>
@@ -75,7 +82,7 @@ def page(path, title, desc, body, active=""):
   </div>
 </footer>
 <a class="wa-float" aria-label="Chat on WhatsApp" data-wa="{WA_HI}">{WA.replace('currentColor','#fff')}</a>
-<script src="{root}site.js" defer></script>
+<script src="{root}site.js?v={ASSET_V}" defer></script>
 </body>
 </html>
 '''
