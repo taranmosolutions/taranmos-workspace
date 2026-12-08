@@ -210,7 +210,7 @@ HOME = f'''
       <p class="lead">Every piece connects to the others, so information is typed once and shows up everywhere.</p>
     </div>
     <div class="bento">
-      <div class="tile wide reveal"><span class="tag">Start here</span><h3>Your own online store</h3><p>A Shopify store with your products, payments that work in India and abroad, and shipping rates by country.</p>
+      <div class="tile wide reveal"><span class="tag">Start here</span><h3>Your own online store</h3><p>A store on your own account with your products, payments that work in India and abroad, and shipping rates by country.</p>
         <div class="ui"><div class="ui-box"><div class="ui-row"><span>Checkout · UPI, cards, international</span><span class="pill-s ok">Live</span></div><div class="ui-row"><span>Shipping · India + international</span><span class="pill-s ok">Set</span></div></div></div></div>
       <div class="tile wide reveal"><span class="tag">Most asked</span><h3>WhatsApp automation</h3><p>Order confirmed, shipped, delivered: customers get updates on WhatsApp automatically, with their consent.</p>
         <div class="ui"><div class="ui-box"><div class="ui-row"><span>"Your order has shipped 📦"</span><span class="pill-s ok">Sent ✓✓</span></div><div class="ui-row"><span>Duplicate messages</span><b>0</b></div></div></div></div>
@@ -283,7 +283,7 @@ HOME = f'''
     <div class="section-head reveal">
       <p class="eyebrow">Pricing</p>
       <h2>A fixed price, <em>written down before we start.</em></h2>
-      <p class="lead">Shopify's own plan and any ad spend are paid by you directly, never through us.</p>
+      <p class="lead">Your store platform's plan and any ad spend are paid by you directly, never through us.</p>
     </div>
     <div class="price-grid">
       <div class="plan reveal"><h3>Starter</h3><span class="from">one-time setup</span><div class="amt">₹24,999</div><span class="usd">GST extra where applicable · $349 outside India</span><p style="color:var(--muted);margin:0">Your own store, set up or cleaned up, with WhatsApp updates.</p>
@@ -338,7 +338,7 @@ HOME = f'''
     <div class="section-head center reveal"><p class="eyebrow">Questions</p><h2>Things sellers ask us</h2></div>
     <details><summary>Do I have to stop selling on Etsy or Instagram?</summary><p>No. Keep them running. Your own store is where repeat buyers and followers can order directly, without marketplace fees on every sale.</p></details>
     <details><summary>Will my own store get traffic?</summary><p>Honestly, not by magic. At first, traffic comes from people who already know you: followers, past buyers and WhatsApp contacts. We make it easy for them to order.</p></details>
-    <details><summary>Who owns the store and the data?</summary><p>You do. It's on your own Shopify account. If you stop working with us, the store, products and customer list stay with you.</p></details>
+    <details><summary>Who owns the store and the data?</summary><p>You do. It's on your own account with the store platform, in your name. If you stop working with us, the store, products and customer list stay with you.</p></details>
     <details><summary>Can customers abroad pay and get updates?</summary><p>Yes. We set up international payments and shipping rates, and WhatsApp updates reach customers in other countries too.</p></details>
     <details><summary>Will WhatsApp messages cost me money?</summary><p>Meta charges small per-message fees for some business messages. We show you the expected cost before launch, and you pay Meta directly.</p></details>
     <details><summary>I don't have time to learn software.</summary><p>That's the point. Orders arrive in one place and updates go out by themselves. We walk you through everything on a call, in your language.</p></details>
@@ -363,7 +363,7 @@ SERVICES = f'''
   <div class="wrap">
     <div class="section-head"><p class="eyebrow">Services</p><h1>Everything your business runs on, <em>connected.</em></h1><p class="lead">Start with one piece. Add the rest when it makes sense. Every service connects to the others.</p></div>
     <div class="grid2">
-      <div class="card" id="store"><span class="badge-demo" style="background:var(--indigo-soft);color:var(--indigo)">Start here</span><h3 style="margin-top:12px">Online store</h3><p>A Shopify store on your own account: product pages, size and colour options, payments in India and abroad, shipping rates by country, and a checkout that works on phones. Etsy and Instagram keep running alongside it.</p></div>
+      <div class="card" id="store"><span class="badge-demo" style="background:var(--indigo-soft);color:var(--indigo)">Start here</span><h3 style="margin-top:12px">Online store</h3><p>A store on your own account: product pages, size and colour options, payments in India and abroad, shipping rates by country, and a checkout that works on phones. Etsy and Instagram keep running alongside it.</p></div>
       <div class="card" id="whatsapp"><h3>WhatsApp automation</h3><p>Order confirmed, shipped with tracking, delivered: sent automatically through the official WhatsApp Business platform, only to customers who opted in. Built so the same message never goes out twice.</p></div>
       <div class="card" id="operations"><h3>Orders &amp; inventory</h3><p>Every order in one list, whatever channel it came from. Stock levels by size and colour, low-stock alerts, and no more overselling.</p></div>
       <div class="card" id="dashboard"><h3>Business dashboard</h3><p>Today's orders, revenue, messages sent and what's waiting to ship, on one screen that works on your phone.</p></div>
@@ -468,11 +468,11 @@ TERMS = '''
 <h2>Payments</h2><p>You pay 50% when we start and 50% at launch, once your store is live and a test order has gone through.</p>
 <h2>Timeline</h2><p>Most stores go live within 21 days of the first payment. The clock starts once we have your products, photos and the logins we need. Waiting on any of these moves the date by the same number of days.</p>
 <h2>Revisions</h2><p>Starter includes 1 revision round. Growth and custom builds include 2. Use them within 14 days of handover, the day your store goes live and we hand over the accounts. New pages, features or tools are quoted separately.</p>
-<h2>What you pay others directly</h2><p>Your Shopify plan, payment gateway fees, courier charges, WhatsApp message fees from Meta, and any ad spend are paid by you directly to those companies.</p>
+<h2>What you pay others directly</h2><p>Your store platform plan, payment gateway fees, courier charges, WhatsApp message fees from Meta, and any ad spend are paid by you directly to those companies.</p>
 <h2>Your part</h2><p>You send accurate product details and only content you have the right to use. You keep your own accounts secure, and we ask you to change shared passwords after handover.</p>
 <h2>Ownership</h2><p>Your store, products, content and customer data belong to you. Accounts are created in your name. We only show your store in our work with your written permission.</p>
 <h2>Defects</h2><p>If something we built doesn't work as agreed, tell us within 7 days of handover and we fix it free. After that, fixes and small changes are charged by the task, and you get the price before we start.</p>
-<h2>Limit of responsibility</h2><p>We're responsible for the work we agreed to do. Our total responsibility for a project is limited to the amount you paid us for it. We're not responsible for outages or rule changes at Shopify, Meta, payment gateways or couriers.</p>
+<h2>Limit of responsibility</h2><p>We're responsible for the work we agreed to do. Our total responsibility for a project is limited to the amount you paid us for it. We're not responsible for outages or rule changes at the store platform, Meta, payment gateways or couriers.</p>
 <h2>Contact</h2><p>TARANMOS SOLUTIONS, Delhi, India · <a href="mailto:contact@taranmos.com">contact@taranmos.com</a></p>
 </div></section>
 '''
