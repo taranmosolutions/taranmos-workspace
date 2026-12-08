@@ -1,3 +1,6 @@
+# Dashboard pages under /dash/ are kept out of search by a noindex tag and
+# an X-Robots-Tag header (see _headers). They are not blocked here on purpose:
+# a robots.txt block would stop Google from seeing that noindex.
 User-agent: *
-Disallow: /dash/
+Allow: /
 Sitemap: https://taranmos.com/sitemap.xml
