@@ -114,6 +114,7 @@ var TARANMOS = {
       var a = st[0].getBoundingClientRect(), b = st[st.length - 1].getBoundingClientRect();
       var len = matchMedia("(max-width:900px)").matches ? b.top - a.top : b.left - a.left;
       tl.style.setProperty("--tl-len", Math.max(0, Math.round(len)) + "px");
+      var t = tl.getBoundingClientRect(); tl.style.setProperty("--tl-start", Math.round(a.top - t.top) + "px");
     });
   };
   sizeTimelines(); addEventListener("resize", sizeTimelines); addEventListener("load", sizeTimelines);
@@ -127,13 +128,26 @@ var TARANMOS = {
     tl.addEventListener("mouseenter", function () { paused = true; setCur(-1); });
     tl.addEventListener("mouseleave", function () { paused = false; });
     var ob = new IntersectionObserver(function (es) {
-      if (!es[0].isIntersecting) return; ob.disconnect(); tl.classList.add("in");
-      var per = 2400 / steps.length;
-      steps.forEach(function (s, i) { setTimeout(function () { s.classList.add("lit"); setCur(i); }, 80 + i * per); });
-      setTimeout(function () {
-        tl.classList.add("done"); setCur(-1);
-        timer = setInterval(function () { if (!paused && !document.hidden) setCur((cur + 1) % steps.length); }, 2200);
-      }, 2400 + 400);
+      if (!es[0].isIntersecting) return; ob.disconnect();
+      // One clock drives both the line and the dots: a dot fills the moment the line's head reaches its centre.
+      var fill = tl.querySelector(".fill"), dur = 2600, t0 = null, n = steps.length;
+      var ease = function (k) { return -(Math.cos(Math.PI * k) - 1) / 2; };
+      tl.classList.add("in", "js-fill"); steps[0].classList.add("lit"); setCur(0);
+      var frame = function (ts) {
+        if (!t0) t0 = ts;
+        var k = Math.min(1, (ts - t0) / dur), e = ease(k);
+        var len = parseFloat(getComputedStyle(tl).getPropertyValue("--tl-len")) || 0;
+        var vert = matchMedia("(max-width:900px)").matches;
+        fill.style.width = vert ? "2px" : (len * e) + "px"; fill.style.height = vert ? (len * e) + "px" : "2px";
+        for (var i = 1; i < n; i++) if (e >= i / (n - 1) - 0.002 && !steps[i].classList.contains("lit")) { steps[i].classList.add("lit"); setCur(i); }
+        if (k < 1) { requestAnimationFrame(frame); return; }
+        fill.style.width = ""; fill.style.height = ""; tl.classList.remove("js-fill");
+        setTimeout(function () {
+          tl.classList.add("done"); setCur(-1);
+          timer = setInterval(function () { if (!paused && !document.hidden) setCur((cur + 1) % steps.length); }, 2200);
+        }, 500);
+      };
+      requestAnimationFrame(frame);
     }, { threshold: .4 });
     ob.observe(tl);
   });

@@ -475,3 +475,7 @@ footer.site .f-legal{display:flex;gap:20px}
   .timeline .fill{left:9px;top:10px;width:2px;height:0}
   .timeline.in .fill{width:2px;height:var(--tl-len,0)}
 }
+/* Timeline: while JS draws the line frame by frame, no CSS transition may lag behind it */
+.timeline.js-fill .fill{transition:none!important}
+.timeline.tl-anim .tstep:before{transition:background-color .15s ease-out,transform .3s cubic-bezier(.3,1.6,.5,1),box-shadow .3s ease}
+@media(max-width:900px){.timeline:before,.timeline .fill{top:calc(var(--tl-start,0px) + 10px)}}
