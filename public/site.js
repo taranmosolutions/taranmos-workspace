@@ -62,6 +62,15 @@ var TARANMOS = {
   // Header border on scroll
   var hdr = document.querySelector("header.site");
   if (hdr) addEventListener("scroll", function () { hdr.classList.toggle("scrolled", scrollY > 8); }, { passive: true });
+  // Phone menu: one button, closes on link tap, Escape or a tap outside.
+  var mb = document.querySelector(".menu-btn"), mnav = document.getElementById("mnav");
+  if (mb && mnav && hdr) {
+    var setMenu = function (open) { hdr.classList.toggle("menu-open", open); mb.setAttribute("aria-expanded", open); mb.setAttribute("aria-label", open ? "Close menu" : "Open menu"); };
+    mb.addEventListener("click", function () { setMenu(!hdr.classList.contains("menu-open")); });
+    mnav.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && hdr.classList.contains("menu-open")) { setMenu(false); mb.focus(); } });
+    document.addEventListener("click", function (e) { if (hdr.classList.contains("menu-open") && !hdr.contains(e.target)) setMenu(false); });
+  }
 
   // Reveal on scroll
   var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {

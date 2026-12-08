@@ -348,3 +348,29 @@ body.chat-open .chat-launch,body.chat-open .wa-float{display:none}
 .wnote.n2{animation-name:wn2}
 @keyframes wn1{0%,12%{opacity:0;transform:translateY(-120%)}15%,26%{opacity:1;transform:none}30%,100%{opacity:0;transform:translateY(-120%)}}
 @keyframes wn2{0%,44%{opacity:0;transform:translateY(-120%)}47%,60%{opacity:1;transform:none}64%,100%{opacity:0;transform:translateY(-120%)}}
+
+/* Small fixes (Dec 2026): phone menu + footer social links */
+.menu-btn{display:none;width:40px;height:40px;border:0;border-radius:999px;background:rgba(20,19,26,.05);cursor:pointer;position:relative;flex:none;transition:background-color .2s ease}
+.menu-btn:hover{background:rgba(20,19,26,.09)}
+.menu-btn span{position:absolute;left:12px;right:12px;height:1.5px;background:var(--ink);border-radius:2px;transition:transform .25s ease,top .25s ease}
+.menu-btn span:first-child{top:16px}.menu-btn span:last-child{top:23px}
+header.site.menu-open .menu-btn span:first-child{top:19.5px;transform:rotate(45deg)}
+header.site.menu-open .menu-btn span:last-child{top:19.5px;transform:rotate(-45deg)}
+.mnav{display:none}
+@media(max-width:900px){
+  nav.top{gap:10px}
+  .menu-btn{display:block}
+  .mnav{display:grid;position:absolute;left:0;right:0;top:100%;background:#FAF7F1;border-bottom:1px solid var(--line);box-shadow:0 24px 40px -24px rgba(20,19,26,.25);padding:6px 20px 18px;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s ease,transform .2s ease,visibility 0s .2s}
+  header.site.menu-open .mnav{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .2s ease}
+  .mnav a{padding:14px 4px;font-size:18px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+  .mnav a:last-child{border-bottom:0;color:var(--wa)}
+}
+@media(max-width:420px){
+  nav.top .btn-sm{width:40px;height:40px;padding:0;border-radius:999px;justify-content:center}
+  nav.top .btn-sm span{display:none}
+  nav.top .btn-sm svg{margin:0}
+}
+.social{display:flex;gap:10px;margin-top:18px}
+.social a{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.07);color:#fff;transition:background-color .2s ease}
+.social a:hover{background:rgba(255,255,255,.16)}
+.social svg{width:18px;height:18px}
