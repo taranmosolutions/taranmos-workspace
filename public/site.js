@@ -116,8 +116,42 @@ var TARANMOS = {
   // Before / after slider
   document.querySelectorAll(".ba").forEach(function (ba) {
     var r = ba.querySelector("input[type=range]");
-    function set() { ba.style.setProperty("--pos", r.value + "%"); }
+    var ll = ba.querySelector(".ba-label.l"), lr = ba.querySelector(".ba-label.r"), last = 50;
+    function set() {
+      var v = +r.value; ba.style.setProperty("--pos", v + "%");
+      if (ll) ll.style.opacity = v < 14 ? 0 : 1; if (lr) lr.style.opacity = v > 86 ? 0 : 1;
+      // A tiny tap of vibration when the line crosses the middle or hits an edge (Android phones only).
+      if (ba.classList.contains("dragging") && navigator.vibrate && ((last - 50) * (v - 50) < 0 || ((v <= 2 || v >= 98) && last > 2 && last < 98))) navigator.vibrate(8);
+      last = v;
+    }
     r.addEventListener("input", set); set();
+    var stopSweep = false;
+    var grab = function () { stopSweep = true; ba.classList.add("touched", "dragging"); };
+    var drop = function () { ba.classList.remove("dragging"); };
+    r.addEventListener("pointerdown", grab); r.addEventListener("touchstart", grab, { passive: true }); r.addEventListener("keydown", function () { stopSweep = true; ba.classList.add("touched"); });
+    addEventListener("pointerup", drop); addEventListener("touchend", drop); addEventListener("pointercancel", drop);
+    var calmBA = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var sweep = function () {
+      // One gentle demo sweep so people see it can be dragged: 50 -> 78 -> 22 -> 50.
+      var pts = [50, 78, 22, 50], seg = 700, t0 = null;
+      var ease = function (k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+      var step = function (ts) {
+        if (stopSweep) return; if (!t0) t0 = ts;
+        var t = (ts - t0) / seg, i = Math.floor(t);
+        if (i >= pts.length - 1) { r.value = 50; set(); return; }
+        r.value = pts[i] + (pts[i + 1] - pts[i]) * ease(t - i); set(); requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    var go = function () {
+      ba.classList.add("live");
+      ba.querySelectorAll(".mess div").forEach(function (d, i) { d.style.transitionDelay = i * 140 + "ms"; });
+      ba.querySelectorAll(".after-grid .row").forEach(function (d, i) { d.style.transitionDelay = 300 + i * 110 + "ms"; });
+      if (!calmBA) setTimeout(sweep, 1400);
+      setTimeout(function () { ba.querySelectorAll(".mess div,.after-grid .row").forEach(function (d) { d.style.transitionDelay = ""; }); }, 2000);
+    };
+    if (calmBA || !("IntersectionObserver" in window)) { ba.classList.add("live"); }
+    else { var bo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { bo.disconnect(); go(); } }, { threshold: .45 }); bo.observe(ba); }
   });
 
   // Example tabs
