@@ -1,5 +1,5 @@
 // TARANMOS email intake (Cloudflare Email Worker)
-// contact@taranmos.com -> 1) forward to Gmail  2) save as a lead in Supabase  3) instant acknowledgement reply
+// contact@taranmos.com -> 1) forward to Gmail  2) save as a lead in Supabase  3) instant acknowledgement reply (first email of a conversation only)
 // The Supabase key below is the PUBLISHABLE key (already public in site.js). The leads table only allows INSERT for it.
 
 const FORWARD_TO = "taranmossolutions@gmail.com";
@@ -181,6 +181,9 @@ function shouldAck(message) {
   if (h("auto-submitted") && h("auto-submitted") !== "no") return false;
   if (h("list-id") || h("list-unsubscribe") || /bulk|junk|list/.test(h("precedence"))) return false;
   if (h("x-auto-response-suppress")) return false;
+  // One acknowledgement per conversation: a reply (to our ack, or to Jusvin) carries
+  // In-Reply-To / References, so it is forwarded and saved but gets no second robot email.
+  if (h("in-reply-to") || h("references")) return false;
   return true;
 }
 
