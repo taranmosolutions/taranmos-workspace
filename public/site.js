@@ -62,18 +62,127 @@ var TARANMOS = {
   // Header border on scroll
   var hdr = document.querySelector("header.site");
   if (hdr) addEventListener("scroll", function () { hdr.classList.toggle("scrolled", scrollY > 8); }, { passive: true });
+  // Phone menu: one button, closes on link tap, Escape or a tap outside.
+  var mb = document.querySelector(".menu-btn"), mnav = document.getElementById("mnav");
+  if (mb && mnav && hdr) {
+    var setMenu = function (open) { hdr.classList.toggle("menu-open", open); mb.setAttribute("aria-expanded", open); mb.setAttribute("aria-label", open ? "Close menu" : "Open menu"); };
+    mb.addEventListener("click", function () { setMenu(!hdr.classList.contains("menu-open")); });
+    mnav.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && hdr.classList.contains("menu-open")) { setMenu(false); mb.focus(); } });
+    document.addEventListener("click", function (e) { if (hdr.classList.contains("menu-open") && !hdr.contains(e.target)) setMenu(false); });
+  }
+
+  // Motion pass: count-up numbers, staggered reveals, hero tilt, scroll progress.
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!calm) {
+    document.querySelectorAll(".hero .kpi > div").forEach(function (el) {
+      var txt = el.textContent, m = txt.match(/^(\D*)([\d,]+)(\D*)$/);
+      if (!m) return;
+      var end = parseInt(m[2].replace(/,/g, ""), 10), t0 = null, dur = 1200;
+      var fmt = function (n) { return m[2].indexOf(",") > -1 ? n.toLocaleString("en-IN") : String(n); };
+      el.textContent = m[1] + "0" + m[3];
+      var step = function (ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        el.textContent = m[1] + fmt(Math.round(end * e)) + m[3]; if (k < 1) requestAnimationFrame(step); };
+      setTimeout(function () { requestAnimationFrame(step); }, 500);
+    });
+    var groups = new Map();
+    document.querySelectorAll(".reveal").forEach(function (el) {
+      var p = el.parentNode, i = groups.get(p) || 0; groups.set(p, i + 1);
+      if (i) el.style.transitionDelay = Math.min(i, 5) * 80 + "ms";
+      if (i) el.addEventListener("transitionend", function () { el.style.transitionDelay = ""; }, { once: true });
+    });
+    var stage = document.querySelector(".hero .stage");
+    if (stage && matchMedia("(hover:hover) and (pointer:fine)").matches) {
+      var hero = document.querySelector(".hero");
+      hero.addEventListener("mousemove", function (e) {
+        var r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        stage.style.transform = "perspective(1200px) rotateY(" + (x * 4).toFixed(2) + "deg) rotateX(" + (-y * 3).toFixed(2) + "deg)";
+      });
+      hero.addEventListener("mouseleave", function () { stage.style.transform = ""; });
+      stage.addEventListener("animationend", function () { stage.style.animation = "none"; });
+    }
+    var bar = document.createElement("div"); bar.className = "scroll-prog"; bar.setAttribute("aria-hidden", "true"); document.body.appendChild(bar);
+    var tick = false;
+    addEventListener("scroll", function () { if (tick) return; tick = true; requestAnimationFrame(function () {
+      var h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = "scaleX(" + (h > 0 ? scrollY / h : 0) + ")"; tick = false; }); }, { passive: true });
+  }
+
+  // Timeline line length: from the centre of the first dot to the centre of the last one.
+  var sizeTimelines = function () {
+    document.querySelectorAll(".timeline").forEach(function (tl) {
+      var st = tl.querySelectorAll(".tstep"); if (st.length < 2) return;
+      var a = st[0].getBoundingClientRect(), b = st[st.length - 1].getBoundingClientRect();
+      var len = matchMedia("(max-width:900px)").matches ? b.top - a.top : b.left - a.left;
+      tl.style.setProperty("--tl-len", Math.max(0, Math.round(len)) + "px");
+    });
+  };
+  sizeTimelines(); addEventListener("resize", sizeTimelines); addEventListener("load", sizeTimelines);
+
+  // Timeline: steps light up as the line reaches them, then a highlight walks through them.
+  if (!calm && "IntersectionObserver" in window) document.querySelectorAll(".timeline").forEach(function (tl) {
+    var steps = [].slice.call(tl.querySelectorAll(".tstep")); if (!steps.length) return;
+    tl.classList.add("tl-anim");
+    var cur = -1, paused = false, timer = null;
+    var setCur = function (i) { steps.forEach(function (s, k) { s.classList.toggle("cur", k === i); }); cur = i; };
+    tl.addEventListener("mouseenter", function () { paused = true; setCur(-1); });
+    tl.addEventListener("mouseleave", function () { paused = false; });
+    var ob = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return; ob.disconnect(); tl.classList.add("in");
+      var per = 2400 / steps.length;
+      steps.forEach(function (s, i) { setTimeout(function () { s.classList.add("lit"); setCur(i); }, 80 + i * per); });
+      setTimeout(function () {
+        tl.classList.add("done"); setCur(-1);
+        timer = setInterval(function () { if (!paused && !document.hidden) setCur((cur + 1) % steps.length); }, 2200);
+      }, 2400 + 400);
+    }, { threshold: .4 });
+    ob.observe(tl);
+  });
 
   // Reveal on scroll
   var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
   }, { threshold: .15 }) : null;
-  document.querySelectorAll(".reveal,.timeline").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
+  document.querySelectorAll(".reveal,.timeline:not(.tl-anim)").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
 
   // Before / after slider
   document.querySelectorAll(".ba").forEach(function (ba) {
     var r = ba.querySelector("input[type=range]");
-    function set() { ba.style.setProperty("--pos", r.value + "%"); }
+    var ll = ba.querySelector(".ba-label.l"), lr = ba.querySelector(".ba-label.r"), last = 50;
+    function set() {
+      var v = +r.value; ba.style.setProperty("--pos", v + "%");
+      if (ll) ll.style.opacity = v < 14 ? 0 : 1; if (lr) lr.style.opacity = v > 86 ? 0 : 1;
+      // A tiny tap of vibration when the line crosses the middle or hits an edge (Android phones only).
+      if (ba.classList.contains("dragging") && navigator.vibrate && ((last - 50) * (v - 50) < 0 || ((v <= 2 || v >= 98) && last > 2 && last < 98))) navigator.vibrate(8);
+      last = v;
+    }
     r.addEventListener("input", set); set();
+    var stopSweep = false;
+    var grab = function () { stopSweep = true; ba.classList.add("touched", "dragging"); };
+    var drop = function () { ba.classList.remove("dragging"); };
+    r.addEventListener("pointerdown", grab); r.addEventListener("touchstart", grab, { passive: true }); r.addEventListener("keydown", function () { stopSweep = true; ba.classList.add("touched"); });
+    addEventListener("pointerup", drop); addEventListener("touchend", drop); addEventListener("pointercancel", drop);
+    var calmBA = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var sweep = function () {
+      // One gentle demo sweep so people see it can be dragged: 50 -> 78 -> 22 -> 50.
+      var pts = [50, 78, 22, 50], seg = 700, t0 = null;
+      var ease = function (k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+      var step = function (ts) {
+        if (stopSweep) return; if (!t0) t0 = ts;
+        var t = (ts - t0) / seg, i = Math.floor(t);
+        if (i >= pts.length - 1) { r.value = 50; set(); return; }
+        r.value = pts[i] + (pts[i + 1] - pts[i]) * ease(t - i); set(); requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    var go = function () {
+      ba.classList.add("live");
+      ba.querySelectorAll(".mess div").forEach(function (d, i) { d.style.transitionDelay = i * 140 + "ms"; });
+      ba.querySelectorAll(".after-grid .row").forEach(function (d, i) { d.style.transitionDelay = 300 + i * 110 + "ms"; });
+      if (!calmBA) setTimeout(sweep, 1400);
+      setTimeout(function () { ba.querySelectorAll(".mess div,.after-grid .row").forEach(function (d) { d.style.transitionDelay = ""; }); }, 2000);
+    };
+    if (calmBA || !("IntersectionObserver" in window)) { ba.classList.add("live"); }
+    else { var bo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { bo.disconnect(); go(); } }, { threshold: .45 }); bo.observe(ba); }
   });
 
   // Example tabs

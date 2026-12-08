@@ -4,6 +4,13 @@ WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M
 WA_HI = "Hi Jusvin, I saw the TARANMOS website. I sell on Etsy/Instagram/WhatsApp and want to know more."
 WA_CHECK = "Hi Jusvin, I'd like a free store check. My shop link is: "
 
+SOCIAL = (
+  '<div class="social" aria-label="TARANMOS on social media">'
+  '<a href="https://www.instagram.com/taranmos_solutions/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a>'
+  '<a href="https://www.linkedin.com/company/145551635/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.6 4.77 6v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4z"/></svg><span>LinkedIn</span></a>'
+  '<a href="https://www.threads.net/@taranmos_solutions" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M17.5 8.5C16.6 5.6 14.6 4 11.9 4 7.6 4 5 7.1 5 12s2.6 8 6.9 8c3.6 0 6.1-2 6.1-4.9 0-2.5-1.9-3.9-5-3.9-2.3 0-3.7 1-3.7 2.5 0 1.3 1.1 2.2 2.6 2.2 2.6 0 3.8-2 3.6-6.4"/></svg><span>Threads</span></a>'
+  '</div>')
+
 def page(path, title, desc, body, active=""):
     root = "../" * (path.count("/") + 1) if path else ""
     canon = (path + "/") if path else ""
@@ -41,9 +48,17 @@ def page(path, title, desc, body, active=""):
       <a class="link" href="{root}work/index.html"{cur("work")}>Work</a>
       <a class="link" href="{root}index.html#pricing">Pricing</a>
       <a class="link" href="{root}about/index.html"{cur("about")}>About</a>
-      <a class="btn btn-wa btn-sm" data-wa="{WA_HI}">{WA}WhatsApp us</a>
+      <a class="btn btn-wa btn-sm" data-wa="{WA_HI}">{WA}<span>WhatsApp us</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span></button>
     </nav>
   </div>
+  <nav class="mnav" id="mnav" aria-label="Mobile">
+    <a href="{root}services/index.html"{cur("services")}>Services</a>
+    <a href="{root}work/index.html"{cur("work")}>Work &amp; demo</a>
+    <a href="{root}index.html#pricing">Pricing</a>
+    <a href="{root}about/index.html"{cur("about")}>About</a>
+    <a href="{root}free-store-check/index.html">Free store check</a>
+  </nav>
 </header>
 <main id="main">
 {body}
@@ -51,11 +66,12 @@ def page(path, title, desc, body, active=""):
 <footer class="site">
   <div class="wrap">
     <div class="cols">
-      <div><a class="logo" href="{root}index.html"><img src="{root}brand/taranmos-logo-white.svg" alt="TARANMOS SOLUTIONS" width="186" height="36"></a><p>We build the systems growing brands run on: store, WhatsApp, orders, dashboards and custom tools.</p><p>Founder-led · Based in Delhi, India · Working with sellers worldwide</p></div>
-      <div><b style="color:#fff">Company</b><ul><li><a href="{root}services/index.html">Services</a></li><li><a href="{root}work/index.html">Work &amp; demo</a></li><li><a href="{root}index.html#pricing">Pricing</a></li><li><a href="{root}about/index.html">About</a></li></ul></div>
-      <div><b style="color:#fff">Get started</b><ul><li><a data-wa="{WA_CHECK}">WhatsApp: free store check</a></li><li><a href="{root}free-store-check/index.html">Free store check form</a></li><li><a href="{root}privacy/index.html">Privacy</a></li><li><a href="{root}terms/index.html">Terms</a></li></ul></div>
+      <div class="f-brand"><a class="logo" href="{root}index.html"><img src="{root}brand/taranmos-logo-white.svg" alt="TARANMOS SOLUTIONS" width="186" height="36"></a><p>We build the systems growing brands run on: store, WhatsApp, orders, dashboards and custom tools.</p><p class="f-meta">Founder-led · Delhi, India · Sellers worldwide</p></div>
+      <div><b class="f-h">Company</b><ul><li><a href="{root}services/index.html">Services</a></li><li><a href="{root}work/index.html">Work &amp; demo</a></li><li><a href="{root}index.html#pricing">Pricing</a></li><li><a href="{root}about/index.html">About</a></li></ul></div>
+      <div><b class="f-h">Get started</b><ul><li><a data-wa="{WA_CHECK}">WhatsApp us</a></li><li><a href="{root}free-store-check/index.html">Free store check</a></li></ul></div>
+      <div><b class="f-h">Follow</b>{SOCIAL}</div>
     </div>
-    <div class="legal"><span>© <span data-year></span> TARANMOS SOLUTIONS · Made in India</span><span>Founder-led · India &amp; worldwide</span></div>
+    <div class="legal"><span>© <span data-year></span> TARANMOS SOLUTIONS · Made in India</span><span class="f-legal"><a href="{root}privacy/index.html">Privacy</a><a href="{root}terms/index.html">Terms</a></span></div>
   </div>
 </footer>
 <a class="wa-float" aria-label="Chat on WhatsApp" data-wa="{WA_HI}">{WA.replace('currentColor','#fff')}</a>
@@ -124,7 +140,7 @@ HOME = f'''
 </section>
 
 <div class="proof"><div class="wrap">
-  <span>Built on Shopify: you own it</span><span>Official WhatsApp Business platform</span><span>Your customer data stays yours</span><span>Fixed price, in writing</span><span>Talk to the founder, not a call centre</span>
+  <span>Your store, on your own account</span><span>Official WhatsApp Business platform</span><span>Your customer data stays yours</span><span>Fixed price, in writing</span><span>Talk to the founder, not a call centre</span>
 </div></div>
 
 <section class="block dark" id="how-it-runs">

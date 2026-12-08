@@ -348,3 +348,130 @@ body.chat-open .chat-launch,body.chat-open .wa-float{display:none}
 .wnote.n2{animation-name:wn2}
 @keyframes wn1{0%,12%{opacity:0;transform:translateY(-120%)}15%,26%{opacity:1;transform:none}30%,100%{opacity:0;transform:translateY(-120%)}}
 @keyframes wn2{0%,44%{opacity:0;transform:translateY(-120%)}47%,60%{opacity:1;transform:none}64%,100%{opacity:0;transform:translateY(-120%)}}
+
+/* Small fixes (Dec 2026): phone menu + footer social links */
+.menu-btn{display:none;width:40px;height:40px;border:0;border-radius:999px;background:rgba(20,19,26,.05);cursor:pointer;position:relative;flex:none;transition:background-color .2s ease}
+.menu-btn:hover{background:rgba(20,19,26,.09)}
+.menu-btn span{position:absolute;left:12px;right:12px;height:1.5px;background:var(--ink);border-radius:2px;transition:transform .25s ease,top .25s ease}
+.menu-btn span:first-child{top:16px}.menu-btn span:last-child{top:23px}
+header.site.menu-open .menu-btn span:first-child{top:19.5px;transform:rotate(45deg)}
+header.site.menu-open .menu-btn span:last-child{top:19.5px;transform:rotate(-45deg)}
+.mnav{display:none}
+@media(max-width:900px){
+  nav.top{gap:10px}
+  .menu-btn{display:block}
+  .mnav{display:grid;position:absolute;left:0;right:0;top:100%;background:#FAF7F1;border-bottom:1px solid var(--line);box-shadow:0 24px 40px -24px rgba(20,19,26,.25);padding:6px 20px 18px;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s ease,transform .2s ease,visibility 0s .2s}
+  header.site.menu-open .mnav{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .2s ease}
+  .mnav a{padding:14px 4px;font-size:18px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+  .mnav a:last-child{border-bottom:0;color:var(--wa)}
+}
+@media(max-width:420px){
+  nav.top .btn-sm{width:40px;height:40px;padding:0;border-radius:999px;justify-content:center}
+  nav.top .btn-sm span{display:none}
+  nav.top .btn-sm svg{margin:0}
+}
+.social{display:flex;gap:10px;margin-top:18px}
+.social a{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.07);color:#fff;transition:background-color .2s ease}
+.social a:hover{background:rgba(255,255,255,.16)}
+.social svg{width:18px;height:18px}
+
+/* Motion pass (Dec 2026): entrance, tactile feedback, scroll progress. All off under reduced motion. */
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero .eyebrow,.hero h1,.hero .lead,.hero .ctas,.hero .founder,.hero .chips{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.hero h1{animation-delay:.08s}.hero .lead{animation-delay:.18s}.hero .ctas{animation-delay:.28s}.hero .founder{animation-delay:.38s}.hero .chips{animation-delay:.46s}
+@keyframes stagein{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
+.hero .stage{animation:stagein .9s .25s cubic-bezier(.2,.7,.2,1) both}
+.stage{transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.chip{transition:transform .2s ease,background-color .2s ease,border-color .2s ease}
+.btn{transition:transform .15s ease,background .15s,box-shadow .2s ease}
+.btn:active{transform:scale(.96)}
+.card,.tile,details{transition:opacity .5s ease-out,transform .25s ease,box-shadow .25s ease}
+.card:active,.tile:active{transform:scale(.985)}
+@media(hover:hover) and (pointer:fine){
+  .btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px -10px rgba(20,19,26,.35)}
+  .btn:active{transform:scale(.96)}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--lift)}
+  .chip:hover{transform:translateY(-2px);border-color:var(--saffron)}
+  .social a:hover{transform:translateY(-2px)}
+}
+.social a{transition:background-color .2s ease,transform .2s ease}
+.scroll-prog{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--saffron);transform-origin:0 50%;transform:scaleX(0);z-index:60;pointer-events:none}
+@keyframes nudge{0%,100%{transform:none}20%{transform:translateY(-6px) rotate(-8deg)}40%{transform:translateY(0) rotate(6deg)}60%{transform:rotate(-3deg)}}
+.wa-float{animation:nudge 1s 5s ease-in-out 2 both}
+@media(prefers-reduced-motion:reduce){.scroll-prog{display:none}.hero .stage,.hero h1{opacity:1;transform:none}}
+
+/* Before/after slider motion */
+.ba-handle:before{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid var(--saffron);animation:knobping 1.8s ease-out infinite;pointer-events:none}
+.ba.touched .ba-handle:before{animation:none;opacity:0}
+@keyframes knobping{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+.ba-handle:after{transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s ease}
+.ba:hover .ba-handle:after{transform:translate(-50%,-50%) scale(1.08)}
+.ba.dragging .ba-handle:after{transform:translate(-50%,-50%) scale(1.2);box-shadow:0 10px 26px rgba(232,135,30,.45)}
+.ba.dragging .ba-handle{width:4px}
+.ba-label{transition:opacity .2s ease,transform .2s ease}
+.mess div{opacity:0;transform:translateY(10px) scale(.96);transition:opacity .35s ease,transform .35s cubic-bezier(.3,1.4,.5,1)}
+.ba.live .mess div{opacity:1;transform:none}
+.ba.live .mess div:last-child{animation:nag 3.2s 2.2s ease-in-out infinite}
+@keyframes nag{0%,86%,100%{transform:none}89%{transform:translateX(-4px) rotate(-1deg)}92%{transform:translateX(4px) rotate(1deg)}95%{transform:translateX(-2px)}}
+.note{transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .4s ease;opacity:0;transform:rotate(-12deg) translateY(30px)}
+.ba.live .note{opacity:1;transform:rotate(-3deg);transition-delay:1.1s}
+.after-grid .row{opacity:0;transform:translateX(24px);transition:opacity .4s ease,transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,border-color .2s ease;background:#fff}
+.ba.live .after-grid .row{opacity:1;transform:none}
+.after-grid .row:hover{border-color:var(--saffron);box-shadow:0 6px 16px -10px rgba(20,19,26,.3)}
+.after-grid{width:min(420px,100%);margin-right:4%}
+@media(prefers-reduced-motion:reduce){.mess div,.note,.after-grid .row{opacity:1!important;transform:none!important}.note{transform:rotate(-3deg)!important}}
+
+/* Timeline motion: line draws, each step lights up as the line reaches it, then a highlight walks the steps. */
+.timeline.tl-anim .fill{transition:width 2.4s linear,height 2.4s linear}
+.timeline.tl-anim .fill:after{content:"";position:absolute;right:-6px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--saffron);box-shadow:0 0 0 6px rgba(232,135,30,.18),0 0 18px rgba(232,135,30,.6);opacity:0;transition:opacity .3s ease}
+.timeline.tl-anim.in .fill:after{opacity:1}
+.timeline.tl-anim.done .fill:after{opacity:0}
+.timeline.tl-anim .tstep{opacity:.25;transform:translateY(12px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.timeline.tl-anim .tstep.lit{opacity:1;transform:none}
+.tstep:before{transition:background-color .3s ease,transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s ease;z-index:1}
+.tstep.lit:before{background:var(--saffron);transform:scale(1.15)}
+.tstep.cur:before{box-shadow:0 0 0 7px rgba(232,135,30,.18)}
+.tstep h3{transition:color .25s ease,transform .25s ease}
+.tstep.cur h3{color:var(--indigo)}
+.tstep{cursor:default;border-radius:14px}
+.tstep:after{content:"";position:absolute;left:-12px;right:-6px;top:24px;bottom:-12px;border-radius:14px;background:#fff;box-shadow:0 14px 30px -18px rgba(20,19,26,.35);opacity:0;transform:scale(.97);transition:opacity .25s ease,transform .25s ease;z-index:-1}
+.tstep:hover:after,.tstep.cur:after{opacity:1;transform:none}
+.timeline{isolation:isolate}
+@media(max-width:900px){
+  .timeline{padding-left:34px;gap:22px}
+  .timeline:before,.timeline .fill{display:block;left:9px;right:auto;top:0;width:2px;height:auto}
+  .timeline:before{bottom:0}
+  .timeline .fill{height:0}.timeline.in .fill{width:2px;height:100%}
+  .timeline.tl-anim .fill:after{right:auto;left:50%;top:auto;bottom:-6px;margin:0 0 0 -6px}
+  .tstep{padding-top:0}.tstep:before{left:-37px}
+  .tstep:after{top:-8px;left:-10px;right:0}
+}
+@media(prefers-reduced-motion:reduce){.timeline.tl-anim .tstep{opacity:1;transform:none}.timeline .fill:after{display:none}}
+
+/* Footer, organised: brand | Company | Get started | Follow; legal row with Privacy and Terms */
+footer.site .cols{grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px;align-items:start}
+footer.site .f-brand p{margin:12px 0 0;max-width:340px;line-height:1.6}
+footer.site .f-meta{color:#8F97C2;font-size:13px}
+footer.site .f-h{display:block;color:#fff;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px}
+footer.site ul{margin:0;gap:10px}
+footer.site ul a,footer.site .f-legal a{color:#C3C9E6;transition:color .2s ease}
+footer.site ul a:hover,footer.site .f-legal a:hover{color:#fff}
+footer.site .social{flex-direction:column;gap:10px;margin:0}
+footer.site .social a{width:auto;height:auto;background:none;display:inline-flex;align-items:center;gap:10px;color:#C3C9E6;border-radius:0}
+footer.site .social a:hover{background:none;color:#fff}
+footer.site .social svg{width:30px;height:30px;padding:6px;border-radius:8px;background:rgba(255,255,255,.07);transition:background-color .2s ease}
+footer.site .social a:hover svg{background:rgba(255,255,255,.16)}
+footer.site .legal{font-size:13px;color:#8F97C2}
+footer.site .f-legal{display:flex;gap:20px}
+@media(max-width:900px){footer.site .cols{grid-template-columns:1fr 1fr}footer.site .f-brand{grid-column:1/-1}}
+@media(max-width:420px){footer.site .cols{gap:28px 20px}}
+
+/* Timeline line runs from the first dot to the last dot only (length set by site.js, CSS fallback for desktop) */
+.timeline:before{left:10px;right:auto;width:var(--tl-len,calc(100% - (100% - 72px)/5))}
+.timeline .fill{left:10px}
+.timeline.in .fill{width:var(--tl-len,calc(100% - (100% - 72px)/5))}
+@media(max-width:900px){
+  .timeline:before{left:9px;top:10px;bottom:auto;width:2px;height:var(--tl-len,0)}
+  .timeline .fill{left:9px;top:10px;width:2px;height:0}
+  .timeline.in .fill{width:2px;height:var(--tl-len,0)}
+}
