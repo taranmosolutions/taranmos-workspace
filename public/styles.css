@@ -348,3 +348,114 @@ body.chat-open .chat-launch,body.chat-open .wa-float{display:none}
 .wnote.n2{animation-name:wn2}
 @keyframes wn1{0%,12%{opacity:0;transform:translateY(-120%)}15%,26%{opacity:1;transform:none}30%,100%{opacity:0;transform:translateY(-120%)}}
 @keyframes wn2{0%,44%{opacity:0;transform:translateY(-120%)}47%,60%{opacity:1;transform:none}64%,100%{opacity:0;transform:translateY(-120%)}}
+
+/* =====================================================================
+   2026 refresh: quieter, sharper. Type, spacing, depth and states only.
+   Copy and layout unchanged. Brand split stays ivory 50 : indigo 40 : saffron 10.
+   ===================================================================== */
+:root{
+  --paper:#FAF7F1; --paper2:#F4EFE6; --line:rgba(20,19,26,.08); --line2:rgba(20,19,26,.14);
+  --muted:#6B675F; --ink:#111118;
+  --display:"Inter Tight","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:18px; --r-lg:24px;
+  --shadow:0 0 0 1px rgba(20,19,26,.05),0 1px 2px rgba(20,19,26,.04),0 4px 12px -4px rgba(20,19,26,.06);
+  --lift:0 0 0 1px rgba(20,19,26,.05),0 2px 4px rgba(20,19,26,.04),0 24px 48px -16px rgba(27,37,89,.20);
+}
+body{font-size:17px;line-height:1.55;font-feature-settings:"cv11","ss01";text-rendering:optimizeLegibility}
+::selection{background:var(--indigo);color:#fff}
+
+/* type: one confident sans for display, tight tracking, no decorative italics */
+h1,h2,h3,.est legend,blockquote,.num,.plan .amt,.portrait{font-family:var(--display)}
+h1,h2{font-weight:700;letter-spacing:-.035em;line-height:1.02}
+h1{font-size:clamp(44px,6.2vw,84px)}
+h2{font-size:clamp(32px,4.2vw,56px)}
+h3{font-weight:600;letter-spacing:-.015em;font-size:20px}
+h1 em,h2 em{font-style:normal;color:var(--indigo)}
+section.dark h2 em{color:var(--saffron)}
+.lead{font-size:clamp(18px,1.5vw,21px);line-height:1.5;color:var(--muted);letter-spacing:-.005em}
+.eyebrow{font-size:13px;letter-spacing:.02em;text-transform:none;font-weight:600;color:var(--saffron);gap:0}
+.eyebrow:before{display:none}
+.section-head{margin-bottom:56px}
+.section-head h2{margin-bottom:18px}
+.mono,.kpi div,.big,.est-out .range,.after-grid .row b,.ui-row b,.orow code{font-feature-settings:"tnum"}
+
+/* rhythm: more air, fewer lines */
+section.block{padding:128px 0}
+@media(max-width:700px){section.block{padding:80px 0}}
+section.alt{background:#fff;border:0}
+.thread{display:none}
+.proof{background:transparent;border-color:var(--line)}
+.proof .wrap{justify-content:center;gap:12px 36px;font-size:14px}
+.proof span:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--wa)}
+
+/* header: thin, glassy */
+header.site{background:rgba(250,247,241,.72);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px)}
+header.site .wrap{height:60px}
+nav.top{gap:30px;font-size:14px}
+nav.top a.link{transition:color .15s}
+
+/* buttons: crisp, calm states */
+.btn{font-size:15px;padding:12px 20px;border-width:1px;letter-spacing:-.005em;transition:background .15s,box-shadow .15s,color .15s}
+.btn:hover{transform:none}
+.btn:active{transform:scale(.98)}
+.btn-wa{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(20,19,26,.12)}
+.btn-ghost{border-color:var(--line2);background:#fff;color:var(--ink)}
+.btn-ghost:hover{background:#fff;color:var(--ink);border-color:rgba(20,19,26,.3);box-shadow:var(--shadow)}
+.btn:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--indigo5);outline-offset:2px}
+
+/* surfaces: hairlines and soft depth instead of borders */
+.card,.tile,.plan,.est,.ex .who,.sys,form.lead-form,.dash{border:0;box-shadow:var(--shadow)}
+.card,.tile{border-radius:var(--r-lg);padding:28px}
+.tile:hover{transform:none;box-shadow:var(--lift)}
+section.alt .card{background:var(--paper)}
+.tile.later{background:#fff}
+.num{font-size:15px;font-weight:600;color:var(--saffron);letter-spacing:.02em;margin-bottom:18px}
+.tile .tag{font-size:13px;letter-spacing:0;text-transform:none;color:var(--indigo5)}
+.chip,.team span{border-color:var(--line);background:rgba(255,255,255,.6)}
+.ui-box,.kpi{background:var(--paper2)}
+
+/* hero: more space, less noise */
+.hero{padding:88px 0 112px}
+.hero .lead{max-width:34ch;margin-top:6px}
+.ctas{margin:36px 0 26px}
+.chips{display:none}
+
+/* dark band: solid indigo, one soft glow, no texture */
+section.dark{background:radial-gradient(1000px 500px at 80% -20%,rgba(63,81,181,.35),transparent 60%),var(--indigo-deep)}
+section.dark:before{display:none}
+.node{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.10);border-radius:var(--r-lg);padding:20px}
+.node h4{letter-spacing:.02em;text-transform:none;font-size:13px}
+
+/* before/after and pricing */
+.ba{border:0;box-shadow:var(--lift)}
+.plan{padding:32px;border-radius:var(--r-lg)}
+.plan.featured{border:0;box-shadow:0 0 0 2px var(--indigo),var(--lift)}
+.plan .amt{font-weight:700;letter-spacing:-.03em;font-size:44px}
+.plan .amt.amt-range{font-size:28px}
+.ticks li{font-size:15px;color:#2B2A30}
+.ticks li:before{content:"";top:14px;left:4px;width:10px;height:6px;border-left:2px solid var(--wa);border-bottom:2px solid var(--wa);transform:rotate(-45deg)}
+.est{padding:32px}
+.est legend{font-weight:700;letter-spacing:-.02em}
+.opt{border:1px solid var(--line2);transition:border-color .15s,background .15s}
+.opt:hover{border-color:rgba(27,37,89,.35)}
+.est-out{border-radius:var(--r)}
+.est-out .range{font-family:var(--display);letter-spacing:-.03em;font-size:40px}
+.promise{border-radius:var(--r-lg)}
+.promise .seal{font-family:var(--display)}
+
+/* process, FAQ, founder */
+.tstep:before{width:14px;height:14px;border-width:2px;top:3px}
+.tstep .when{letter-spacing:.02em;text-transform:none;font-size:13px}
+details{padding:22px 0}
+details summary{font-size:17px;letter-spacing:-.01em}
+details summary:after{content:"";width:9px;height:9px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);transition:transform .2s;margin-top:4px;flex:none}
+details[open] summary:after{content:"";transform:rotate(-135deg);margin-top:9px}
+blockquote{font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.portrait{font-weight:700}
+.final{background:#fff;border:0;box-shadow:var(--shadow);padding:80px 28px}
+.prose h2{font-size:24px;letter-spacing:-.02em;margin-top:44px}
+footer.site{padding-top:72px}
+h1{font-size:clamp(42px,5.2vw,74px);text-wrap:balance}
+h2{font-size:clamp(30px,3.6vw,52px);text-wrap:balance}
+.section-head{max-width:760px}
+.av{font-family:var(--display);font-weight:700}
