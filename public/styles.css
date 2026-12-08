@@ -685,3 +685,4 @@ h1 em,h2 em{font-style:italic}
 @media(max-width:760px){.builton{margin-top:40px}}
 .ld-short{display:none}
 @media(max-width:760px){.ld-long{display:none}.ld-short{display:inline}.ld-start{white-space:nowrap}}
+@media(max-width:760px){.iphone{margin:28px auto 0}}
