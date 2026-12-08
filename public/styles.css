@@ -420,3 +420,30 @@ header.site.menu-open .menu-btn span:last-child{top:19.5px;transform:rotate(-45d
 .after-grid .row:hover{border-color:var(--saffron);box-shadow:0 6px 16px -10px rgba(20,19,26,.3)}
 .after-grid{width:min(420px,100%);margin-right:4%}
 @media(prefers-reduced-motion:reduce){.mess div,.note,.after-grid .row{opacity:1!important;transform:none!important}.note{transform:rotate(-3deg)!important}}
+
+/* Timeline motion: line draws, each step lights up as the line reaches it, then a highlight walks the steps. */
+.timeline.tl-anim .fill{transition:width 2.4s linear,height 2.4s linear}
+.timeline.tl-anim .fill:after{content:"";position:absolute;right:-6px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--saffron);box-shadow:0 0 0 6px rgba(232,135,30,.18),0 0 18px rgba(232,135,30,.6);opacity:0;transition:opacity .3s ease}
+.timeline.tl-anim.in .fill:after{opacity:1}
+.timeline.tl-anim.done .fill:after{opacity:0}
+.timeline.tl-anim .tstep{opacity:.25;transform:translateY(12px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.timeline.tl-anim .tstep.lit{opacity:1;transform:none}
+.tstep:before{transition:background-color .3s ease,transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s ease;z-index:1}
+.tstep.lit:before{background:var(--saffron);transform:scale(1.15)}
+.tstep.cur:before{box-shadow:0 0 0 7px rgba(232,135,30,.18)}
+.tstep h3{transition:color .25s ease,transform .25s ease}
+.tstep.cur h3{color:var(--indigo)}
+.tstep{cursor:default;border-radius:14px}
+.tstep:after{content:"";position:absolute;left:-12px;right:-6px;top:24px;bottom:-12px;border-radius:14px;background:#fff;box-shadow:0 14px 30px -18px rgba(20,19,26,.35);opacity:0;transform:scale(.97);transition:opacity .25s ease,transform .25s ease;z-index:-1}
+.tstep:hover:after,.tstep.cur:after{opacity:1;transform:none}
+.timeline{isolation:isolate}
+@media(max-width:900px){
+  .timeline{padding-left:34px;gap:22px}
+  .timeline:before,.timeline .fill{display:block;left:9px;right:auto;top:0;width:2px;height:auto}
+  .timeline:before{bottom:0}
+  .timeline .fill{height:0}.timeline.in .fill{width:2px;height:100%}
+  .timeline.tl-anim .fill:after{right:auto;left:50%;top:auto;bottom:-6px;margin:0 0 0 -6px}
+  .tstep{padding-top:0}.tstep:before{left:-37px}
+  .tstep:after{top:-8px;left:-10px;right:0}
+}
+@media(prefers-reduced-motion:reduce){.timeline.tl-anim .tstep{opacity:1;transform:none}.timeline .fill:after{display:none}}

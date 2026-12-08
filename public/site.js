@@ -107,11 +107,31 @@ var TARANMOS = {
       var h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = "scaleX(" + (h > 0 ? scrollY / h : 0) + ")"; tick = false; }); }, { passive: true });
   }
 
+  // Timeline: steps light up as the line reaches them, then a highlight walks through them.
+  if (!calm && "IntersectionObserver" in window) document.querySelectorAll(".timeline").forEach(function (tl) {
+    var steps = [].slice.call(tl.querySelectorAll(".tstep")); if (!steps.length) return;
+    tl.classList.add("tl-anim");
+    var cur = -1, paused = false, timer = null;
+    var setCur = function (i) { steps.forEach(function (s, k) { s.classList.toggle("cur", k === i); }); cur = i; };
+    tl.addEventListener("mouseenter", function () { paused = true; setCur(-1); });
+    tl.addEventListener("mouseleave", function () { paused = false; });
+    var ob = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return; ob.disconnect(); tl.classList.add("in");
+      var per = 2400 / steps.length;
+      steps.forEach(function (s, i) { setTimeout(function () { s.classList.add("lit"); setCur(i); }, 80 + i * per); });
+      setTimeout(function () {
+        tl.classList.add("done"); setCur(-1);
+        timer = setInterval(function () { if (!paused && !document.hidden) setCur((cur + 1) % steps.length); }, 2200);
+      }, 2400 + 400);
+    }, { threshold: .4 });
+    ob.observe(tl);
+  });
+
   // Reveal on scroll
   var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
   }, { threshold: .15 }) : null;
-  document.querySelectorAll(".reveal,.timeline").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
+  document.querySelectorAll(".reveal,.timeline:not(.tl-anim)").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
 
   // Before / after slider
   document.querySelectorAll(".ba").forEach(function (ba) {
