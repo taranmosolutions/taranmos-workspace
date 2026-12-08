@@ -64,3 +64,6 @@ Edit what the assistant knows in `supabase/functions/site-chat/prompt.ts` (the F
 
 ## Buffer sync
 `workers/buffer-sync/`: a Cloudflare Worker that copies Instagram, LinkedIn Page and Threads post numbers from Buffer into `post_metrics_weekly` daily. The dashboard uses them when reach or views weren't typed in. Setup in that folder's README. Schema: `supabase/005_post_metrics_weekly.sql`.
+
+## Cold outreach tracker
+`/dash/outreach/` (same login; demo at `?demo=1`). One row per prospect with one-click statuses: Sent, Follow-up, Yes, No, Bounced. Each click stamps today's date (click again to undo). Summary: emails sent, reply rate (replies ÷ delivered), yes rate (yes ÷ replies), bounce rate, and follow-ups due (sent 4+ days ago, no reply). Import the lead list as CSV (`business,website,contact_name,email,country,batch,hook`); duplicate emails are skipped. Export CSV for a backup. Schema: `supabase/006_outreach_leads.sql` (run once). No open tracking, on purpose: Apple Mail pre-opens images, pixels hurt a new domain's deliverability, and CNIL treats them as needing consent. Track video views from YouTube Studio (unlisted link) in each lead's "Video views" field. The lead list never goes in this repo: it is public.

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Outreach tracker · TARANMOS</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../dash.css">
+<style>
+.kpis{grid-template-columns:1.4fr repeat(4,1fr)}
+.kpi .kv{margin:8px 0 4px}
+.bar2{height:8px;border-radius:99px;background:#EFE8DC;overflow:hidden;display:flex;margin-top:10px}
+.bar2 i{display:block;height:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:500;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.chips button b{font-family:"JetBrains Mono",monospace;font-weight:700;margin-left:4px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.filters input,.filters select{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.st{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.st.not_sent{background:#F1ECE3;color:#5C5750}.st.sent{background:#EEF0FA;color:#1B2559}.st.followup{background:#E4E8FB;color:#2A3780}
+.st.yes{background:#E6F4EC;color:#1F6B3F}.st.no{background:#FDE8E6;color:#9C2A20}.st.bounced{background:#FFF3DD;color:#8A5300}
+.acts{display:flex;gap:4px;flex-wrap:wrap}
+.acts button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.acts button:hover{border-color:var(--indigo5)}
+.acts button.on{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.acts button.yes.on{background:var(--up);border-color:var(--up)}.acts button.no.on{background:var(--down);border-color:var(--down)}
+.due{color:#8A5300;font-weight:600;font-size:12px}
+td small{display:block;color:var(--muted);font-size:12px}
+td.d{font-family:"JetBrains Mono",monospace;font-size:12px;white-space:nowrap;color:var(--muted)}
+.linkbtn{all:unset;cursor:pointer;font-weight:600;color:var(--ink)}.linkbtn:hover{color:var(--indigo5);text-decoration:underline}
+dialog{border:1px solid var(--line);border-radius:16px;padding:20px;max-width:560px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(20,19,26,.35)}
+dialog form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dialog label{display:grid;gap:3px;font-size:12.5px;color:var(--muted);font-weight:600}
+dialog label.w{grid-column:1/-1}
+dialog input,dialog select,dialog textarea{padding:8px 10px;border:1px solid #D6CCBB;border-radius:9px;font-weight:400;color:var(--ink)}
+dialog textarea{min-height:60px;resize:vertical}
+dialog .row3{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;align-items:center}
+dialog .row3 .del{margin-right:auto;background:none;border:0;color:var(--down);cursor:pointer;font-weight:600}
+.importbox textarea{width:100%;min-height:110px;padding:10px;border:1px solid #D6CCBB;border-radius:10px;font:12.5px/1.5 "JetBrains Mono",monospace}
+.why{font-size:13.5px}.why li{margin:4px 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="logo">TARANMOS<i>.</i></div>
+  <nav class="tabs" aria-label="Dashboard pages">
+    <a href="../reach/">Enquiries &amp; reach</a><a href="./" aria-current="page">Outreach</a><a href="../">Website visitors</a><a href="../scan/">Store scanner</a>
+  </nav>
+  <button class="btn ghost" id="logout" hidden>Log out</button>
+</div></header>
+
+<form id="login" hidden>
+  <h1>Log in</h1>
+  <p class="muted">Only TARANMOS admins can see the outreach list. Want a look first? <a href="?demo=1">Open the demo</a>.</p>
+  <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password" required>
+  <button class="btn" type="submit">Log in</button>
+  <div class="err" id="err"></div>
+</form>
+
+<main class="wrap" id="app" hidden>
+  <div class="toolbar">
+    <div><h1 class="pagetitle">Cold outreach</h1><p class="muted small">One row per prospect. Click what happened; the date fills itself. Replies are the number that counts, so there is no open tracking.</p></div>
+    <div class="tools"><span class="badge" id="demopill" hidden style="background:#FFF1DE;color:#8A4B00;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600">Sample data · demo</span>
+      <button class="btn light" id="addbtn" type="button">Add lead</button>
+      <button class="btn light" id="impbtn" type="button">Import CSV</button>
+      <button class="btn light" id="expbtn" type="button">Export CSV</button></div>
+  </div>
+  <div class="setup" id="setup" hidden>The outreach table doesn't exist yet. Open Supabase → SQL Editor, paste <code>supabase/006_outreach_leads.sql</code> and press Run, then reload.</div>
+
+  <section class="kpis" aria-label="Summary">
+    <div class="kpi hero"><small>Emails sent</small><div class="kv"><b id="k-sent">0</b></div><span id="k-sent-sub"></span>
+      <div class="bar2" id="mix" aria-hidden="true"></div></div>
+    <div class="kpi"><small>Reply rate</small><div class="kv"><b id="k-reply">–</b></div><span id="k-reply-sub"></span></div>
+    <div class="kpi"><small>Yes rate</small><div class="kv"><b id="k-yes">–</b></div><span id="k-yes-sub"></span></div>
+    <div class="kpi"><small>Bounce rate</small><div class="kv"><b id="k-bounce">–</b></div><span id="k-bounce-sub"></span></div>
+    <div class="kpi"><small>Follow-ups due</small><div class="kv"><b id="k-due">0</b></div><span id="k-due-sub"></span></div>
+  </section>
+
+  <div class="panel mt">
+    <div class="filters">
+      <div class="chips" id="chips" role="group" aria-label="Filter by status"></div>
+      <div class="tools"><select id="batch" aria-label="Batch"></select><input id="q" type="search" placeholder="Search business or email" aria-label="Search"></div>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Business</th><th>Batch</th><th>Status</th><th>Mark as</th><th>Sent</th><th>Follow-up</th><th>Reply</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+  </div>
+
+  <details class="panel mt why">
+    <summary><b>Why there are no "opened" numbers</b></summary>
+    <ul>
+      <li>An open is counted by hiding a tiny image in the email. Apple Mail loads every image in advance on its own servers, so anyone on an iPhone or Mac shows as "opened" whether they read it or not. The number is mostly noise.</li>
+      <li>Tracking images and link redirects are things spam filters weigh. taranmos.in is a new sending domain with no reputation, so the first emails are the ones most at risk.</li>
+      <li>In the EU, France's data regulator (CNIL) now says an email tracking pixel needs the reader's consent. A cold email can't have that.</li>
+      <li>What to track instead: replies here, and video views. Send the video as an <b>unlisted YouTube</b> link (only after they say yes, per the playbook); YouTube Studio shows the views for each video, so you can type them into the lead's "Video views" field. Google Drive links show no view count.</li>
+    </ul>
+  </details>
+  <p class="muted small" id="footnote" style="margin:18px 0 40px"></p>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="edit">
+  <label class="w">Business<input name="business" required maxlength="160"></label>
+  <label>Contact name<input name="contact_name" maxlength="120"></label>
+  <label>Email<input name="email" type="email" maxlength="200"></label>
+  <label>Website<input name="website" maxlength="300"></label>
+  <label>Country<input name="country" maxlength="60"></label>
+  <label>Batch<input name="batch" maxlength="60"></label>
+  <label>Status<select name="status"></select></label>
+  <label class="w">Hook (the broken thing email 1 names)<input name="hook" maxlength="500"></label>
+  <label>Sent on<input name="sent_at" type="date"></label>
+  <label>Follow-up on<input name="followup_at" type="date"></label>
+  <label>Replied on<input name="replied_at" type="date"></label>
+  <label>Video views (from YouTube Studio)<input name="video_views" type="number" min="0"></label>
+  <label class="w">Notes<textarea name="notes" maxlength="1000"></textarea></label>
+  <div class="row3"><button type="button" class="del" id="del">Delete lead</button><button class="btn light" value="cancel" formnovalidate>Cancel</button><button class="btn" value="save" id="savebtn">Save</button></div>
+</form></dialog>
+
+<dialog id="imp"><div class="importbox">
+  <h2 style="margin:0 0 6px;font:700 20px Fraunces,serif">Import leads</h2>
+  <p class="muted small" style="margin:0 0 10px">Choose a CSV file or paste it below. First row is the header. Columns used: <code>business, website, contact_name, email, country, batch, hook</code> (also accepts company, name, site, url, notes). Emails already in the list are skipped.</p>
+  <input type="file" id="file" accept=".csv,text/csv">
+  <textarea id="csv" placeholder="business,website,contact_name,email,country,batch,hook" style="margin-top:10px"></textarea>
+  <p class="msg" id="impmsg"></p>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn light" type="button" id="impcancel">Close</button><button class="btn" type="button" id="impgo">Import</button></div>
+</div></dialog>
+
+<script src="../../site.js"></script>
+<script type="module">
+const C = window.TARANMOS || {};
+const $ = (id) => document.getElementById(id);
+const DEMO = new URLSearchParams(location.search).has("demo");
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+const daysSince = (d) => d ? Math.floor((new Date(today()) - new Date(d)) / 864e5) : null;
+const pct = (a, b) => b ? Math.round((a / b) * 100) + "%" : "–";
+const fmtD = (d) => d ? new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }) : "";
+const FOLLOWUP_AFTER = 4;   // playbook: one follow-up after 4 days without a reply
+const STATUS = { not_sent: "Not sent", sent: "Sent", followup: "Follow-up sent", yes: "Replied yes", no: "Replied no", bounced: "Bounced" };
+const MIX = { yes: "#1F8A4C", no: "#C62828", followup: "#3F51B5", sent: "#9AA3D6", bounced: "#E8891C" };
+// One click = this status + today's date in the matching column (an earlier date is kept).
+const STEP = { sent: "sent_at", followup: "followup_at", yes: "replied_at", no: "replied_at", bounced: "bounced_at" };
+const COLS = ["business", "website", "contact_name", "email", "country", "batch", "hook", "status", "sent_at", "followup_at", "replied_at", "bounced_at", "video_views", "notes"];
+
+let sb = null, leads = [], filter = "all", missing = false, editing = null;
+const msg = (t, cls = "") => { $("msg").textContent = t; $("msg").className = "msg " + cls; };
+
+// ---- sample data for the demo, labelled on screen ----
+function demoLeads() {
+  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const names = ["Kesar Looms", "Indigo Thread Co", "Banjara Weaves", "Mulmul House", "Chanderi Craft", "Ajrakh Studio", "Pashm Atelier", "Kantha & Co", "Ikat Lane", "Bagru Prints", "Khadi Story", "Patola Home"];
+  const base = new Date(); base.setDate(base.getDate() - 12);
+  return Array.from({ length: 60 }, (_, i) => {
+    const d = (n) => { const x = new Date(base); x.setDate(x.getDate() + n); return x.toLocaleDateString("en-CA"); };
+    const r = rnd(), sentDay = Math.floor(i / 6);
+    const st = i >= 48 ? "not_sent" : r < 0.04 ? "bounced" : r < 0.16 ? "yes" : r < 0.28 ? "no" : r < 0.55 ? "followup" : "sent";
+    const o = { id: i + 1, business: names[i % 12] + (i >= 12 ? " " + (Math.floor(i / 12) + 1) : ""), email: `hello${i}@example.com`, contact_name: "", website: "", country: ["UK", "US", "UAE", "Canada"][i % 4], batch: "Batch " + (Math.floor(i / 20) + 1), hook: "International orders go through WhatsApp", status: st, sent_at: null, followup_at: null, replied_at: null, bounced_at: null, video_views: null, notes: "" };
+    if (st !== "not_sent") o.sent_at = d(sentDay);
+    if (st === "followup" || (st !== "bounced" && st !== "sent" && st !== "not_sent" && r > 0.2)) o.followup_at = d(sentDay + 4);
+    if (st === "yes" || st === "no") o.replied_at = d(sentDay + (o.followup_at ? 5 : 2));
+    if (st === "yes") o.video_views = 1 + Math.floor(rnd() * 4);
+    if (st === "bounced") o.bounced_at = d(sentDay);
+    return o;
+  });
+}
+
+// ---- numbers ----
+function stats(list) {
+  const n = (k) => list.filter((l) => l.status === k).length;
+  const sent = list.filter((l) => l.status !== "not_sent").length;
+  const bounced = n("bounced"), yes = n("yes"), no = n("no"), replied = yes + no, delivered = sent - bounced;
+  const due = list.filter(isDue).length;
+  const sentToday = list.filter((l) => l.sent_at === today()).length;
+  return { sent, bounced, yes, no, replied, delivered, due, sentToday, followups: list.filter((l) => l.followup_at).length, notSent: n("not_sent") };
+}
+const isDue = (l) => l.status === "sent" && !l.followup_at && daysSince(l.sent_at) >= FOLLOWUP_AFTER;
+
+function renderKpis() {
+  const s = stats(leads);
+  $("k-sent").textContent = s.sent;
+  $("k-sent-sub").textContent = `${s.notSent} not sent yet · ${s.sentToday} sent today · ${s.followups} follow-ups`;
+  $("k-reply").textContent = pct(s.replied, s.delivered);
+  $("k-reply-sub").textContent = `${s.replied} of ${s.delivered} delivered replied`;
+  $("k-yes").textContent = pct(s.yes, s.replied);
+  $("k-yes-sub").textContent = `${s.yes} yes, ${s.no} no`;
+  $("k-bounce").textContent = pct(s.bounced, s.sent);
+  $("k-bounce-sub").textContent = `${s.bounced} bounced${s.sent >= 20 && s.bounced / s.sent > 0.03 ? " · over 3%: clean the list before sending more" : ""}`;
+  $("k-due").textContent = s.due;
+  $("k-due-sub").textContent = `sent ${FOLLOWUP_AFTER}+ days ago, no reply, no follow-up`;
+  $("mix").innerHTML = s.sent ? ["yes", "no", "followup", "sent", "bounced"].map((k) => { const c = leads.filter((l) => l.status === k).length; return c ? `<i style="width:${(c / s.sent) * 100}%;background:${MIX[k]}" title="${STATUS[k]}: ${c}"></i>` : ""; }).join("") : "";
+}
+
+function renderChips() {
+  const opts = [["all", "All", leads.length], ["due", "Follow-up due", leads.filter(isDue).length], ...Object.keys(STATUS).map((k) => [k, STATUS[k], leads.filter((l) => l.status === k).length])];
+  $("chips").innerHTML = opts.map(([k, t, c]) => `<button type="button" data-f="${k}" aria-pressed="${filter === k}">${t}<b>${c}</b></button>`).join("");
+  const b = $("batch"), cur = b.value || "";
+  const batches = [...new Set(leads.map((l) => l.batch).filter(Boolean))].sort();
+  b.innerHTML = `<option value="">All batches</option>` + batches.map((x) => `<option${x === cur ? " selected" : ""}>${esc(x)}</option>`).join("");
+}
+
+function renderRows() {
+  const q = $("q").value.trim().toLowerCase(), batch = $("batch").value;
+  const list = leads.filter((l) => (filter === "all" || (filter === "due" ? isDue(l) : l.status === filter))
+    && (!batch || l.batch === batch)
+    && (!q || (l.business + " " + (l.email || "") + " " + (l.contact_name || "")).toLowerCase().includes(q)));
+  $("rows").innerHTML = list.length ? list.map((l) => `<tr data-id="${l.id}">
+    <td><button class="linkbtn" data-edit="${l.id}">${esc(l.business)}</button><small>${esc(l.email || "no email")}${l.country ? " · " + esc(l.country) : ""}${l.video_views != null ? " · " + l.video_views + " video views" : ""}</small></td>
+    <td>${esc(l.batch || "")}</td>
+    <td><span class="st ${l.status}">${STATUS[l.status]}</span>${isDue(l) ? `<div class="due">Follow-up due</div>` : ""}</td>
+    <td><div class="acts">${["sent", "followup", "yes", "no", "bounced"].map((k) => `<button type="button" class="${k}${l.status === k ? " on" : ""}" data-set="${k}" data-id="${l.id}" title="Mark as ${STATUS[k].toLowerCase()} today">${{ sent: "Sent", followup: "Follow-up", yes: "Yes", no: "No", bounced: "Bounced" }[k]}</button>`).join("")}</div></td>
+    <td class="d">${fmtD(l.sent_at)}</td><td class="d">${fmtD(l.followup_at)}</td><td class="d">${fmtD(l.replied_at || l.bounced_at)}</td></tr>`).join("")
+    : `<tr><td colspan="7" class="empty">${leads.length ? "No leads match this filter." : "No leads yet. Import the CSV from the lead list, or add one by hand."}</td></tr>`;
+}
+const render = () => { renderKpis(); renderChips(); renderRows(); };
+
+// ---- saving ----
+async function save(id, patch) {
+  const l = leads.find((x) => x.id === id), before = { ...l };
+  Object.assign(l, patch); render();
+  if (DEMO) return true;
+  const { error } = await sb.from("outreach_leads").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", id);
+  if (error) { Object.assign(l, before); render(); msg("Not saved: " + error.message, "bad"); return false; }
+  msg("Saved " + l.business, "ok"); return true;
+}
+function clickStatus(id, k) {
+  const l = leads.find((x) => x.id === id);
+  if (l.status === k) return save(id, { status: k === "followup" ? "sent" : "not_sent", [STEP[k]]: null }); // click again = undo
+  const p = { status: k, [STEP[k]]: l[STEP[k]] || today() };
+  if (k !== "sent" && !l.sent_at) p.sent_at = today();   // a reply or bounce implies it was sent
+  return save(id, p);
+}
+
+$("chips").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (b) { filter = b.dataset.f; renderChips(); renderRows(); } });
+$("batch").addEventListener("change", renderRows);
+$("q").addEventListener("input", renderRows);
+$("rows").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.set) clickStatus(+b.dataset.id, b.dataset.set);
+  if (b.dataset.edit) openEdit(+b.dataset.edit);
+});
+
+// ---- edit / add dialog ----
+const F = $("edit");
+F.status.innerHTML = Object.entries(STATUS).map(([k, t]) => `<option value="${k}">${t}</option>`).join("");
+function openEdit(id) {
+  editing = id; const l = id ? leads.find((x) => x.id === id) : { status: "not_sent" };
+  for (const k of COLS) if (F[k]) F[k].value = l[k] ?? "";
+  $("del").hidden = !id; $("dlg").showModal();
+}
+$("addbtn").addEventListener("click", () => openEdit(null));
+$("dlg").addEventListener("close", async () => {
+  if ($("dlg").returnValue !== "save") return;
+  const row = {};
+  for (const k of COLS) if (F[k]) { const v = F[k].value.trim(); row[k] = v === "" ? null : k === "video_views" ? Math.max(0, parseInt(v, 10) || 0) : v; }
+  row.status = row.status || "not_sent";
+  if (row.email) row.email = row.email.toLowerCase();
+  if (editing) return save(editing, row);
+  if (row.email && leads.some((l) => (l.email || "") === row.email)) return msg("That email is already in the list.", "bad");
+  await insert([row]);
+});
+$("del").addEventListener("click", async () => {
+  const l = leads.find((x) => x.id === editing); if (!l || !confirm(`Delete ${l.business}?`)) return;
+  $("dlg").close("cancel");
+  if (!DEMO) { const { error } = await sb.from("outreach_leads").delete().eq("id", l.id); if (error) return msg("Not deleted: " + error.message, "bad"); }
+  leads = leads.filter((x) => x !== l); render(); msg("Deleted " + l.business, "ok");
+});
+
+async function insert(rows) {
+  if (DEMO) { let id = Math.max(0, ...leads.map((l) => l.id)); rows.forEach((r) => leads.push({ ...Object.fromEntries(COLS.map((k) => [k, null])), status: "not_sent", ...r, id: ++id })); render(); return rows.length; }
+  const { data, error } = await sb.from("outreach_leads").insert(rows).select();
+  if (error) { msg("Not added: " + error.message, "bad"); return 0; }
+  leads.push(...data); render(); msg(`Added ${data.length} lead${data.length === 1 ? "" : "s"}`, "ok"); return data.length;
+}
+
+// ---- CSV ----
+function parseCSV(text) {
+  const out = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); out.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); out.push(row); }
+  return out.filter((r) => r.some((x) => x.trim()));
+}
+const ALIAS = { business: ["business", "company", "brand", "store", "shop", "business_name", "name"], website: ["website", "site", "url", "shop_link", "domain"], contact_name: ["contact_name", "contact", "person", "owner", "first_name"], email: ["email", "email_address", "e-mail"], country: ["country", "market", "region"], batch: ["batch", "batch_name", "list"], hook: ["hook", "issue", "problem", "angle", "broken", "notes"] };
+function mapRows(table) {
+  const head = table[0].map((h) => h.trim().toLowerCase().replace(/\s+/g, "_"));
+  const idx = {};
+  for (const [k, names] of Object.entries(ALIAS)) { const i = names.map((n) => head.indexOf(n)).find((i) => i >= 0); if (i != null) idx[k] = i; }
+  // "name" means the business only when there is no separate business column
+  if (head.includes("name") && (head.includes("business") || head.includes("company"))) idx.contact_name ??= head.indexOf("name");
+  if (idx.business == null) throw new Error("No business or company column found in the header row.");
+  return table.slice(1).map((r) => Object.fromEntries(Object.entries(idx).map(([k, i]) => [k, (r[i] || "").trim().slice(0, k === "hook" ? 500 : 300) || null])))
+    .filter((r) => r.business).map((r) => ({ ...r, email: r.email ? r.email.toLowerCase() : null, status: "not_sent" }));
+}
+$("impbtn").addEventListener("click", () => { $("impmsg").textContent = ""; $("imp").showModal(); });
+$("impcancel").addEventListener("click", () => $("imp").close());
+$("file").addEventListener("change", async (e) => { const f = e.target.files[0]; if (f) $("csv").value = await f.text(); });
+$("impgo").addEventListener("click", async () => {
+  try {
+    const rows = mapRows(parseCSV($("csv").value));
+    const have = new Set(leads.map((l) => l.email).filter(Boolean)), seen = new Set();
+    const fresh = rows.filter((r) => !r.email || (!have.has(r.email) && !seen.has(r.email) && seen.add(r.email)));
+    if (!fresh.length) return ($("impmsg").textContent = `Nothing new: ${rows.length} rows, all already in the list.`);
+    const n = await insert(fresh);
+    $("impmsg").textContent = `Imported ${n}. Skipped ${rows.length - fresh.length} already in the list.`;
+  } catch (err) { $("impmsg").textContent = err.message; }
+});
+$("expbtn").addEventListener("click", () => {
+  const cell = (v) => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const csv = [COLS.join(","), ...leads.map((l) => COLS.map((k) => cell(l[k])).join(","))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = `taranmos-outreach-${today()}.csv`; a.click(); URL.revokeObjectURL(a.href);
+});
+
+// ---- boot ----
+async function load() {
+  const { data, error } = await sb.from("outreach_leads").select("*").order("id").limit(2000);
+  if (error) { if (/outreach_leads|42P01|PGRST205/i.test(error.message + " " + error.code)) { missing = true; leads = []; } else { msg("Could not load: " + error.message, "bad"); return; } }
+  else { missing = false; leads = data; }
+  $("setup").hidden = !missing; render();
+}
+function showApp() { $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false; return load(); }
+function showLogin(m) { $("login").hidden = false; $("app").hidden = true; $("logout").hidden = true; $("err").textContent = m || ""; }
+
+if (DEMO) {
+  leads = demoLeads(); $("demopill").hidden = false; $("app").hidden = false;
+  $("footnote").textContent = "Demo mode: every lead and number on this page is sample data. Changes here are not saved.";
+  render();
+} else if (!C.supabaseUrl || !C.supabaseKey) {
+  document.body.insertAdjacentHTML("beforeend", '<p class="wrap">Not configured: add supabaseUrl and supabaseKey in site.js, or open <a href="?demo=1">the demo</a>.</p>');
+} else {
+  const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  sb = createClient(C.supabaseUrl, C.supabaseKey);
+  $("login").addEventListener("submit", async (e) => { e.preventDefault(); $("err").textContent = "Logging in…"; const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pw").value }); error ? showLogin(error.message) : showApp(); });
+  $("logout").addEventListener("click", async () => { await sb.auth.signOut(); showLogin(); });
+  $("footnote").textContent = "Statuses are clicked here by hand; nothing reads your mailbox. Reply rate counts delivered emails (sent minus bounced). Only admins listed in analytics_admins can see or change this list.";
+  const { data: { session } } = await sb.auth.getSession();
+  session ? showApp() : showLogin();
+}
+</script>
+</body>
+</html>
