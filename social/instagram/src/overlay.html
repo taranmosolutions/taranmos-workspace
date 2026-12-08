@@ -1,0 +1,126 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Fraunces;src:url(file:///home/user/ig/fonts/fr700.ttf);font-weight:700}
+@font-face{font-family:Fraunces;src:url(file:///home/user/ig/fonts/fr-it600.ttf);font-weight:600;font-style:italic}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent}
+body{width:1080px;height:1920px;overflow:hidden;font-family:Inter,"DejaVu Sans",sans-serif;position:relative}
+.abs{position:absolute}
+.full{position:absolute;inset:0}
+.navy{background:#1B2559;color:#fff}
+.fr{font-family:Fraunces;font-weight:700}
+em{font-family:Fraunces;font-style:italic;font-weight:600;color:#E8891C}
+#intro{display:flex;flex-direction:column;justify-content:center;padding:0 96px}
+#intro .eb{font-size:32px;letter-spacing:.18em;font-weight:700;color:#E8891C;margin:40px 0 36px}
+#intro .ln{font-family:Fraunces;font-weight:700;font-size:118px;line-height:1.04;letter-spacing:-.02em;overflow:hidden}
+#intro .ln span{display:inline-block}
+#ul{height:12px;background:#E8891C;border-radius:6px;margin-top:18px;transform-origin:left}
+.wipe{position:absolute;left:-10%;width:120%;}
+#prog{position:absolute;left:0;top:0;height:8px;background:#E8891C;box-shadow:0 0 18px rgba(232,137,28,.8)}
+#chip{position:absolute;left:36px;top:1300px;display:flex;align-items:center;gap:18px;background:#1B2559;color:#fff;border-radius:999px;padding:14px 34px 14px 14px;font-size:36px;font-weight:700;box-shadow:0 14px 40px -10px rgba(0,0,0,.45);white-space:nowrap}
+#chip b{display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:50%;background:#E8891C;color:#1B2559;font-size:28px}
+#redb{position:absolute;inset:0;border:14px solid #D93A2B;}
+#redtag{position:absolute;right:36px;top:232px;background:#D93A2B;color:#fff;font-weight:800;font-size:34px;letter-spacing:.14em;padding:14px 26px;border-radius:12px}
+#fix{display:flex;align-items:center;justify-content:center;background:#E8891C;transform:skewX(-12deg)}
+#fix div{transform:skewX(12deg);font-family:Fraunces;font-weight:700;font-size:150px;color:#1B2559;letter-spacing:-.02em;text-align:center;line-height:1}
+#fix small{display:block;font-family:Inter,sans-serif;font-size:40px;letter-spacing:.16em;font-weight:800;margin-top:24px}
+#coin{position:absolute;right:40px;top:600px;width:320px;display:flex;flex-direction:column;align-items:center;gap:18px}
+#coin .c{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFC46B,#E8891C 60%,#B86410);display:flex;align-items:center;justify-content:center;font-family:Fraunces;font-weight:700;font-size:140px;color:#1B2559;box-shadow:0 20px 50px -12px rgba(0,0,0,.5),inset 0 0 0 10px rgba(255,255,255,.25)}
+#coin .l{background:#1B2559;color:#fff;font-weight:800;font-size:32px;padding:12px 24px;border-radius:999px;box-shadow:0 10px 30px -8px rgba(0,0,0,.4)}
+.ring{position:absolute;border-radius:50%;border:10px solid #E8891C}
+#stamp{position:absolute;right:60px;top:560px;border:10px solid #1E9E5A;color:#1E9E5A;border-radius:22px;padding:18px 34px;font-weight:900;font-size:86px;letter-spacing:.06em;background:rgba(255,255,255,.88);text-align:center;line-height:1}
+#stamp small{display:block;font-size:26px;letter-spacing:.18em;margin-top:10px}
+#ctr{position:absolute;right:30px;top:232px;width:430px;background:#1B2559;color:#fff;border-radius:28px;padding:26px 30px;box-shadow:0 18px 50px -12px rgba(0,0,0,.5)}
+#ctr .row{display:flex;align-items:center;justify-content:space-between;white-space:nowrap;font-size:27px;font-weight:600;color:#DDE1F2}
+#ctr .row+.row{margin-top:16px;padding-top:16px;border-top:2px solid rgba(255,255,255,.12)}
+#ctr .n{font-family:Fraunces;font-weight:700;font-size:64px;color:#fff;display:inline-block;min-width:60px;text-align:right}
+#ctr .n.o{color:#E8891C}
+#end{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 96px}
+#end .h{font-family:Fraunces;font-weight:700;font-size:126px;line-height:1.02;letter-spacing:-.02em}
+#end .btn{background:#E8891C;color:#1B2559;font-weight:900;font-size:60px;border-radius:999px;padding:34px 64px;margin-top:70px;letter-spacing:.04em}
+#end .u{font-size:40px;color:#DDE1F2;margin-top:44px}
+#end .eb{font-size:32px;letter-spacing:.18em;font-weight:700;color:#E8891C;margin:40px 0 30px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="mk" viewBox="0 0 64 64"><path class="m1" d="M13 15 L30 32 L13 49" fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path class="m2" d="M31 15 L48 32 L31 49" fill="none" stroke="#E8891C" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/></symbol></defs></svg>
+
+<div id="redb"></div><div id="redtag">BEFORE</div>
+<div id="prog"></div>
+<div id="chip"><b id="cn">01</b><span id="cl">x</span></div>
+<div id="coin"><div class="c" id="cc">₹</div><div class="l">Prices in pounds</div></div>
+<div class="ring" id="r1"></div><div class="ring" id="r2"></div>
+<div id="stamp">PAID<small>TEST CARD · £36.45</small></div>
+<div id="ctr"><div class="row"><span>Messages you typed</span><span class="n o" id="n0">0</span></div><div class="row"><span>Updates sent for you</span><span class="n" id="n1">1</span></div></div>
+<div class="wipe" id="fix"><div>The fix<small>SAME STORE, REBUILT</small></div></div>
+
+<div class="full navy" id="intro">
+  <svg width="150" height="150" style="color:#fff"><use href="#mk"/></svg>
+  <div class="eb" id="ieb">DEMO STORE · NOT A REAL CLIENT</div>
+  <div class="ln"><span id="w1">One order.</span></div>
+  <div class="ln"><span id="w2">Three places.</span></div>
+  <div class="ln"><span id="w3"><em>Zero typing.</em></span></div>
+  <div id="ul" style="width:560px"></div>
+</div>
+<div class="wipe" id="iw" style="background:#E8891C"></div>
+
+<div class="full navy" id="end">
+  <svg width="130" height="130" style="color:#fff" id="emk"><use href="#mk"/></svg>
+  <div class="eb" id="eeb">TARANMOS · DELHI · WORLDWIDE</div>
+  <div class="h" id="e1">Want this for</div>
+  <div class="h" id="e2"><em>your shop?</em></div>
+  <div class="btn" id="eb">DM "CHECK"</div>
+  <div class="u" id="eu">Try the demo: taranmos.com/demo</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const p=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const ei=x=>x*x*x;
+const back=x=>{const c=1.70158,c3=c+1;return 1+c3*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const DUR=60.733;
+const CH=[[2.7,'Before: how most stores look'],[12.45,'After: rebuilt by TARANMOS'],[15.3,'A buyer in London'],[20.3,'Add to cart, shipping shown'],[29.2,'Test checkout'],[33.4,'Order confirmed'],[41.2,'Your orders dashboard']];
+function vis(el,o){el.style.opacity=o;el.style.display=o<=0.001?'none':'';}
+window.render=function(t){
+  // intro
+  const iOut=p(t,2.25,2.55);
+  vis($('intro'),t<2.4?1:0);
+  [['w1',.15],['w2',.42],['w3',.7]].forEach(([id,s])=>{const k=back(p(t,s,s+.45));$(id).style.transform=`translateY(${(1-k)*120}%)`;$(id).style.opacity=p(t,s,s+.2);});
+  $('ieb').style.opacity=p(t,.05,.35);
+  $('ul').style.transform=`scaleX(${eo(p(t,1.1,1.55))})`;
+  document.querySelectorAll('#intro path').forEach((el,i)=>{el.style.strokeDasharray=60;el.style.strokeDashoffset=60*(1-eo(p(t,0+i*.15,.45+i*.15)));});
+  // intro wipe: saffron panel up then away
+  const iw=$('iw');
+  if(t>2.05&&t<2.85){const a=eo(p(t,2.05,2.4)),b=ei(p(t,2.45,2.85));const top=1920*(1-a)- (1920+200)*b;iw.style.display='';iw.style.top=(top)+'px';iw.style.height='2120px';}else iw.style.display='none';
+  // progress bar
+  $('prog').style.width=(1080*cl((t-2.4)/(58.0-2.4)))+'px';vis($('prog'),t>2.4&&t<58?1:0);
+  // before border
+  const bo=(t>2.7&&t<11.5)?(0.55+0.45*Math.sin((t-2.7)*Math.PI*1.6))*p(t,2.7,3.1)*(1-p(t,11.2,11.5)):0;
+  vis($('redb'),bo);
+  const rt=p(t,4.6,5.0)*(1-p(t,11.1,11.4));vis($('redtag'),rt);$('redtag').style.transform=`translateX(${(1-back(p(t,4.6,5.0)))*300}px)`;
+  // chapter chip
+  let ci=-1;CH.forEach((c,i)=>{if(t>=c[0]&&t<c[0]+2.6)ci=i;});
+  if(ci>=0){const s=CH[ci][0],k=back(p(t,s,s+.4)),o=ei(p(t,s+2.2,s+2.6));$('cn').textContent=String(ci+1).padStart(2,'0');$('cl').textContent=CH[ci][1];vis($('chip'),1-o);$('chip').style.transform=`translateX(${(1-k)*-700 - o*700}px)`;}else vis($('chip'),0);
+  // the fix wipe
+  const fx=$('fix');
+  if(t>11.35&&t<12.5){const a=eo(p(t,11.35,11.75)),b=ei(p(t,12.1,12.5));fx.style.display='';fx.style.top='0px';fx.style.height='1920px';fx.style.left=(-1400+1400*a+1500*b-108)+'px';}else fx.style.display='none';
+  // coin
+  const co=p(t,15.5,15.85)*(1-p(t,18.6,18.9));vis($('coin'),co);
+  if(co>0){$('coin').style.transform=`scale(${back(p(t,15.5,15.95))})`;const fl=p(t,16.1,16.7);const ang=fl*Math.PI;$('cc').style.transform=`scaleX(${Math.abs(Math.cos(ang))})`;$('cc').textContent=fl<.5?'₹':'£';}
+  // rings at pay tap
+  [['r1',31.95],['r2',32.15]].forEach(([id,s])=>{const k=p(t,s,s+.6);if(k>0&&k<1){const r=60+260*eo(k);const el=$(id);vis(el,1-k);el.style.width=el.style.height=(2*r)+'px';el.style.left=(540-r)+'px';el.style.top=(1735-r)+'px';}else vis($(id),0);});
+  // stamp
+  const so=p(t,33.4,33.6)*(1-p(t,36.4,36.7));vis($('stamp'),so);
+  if(so>0){const k=eo(p(t,33.4,33.7));$('stamp').style.transform=`rotate(-9deg) scale(${1.8-0.8*k})`;}
+  // counter
+  const ko=p(t,36.6,37.0)*(1-p(t,57.4,57.8));vis($('ctr'),ko);
+  if(ko>0){$('ctr').style.transform=`translateX(${(1-back(p(t,36.6,37.1)))*460}px)`;
+    const n=t<47.6?1:(t<50.6?2:3);$('n1').textContent=n;
+    let bump=0;[47.6,50.6].forEach(s=>{const k=p(t,s,s+.35);if(k>0&&k<1)bump=Math.sin(k*Math.PI);});
+    $('n1').style.transform=`scale(${1+bump*.45})`;$('n1').style.color=bump>0.05?'#E8891C':'#fff';}
+  // end card
+  if(t>=57.85){const k=eo(p(t,57.85,58.35));vis($('end'),1);$('end').style.clipPath=`circle(${k*1300}px at 540px 960px)`;
+    [['emk',58.2],['eeb',58.3],['e1',58.4],['e2',58.6],['eb',58.85],['eu',59.1]].forEach(([id,s])=>{const q=back(p(t,s,s+.4));$(id).style.opacity=p(t,s,s+.2);$(id).style.transform=`translateY(${(1-q)*60}px)`;});
+    const pu=t>59.3?1+0.05*Math.sin((t-59.3)*Math.PI*2.2):1;$('eb').style.transform+=` scale(${pu})`;
+  } else vis($('end'),0);
+};
+window.DUR=DUR;
+</script></body></html>
