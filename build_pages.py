@@ -41,9 +41,19 @@ def page(path, title, desc, body, active=""):
       <a class="link" href="{root}work/index.html"{cur("work")}>Work</a>
       <a class="link" href="{root}index.html#pricing">Pricing</a>
       <a class="link" href="{root}about/index.html"{cur("about")}>About</a>
-      <a class="btn btn-wa btn-sm" data-wa="{WA_HI}">{WA}WhatsApp us</a>
     </nav>
+    <div class="hdr-actions">
+      <a class="btn btn-wa btn-sm" data-wa="{WA_HI}">{WA}<span>WhatsApp us</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span></button>
+    </div>
   </div>
+  <nav class="mnav" id="mnav" aria-label="Mobile">
+    <a href="{root}services/index.html"{cur("services")}>Services</a>
+    <a href="{root}work/index.html"{cur("work")}>Work &amp; demo</a>
+    <a href="{root}index.html#pricing">Pricing</a>
+    <a href="{root}about/index.html"{cur("about")}>About</a>
+    <a href="{root}free-store-check/index.html">Free store check</a>
+  </nav>
 </header>
 <main id="main">
 {body}
