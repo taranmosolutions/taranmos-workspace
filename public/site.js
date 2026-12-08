@@ -201,7 +201,7 @@ var TARANMOS = {
   if (!TARANMOS.pricesConfirmed) {
     document.querySelectorAll(".plan .amt .ph").forEach(function (el) { el.parentNode.textContent = "Fixed quote"; });
     document.querySelectorAll(".plan .from").forEach(function (el) { if (el.textContent.indexOf("from") > -1) el.textContent = "one-time setup, fixed in writing after a call"; });
-    document.querySelectorAll(".ticks .ph").forEach(function (el) { el.parentNode.textContent = "Shopify store with your products"; });
+    document.querySelectorAll(".ticks .ph").forEach(function (el) { el.parentNode.textContent = "Online store with your products"; });
     var e0 = document.getElementById("estimator"); if (e0) e0.style.display = "none";
   }
 
