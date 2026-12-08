@@ -374,3 +374,28 @@ header.site.menu-open .menu-btn span:last-child{top:19.5px;transform:rotate(-45d
 .social a{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.07);color:#fff;transition:background-color .2s ease}
 .social a:hover{background:rgba(255,255,255,.16)}
 .social svg{width:18px;height:18px}
+
+/* Motion pass (Dec 2026): entrance, tactile feedback, scroll progress. All off under reduced motion. */
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero .eyebrow,.hero h1,.hero .lead,.hero .ctas,.hero .founder,.hero .chips{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.hero h1{animation-delay:.08s}.hero .lead{animation-delay:.18s}.hero .ctas{animation-delay:.28s}.hero .founder{animation-delay:.38s}.hero .chips{animation-delay:.46s}
+@keyframes stagein{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
+.hero .stage{animation:stagein .9s .25s cubic-bezier(.2,.7,.2,1) both}
+.stage{transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.chip{transition:transform .2s ease,background-color .2s ease,border-color .2s ease}
+.btn{transition:transform .15s ease,background .15s,box-shadow .2s ease}
+.btn:active{transform:scale(.96)}
+.card,.tile,details{transition:opacity .5s ease-out,transform .25s ease,box-shadow .25s ease}
+.card:active,.tile:active{transform:scale(.985)}
+@media(hover:hover) and (pointer:fine){
+  .btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px -10px rgba(20,19,26,.35)}
+  .btn:active{transform:scale(.96)}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--lift)}
+  .chip:hover{transform:translateY(-2px);border-color:var(--saffron)}
+  .social a:hover{transform:translateY(-2px)}
+}
+.social a{transition:background-color .2s ease,transform .2s ease}
+.scroll-prog{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--saffron);transform-origin:0 50%;transform:scaleX(0);z-index:60;pointer-events:none}
+@keyframes nudge{0%,100%{transform:none}20%{transform:translateY(-6px) rotate(-8deg)}40%{transform:translateY(0) rotate(6deg)}60%{transform:rotate(-3deg)}}
+.wa-float{animation:nudge 1s 5s ease-in-out 2 both}
+@media(prefers-reduced-motion:reduce){.scroll-prog{display:none}.hero .stage,.hero h1{opacity:1;transform:none}}

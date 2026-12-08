@@ -72,6 +72,41 @@ var TARANMOS = {
     document.addEventListener("click", function (e) { if (hdr.classList.contains("menu-open") && !hdr.contains(e.target)) setMenu(false); });
   }
 
+  // Motion pass: count-up numbers, staggered reveals, hero tilt, scroll progress.
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!calm) {
+    document.querySelectorAll(".hero .kpi > div").forEach(function (el) {
+      var txt = el.textContent, m = txt.match(/^(\D*)([\d,]+)(\D*)$/);
+      if (!m) return;
+      var end = parseInt(m[2].replace(/,/g, ""), 10), t0 = null, dur = 1200;
+      var fmt = function (n) { return m[2].indexOf(",") > -1 ? n.toLocaleString("en-IN") : String(n); };
+      el.textContent = m[1] + "0" + m[3];
+      var step = function (ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        el.textContent = m[1] + fmt(Math.round(end * e)) + m[3]; if (k < 1) requestAnimationFrame(step); };
+      setTimeout(function () { requestAnimationFrame(step); }, 500);
+    });
+    var groups = new Map();
+    document.querySelectorAll(".reveal").forEach(function (el) {
+      var p = el.parentNode, i = groups.get(p) || 0; groups.set(p, i + 1);
+      if (i) el.style.transitionDelay = Math.min(i, 5) * 80 + "ms";
+      if (i) el.addEventListener("transitionend", function () { el.style.transitionDelay = ""; }, { once: true });
+    });
+    var stage = document.querySelector(".hero .stage");
+    if (stage && matchMedia("(hover:hover) and (pointer:fine)").matches) {
+      var hero = document.querySelector(".hero");
+      hero.addEventListener("mousemove", function (e) {
+        var r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        stage.style.transform = "perspective(1200px) rotateY(" + (x * 4).toFixed(2) + "deg) rotateX(" + (-y * 3).toFixed(2) + "deg)";
+      });
+      hero.addEventListener("mouseleave", function () { stage.style.transform = ""; });
+      stage.addEventListener("animationend", function () { stage.style.animation = "none"; });
+    }
+    var bar = document.createElement("div"); bar.className = "scroll-prog"; bar.setAttribute("aria-hidden", "true"); document.body.appendChild(bar);
+    var tick = false;
+    addEventListener("scroll", function () { if (tick) return; tick = true; requestAnimationFrame(function () {
+      var h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = "scaleX(" + (h > 0 ? scrollY / h : 0) + ")"; tick = false; }); }, { passive: true });
+  }
+
   // Reveal on scroll
   var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
