@@ -631,3 +631,25 @@ section.dark .section-head .eyebrow{justify-content:center}
   .story li:after{left:2px}
   .st-when{text-align:left;padding:0 0 8px;display:flex;gap:10px;align-items:baseline}
 }
+
+/* ===== fonts back to the original serif headings (Jusvin, 8 Dec) ===== */
+h1,h2,h3,.est legend,blockquote,.num,.plan .amt,.portrait,.av,.promise .seal{font-family:var(--serif)}
+h1,h2{font-weight:700;letter-spacing:-.02em;line-height:1.06}
+h3{font-weight:600;letter-spacing:-.01em}
+h1 em,h2 em{font-style:italic}
+.plan .amt{letter-spacing:-.01em}
+.est-out .range{font-family:var(--mono);letter-spacing:0;font-size:32px}
+.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:12.5px}
+
+/* ===== demo window polish ===== */
+.livedemo{border-radius:14px;box-shadow:0 0 0 1px rgba(20,19,26,.10),0 1px 0 rgba(255,255,255,.6) inset,0 30px 60px -20px rgba(27,37,89,.35),0 80px 120px -60px rgba(232,137,28,.25)}
+.livedemo .aw-chrome{height:42px;background:linear-gradient(#F7F5F1,#EFECE6);border-bottom:1px solid rgba(20,19,26,.08)}
+.livedemo .aw-chrome i{width:12px;height:12px;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.15)}
+.livedemo .aw-chrome i:nth-child(1){background:#FF5F57}
+.livedemo .aw-chrome i:nth-child(2){background:#FEBC2E}
+.livedemo .aw-chrome i:nth-child(3){background:#28C840}
+.livedemo .aw-url{display:flex;align-items:center;justify-content:center;gap:7px;background:#fff;box-shadow:0 0 0 1px rgba(20,19,26,.08);color:#3A3942;font-weight:500;min-width:300px;padding:5px 14px}
+.livedemo .aw-url:before{content:"";width:9px;height:10px;border:1.6px solid #8A8780;border-radius:2px;border-top-width:4px;box-sizing:border-box;opacity:.8}
+.ld-stage{background:#FBF6EE}
+.hero-glow{position:relative}
+@media(max-width:760px){.livedemo .aw-chrome i{display:block;width:9px;height:9px}.livedemo .aw-url{min-width:0;flex:1;margin:0 8px}}
