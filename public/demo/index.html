@@ -551,6 +551,9 @@ window.addEventListener("hashchange",function(){closeDrawer();render()});
 save();
 render(true);
 })();
+
+// Embedded on the home page: leave-site links open in the full window.
+if(window.top!==window){document.querySelectorAll('a.back').forEach(function(a){a.target='_top'})}
 </script>
 </body>
 </html>

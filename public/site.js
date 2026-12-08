@@ -62,6 +62,12 @@ var TARANMOS = {
   // Header border on scroll
   var hdr = document.querySelector("header.site");
   if (hdr) addEventListener("scroll", function () { hdr.classList.toggle("scrolled", scrollY > 8); }, { passive: true });
+  // Live demo in the hero: page scroll stays free until the visitor chooses to use the store.
+  var ld = document.querySelector(".livedemo");
+  if (ld) {
+    var st = ld.querySelector(".ld-start"), fr = ld.querySelector(".ld-frame");
+    if (st) st.addEventListener("click", function () { ld.classList.add("on"); if (fr) { fr.removeAttribute("tabindex"); try { fr.focus(); } catch (e) {} } track && track("click", "hero_demo_start"); });
+  }
   // Phone menu: one button, closes on link tap, Escape or a tap outside.
   var mb = document.querySelector(".menu-btn"), mnav = document.getElementById("mnav");
   if (mb && mnav && hdr) {

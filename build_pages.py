@@ -100,6 +100,16 @@ SOCIAL = (
   '<a href="https://www.threads.com/@taranmos_solutions" target="_blank" rel="noopener" aria-label="Threads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M17.5 8.5C16.6 5.6 14.6 4 11.9 4 7.6 4 5 7.1 5 12s2.6 8 6.9 8c3.6 0 6.1-2 6.1-4.9 0-2.5-1.9-3.9-5-3.9-2.3 0-3.7 1-3.7 2.5 0 1.3 1.1 2.2 2.6 2.2 2.6 0 3.8-2 3.6-6.4"/></svg></a>'
   '</div>')
 
+STORY = """
+<ol class="story">
+  <li class="reveal"><div class="st-when"><b>10:41</b><span>Placed</span></div><div class="st-card"><h3>Aisha in Toronto orders a chikankari kurta</h3><p>She pays in Canadian dollars on your own store. No DM, no screenshot, no "price?"</p><div class="st-ui"><span class="mono">#1042</span> Chikan kurta · M × 1<b>Paid in CAD</b></div></div></li>
+  <li class="reveal"><div class="st-when"><b>10:41</b><span>Confirmed</span></div><div class="st-card"><h3>She gets a WhatsApp message in seconds</h3><p>Sent automatically from your business number.</p><div class="st-ui st-wa">Hi Aisha 👋 Order <b>#1042</b> is confirmed. We'll message you when it ships.</div></div></li>
+  <li class="reveal"><div class="st-when"><b>10:42</b><span>On your dashboard</span></div><div class="st-card"><h3>You see it without opening a single chat</h3><p>Today's orders, revenue in rupees and what needs packing, on your phone.</p><div class="st-ui"><span>Today</span><b class="mono">14 orders · ₹38,450</b></div></div></li>
+  <li class="reveal"><div class="st-when"><b>Day 2</b><span>Shipped</span></div><div class="st-card"><h3>You tap "Mark shipped". That's it.</h3><p>The tracking link goes to Aisha by itself. Nobody types it.</p><div class="st-ui st-wa">Good news, your order has shipped 📦 <u>Track your parcel →</u></div></div></li>
+  <li class="reveal"><div class="st-when"><b>Day 9</b><span>Delivered</span></div><div class="st-card"><h3>Aisha is now your customer, not the marketplace's</h3><p>Her number is on your list, with her consent, for the next collection.</p><div class="st-ui"><span>Customers</span><b>Aisha · Toronto · 1 order</b></div></div></li>
+</ol>
+"""
+
 FLOW = """
 <div class="flow reveal">
   <div class="flow-bar"><span class="flow-title"><i class="on-dot"></i>Order updates</span><span class="flow-meta">Demo Textiles · runs on every order</span><span class="flow-on">On</span></div>
@@ -128,44 +138,15 @@ HOME = f'''
       </div>
       <div class="founder"><div class="av">J<!-- PHOTO: replace J with <img src="jusvin.jpg" alt="Jusvin"> --></div><div><b>Jusvin</b>, founder · answers every message personally<br>Replies within 24 hours, usually the same day</div></div>
     </div>
-    <div class="appwin reveal" aria-label="Illustration with sample data: the dashboard a TARANMOS client gets, with orders, revenue and WhatsApp updates">
-      <div class="aw-chrome"><i></i><i></i><i></i><span class="aw-url">dashboard · Demo Textiles</span><span class="badge-demo">Example</span></div>
-      <div class="aw-body">
-        <aside class="aw-side">
-          <div class="aw-brand"><span>DT</span>Demo Textiles</div>
-          <a class="on">Overview</a><a>Orders <em>14</em></a><a>Inventory</a><a>WhatsApp</a><a>Customers</a><a>Automations</a>
-        </aside>
-        <div class="aw-main">
-          <div class="aw-head"><b>Today</b><span class="aw-live">Sample data</span></div>
-          <div class="kpis">
-            <div class="kpi"><small>Orders</small><div>14</div><span class="up">▲ 3 since 10 am</span></div>
-            <div class="kpi"><small>Revenue</small><div>₹38,450</div><span class="up">4 countries</span></div>
-            <div class="kpi"><small>WhatsApp sent</small><div>27</div><span class="up">0 typed by hand</span></div>
-          </div>
-          <div class="bars"><span style="height:35%"></span><span style="height:52%"></span><span style="height:44%"></span><span style="height:63%"></span><span style="height:58%"></span><span style="height:71%"></span><span></span></div>
-          <div class="orders">
-            <div class="orow new"><span><code>#1042</code> Chikan kurta · Toronto</span><span class="st">Shipped</span></div>
-            <div class="orow"><span><code>#1041</code> Silk dupatta · Pune</span><span class="st">Delivered</span></div>
-            <div class="orow"><span><code>#1040</code> Anarkali set · London</span><span class="st">Delivered</span></div>
-          </div>
-        </div>
-        <aside class="aw-feed">
-          <b>Activity</b>
-          <div class="fe"><i class="ic-store"></i><span>New order <code>#1042</code><small>Toronto · CAD</small></span></div>
-          <div class="fe"><i class="ic-wa"></i><span>Confirmation sent<small>WhatsApp · automatic</small></span></div>
-          <div class="fe"><i class="ic-ship"></i><span>Marked shipped<small>Tracking link sent</small></span></div>
-        </aside>
+    <div class="livedemo reveal">
+      <div class="aw-chrome"><i></i><i></i><i></i><span class="aw-url">taranmos.com/demo</span><a class="ld-full" href="ROOT__demo/?mode=after" target="_blank" rel="noopener">Open full screen ↗</a></div>
+      <div class="ld-stage">
+        <iframe class="ld-frame" src="ROOT__demo/?mode=after" title="TARANMOS demo store: a working shop you can click through" loading="lazy" tabindex="-1"></iframe>
+        <button class="ld-start" type="button"><span class="ld-dot"></span>Try it here: add to cart, pay with the test card, see the WhatsApp message</button>
       </div>
-      <div class="phone"><div class="screen"><div class="wnote"><b>WhatsApp</b> · Demo Textiles: Order #1042 confirmed</div><div class="wnote n2"><b>WhatsApp</b> · Demo Textiles: Your order has shipped 📦</div>
-        <div class="wabar"><div class="pic">DT</div><div><b>Demo Textiles</b><br><span style="opacity:.8;font-size:11px">Business account</span></div></div>
-        <div class="msgs"><div class="typing"><span></span><span></span><span></span></div>
-          <div class="bub b1">Hi Aisha 👋 Order <b>#1042</b> is confirmed. We'll message you when it ships.<small>10:41</small></div>
-          <div class="bub b2">Good news, your order has shipped 📦<span class="track">Track your parcel →</span><small>10:42</small></div>
-        </div>
-      </div></div>
     </div>
     <div class="builton"><span>Connects</span><b>Your own website</b><b>WhatsApp Business Platform</b><b>UPI &amp; international cards</b><b>Courier tracking</b><b>Meta ads</b></div>
-    <p class="live-note">Illustration of the dashboard a client gets. <a href="ROOT__demo/">Try the working demo store →</a></p>
+    <p class="live-note">This is a working demo store built by TARANMOS. No money is taken, and it is not a real customer.</p>
   </div>
 </section>
 
@@ -180,7 +161,7 @@ HOME = f'''
       <h2>One order. Three places. <em>Zero typing.</em></h2>
       <p class="lead">This is the system running on our demo textile store. Every client gets the same flow, shaped around their products.</p>
     </div>
-    {FLOW}
+    {STORY}
     <div class="pipe-foot"><span>Demo store built by TARANMOS · not a real customer</span><a class="btn btn-light btn-sm" href="ROOT__demo/">Try the live demo →</a></div>
   </div>
 </section>
