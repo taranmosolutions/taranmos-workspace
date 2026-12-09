@@ -1,0 +1,18 @@
+# This repo is PUBLIC. Never commit secrets or other people's contact data.
+
+# Secrets and local env files
+.env
+.env.*
+.dev.vars
+*.pem
+*.key
+supabase/.temp/
+supabase/.branches/
+
+# Lead / outreach data (shop owners' names, emails, phone numbers)
+*.csv
+*.tsv
+*.xlsx
+*.xls
+leads/
+outreach/
