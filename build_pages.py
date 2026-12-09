@@ -1,4 +1,4 @@
-import os, sys
+import os, sys, json, re, html as _html
 OUT = sys.argv[1]
 WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.25.69-1.440 1.32-1.99 1.37-.51.05-.99.24-3.33-.69-2.82-1.11-4.6-3.99-4.74-4.18-.14-.18-1.13-1.5-1.13-2.87 0-1.36.71-2.03.97-2.31.25-.28.55-.35.74-.35h.53c.17 0 .4-.06.62.48.25.6.83 2.06.9 2.21.07.15.12.32.02.51-.09.18-.14.3-.28.46-.14.16-.29.36-.42.48-.14.14-.28.29-.12.57.16.28.72 1.19 1.55 1.930 1.06.95 1.96 1.24 2.24 1.38.28.14.44.12.6-.07.17-.19.69-.81.88-1.09.18-.28.37-.23.62-.14.25.09 1.6.76 1.88.9.28.14.46.21.53.32.07.12.07.67-.18 1.36z"/></svg>'
 WA_HI = "Hi Jusvin, I saw the TARANMOS website. I sell on Etsy/Instagram/WhatsApp and want to know more."
@@ -18,9 +18,11 @@ SOCIAL = (
   '<a href="https://www.threads.net/@taranmos_solutions" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M17.5 8.5C16.6 5.6 14.6 4 11.9 4 7.6 4 5 7.1 5 12s2.6 8 6.9 8c3.6 0 6.1-2 6.1-4.9 0-2.5-1.9-3.9-5-3.9-2.3 0-3.7 1-3.7 2.5 0 1.3 1.1 2.2 2.6 2.2 2.6 0 3.8-2 3.6-6.4"/></svg><span>Threads</span></a>'
   '</div>')
 
-def page(path, title, desc, body, active=""):
+def page(path, title, desc, body, active="", noindex=False, ld=None):
     root = "../" * (path.count("/") + 1) if path else ""
     canon = (path + "/") if path else ""
+    robots = '<meta name="robots" content="noindex, follow">\n' if noindex else ""
+    ld = "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>\n" for x in (ld or []))
     R = root
     def cur(name): return ' aria-current="page"' if name == active else ''
     html = f'''<!DOCTYPE html>
@@ -30,13 +32,23 @@ def page(path, title, desc, body, active=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
+{robots}<link rel="canonical" href="https://taranmos.com/{canon}">
+<meta property="og:site_name" content="TARANMOS SOLUTIONS">
+<meta property="og:locale" content="en_IN">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://taranmos.com/{canon}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:type" content="website">
 <meta property="og:image" content="https://taranmos.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TARANMOS SOLUTIONS: You built the brand. We build the system it runs on.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="https://taranmos.com/og.png">
 <meta name="theme-color" content="#F8F4EC">
-<link rel="canonical" href="https://taranmos.com/{canon}">
-<link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
+{ld}<link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="icon" href="{root}brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{root}brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -484,12 +496,45 @@ TERMS = '''
 </div></section>
 '''
 
-page("", "TARANMOS SOLUTIONS · We build the systems growing brands run on", "Your own online store, automatic WhatsApp order updates, orders, dashboards and custom tools for sellers in India and worldwide. Live in 21 days. Free store check.", HOME)
-page("services", "Services · TARANMOS SOLUTIONS", "Online store, WhatsApp automation, orders and inventory, dashboards, custom tools and Meta ads for sellers in India and worldwide.", SERVICES, "services")
-page("work", "Work & demo · TARANMOS SOLUTIONS", "See the TARANMOS system running on a demo textile store: order, dashboard, WhatsApp update.", WORK, "work")
-page("about", "About · TARANMOS SOLUTIONS", "A four-person, founder-led team based in Delhi, India, building systems for sellers worldwide.", ABOUT, "about")
-page("free-store-check", "Free store check · TARANMOS SOLUTIONS", "Send your Etsy or Instagram link and get a free 60-second video of three things costing you sales.", FORM)
-page("thanks", "Thank you · TARANMOS SOLUTIONS", "We got your request.", THANKS)
+# ---- Structured data: only what the pages actually say ----
+SITE = "https://taranmos.com/"
+ORG = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "@id": SITE + "#org",
+  "name": "TARANMOS SOLUTIONS",
+  "url": SITE,
+  "logo": SITE + "brand/taranmos-icon-512.png",
+  "image": SITE + "og.png",
+  "description": "Founder-led team in Delhi, India building online stores, WhatsApp order updates, order and inventory tools, dashboards and custom tools for sellers in India and worldwide.",
+  "email": "contact@taranmos.com",
+  "address": {"@type": "PostalAddress", "addressLocality": "Delhi", "addressCountry": "IN"},
+  "areaServed": [{"@type": "Country", "name": "India"}, "Worldwide"],
+  "priceRange": "₹24,999 – ₹4,00,000",
+  "knowsAbout": ["Online stores", "WhatsApp Business automation", "Order and inventory management", "Business dashboards", "Meta ads"],
+  "sameAs": [
+    "https://www.instagram.com/taranmos_solutions/",
+    "https://www.linkedin.com/company/145551635/",
+    "https://www.threads.net/@taranmos_solutions",
+    "https://www.fiverr.com/taranmos/automate-order-and-shipping-updates-by-email-sms-and-whatsapp",
+  ],
+}
+WEBSITE = {"@context": "https://schema.org", "@type": "WebSite", "@id": SITE + "#website",
+           "name": "TARANMOS SOLUTIONS", "url": SITE, "inLanguage": "en-IN", "publisher": {"@id": SITE + "#org"}}
+
+def _text(h): return " ".join(_html.unescape(re.sub(r"<[^>]+>", "", h)).split())
+# FAQ markup is read from the FAQ on the home page itself, so the two can never drift apart.
+FAQ = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+  {"@type": "Question", "name": _text(q), "acceptedAnswer": {"@type": "Answer", "text": _text(a)}}
+  for q, a in re.findall(r"<details><summary>(.*?)</summary><p>(.*?)</p></details>", HOME, re.S)]}
+assert len(FAQ["mainEntity"]) >= 5, "FAQ markup lost its questions"
+
+page("", "Online stores and WhatsApp order updates for sellers · TARANMOS", "Your own online store with automatic WhatsApp order updates, for Etsy, Instagram and WhatsApp sellers in India and worldwide. Fixed price, live in 21 days.", HOME, ld=[ORG, WEBSITE, FAQ])
+page("services", "Online store, WhatsApp automation and dashboards · TARANMOS", "Online store, WhatsApp order automation, orders and inventory, business dashboards, custom tools and Meta ads for sellers in India and worldwide.", SERVICES, "services")
+page("work", "Demo store: watch WhatsApp order updates work · TARANMOS", "Place a test order on a demo textile store, then send the WhatsApp updates from the seller dashboard. The full TARANMOS system, clickable. No money taken.", WORK, "work")
+page("about", "About · Founder-led team in Delhi, India · TARANMOS", "A four-person, founder-led team based in Delhi, India, building online stores and WhatsApp order systems for sellers worldwide.", ABOUT, "about")
+page("free-store-check", "Free store check for Etsy and Instagram sellers · TARANMOS", "Send your Etsy or Instagram link and get a free 60-second video of three things costing you sales.", FORM)
+page("thanks", "Thank you · TARANMOS SOLUTIONS", "We got your request.", THANKS, noindex=True)
 page("privacy", "Privacy · TARANMOS SOLUTIONS", "How TARANMOS SOLUTIONS handles your details.", PRIVACY)
 page("terms", "Terms · TARANMOS SOLUTIONS", "How TARANMOS SOLUTIONS works: refunds, prices, payments, revisions, timeline and ownership.", TERMS)
 open(os.path.join(OUT, "_redirects"), "w").write("")
