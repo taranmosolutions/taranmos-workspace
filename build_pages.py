@@ -87,7 +87,7 @@ def page(path, title, desc, body, active="", noindex=False, ld=None):
     <div class="cols">
       <div class="f-brand"><a class="logo" href="{root}index.html"><img src="{root}brand/taranmos-logo-white.svg" alt="TARANMOS SOLUTIONS" width="186" height="36"></a><p>We build the systems growing brands run on: store, WhatsApp, orders, dashboards and custom tools.</p><p class="f-meta">Founder-led · Delhi, India · Sellers worldwide</p></div>
       <div><b class="f-h">Company</b><ul><li><a href="{root}services/index.html">Services</a></li><li><a href="{root}work/index.html">Work &amp; demo</a></li><li><a href="{root}index.html#pricing">Pricing</a></li><li><a href="{root}about/index.html">About</a></li></ul></div>
-      <div><b class="f-h">Get started</b><ul><li><a data-wa="{WA_CHECK}">WhatsApp us</a></li><li><a href="{root}free-store-check/index.html">Free store check</a></li><li><a href="https://www.fiverr.com/taranmos/automate-order-and-shipping-updates-by-email-sms-and-whatsapp" target="_blank" rel="noopener">Hire us on Fiverr ↗</a></li></ul></div>
+      <div><b class="f-h">Get started</b><ul><li><a data-wa="{WA_CHECK}">WhatsApp us</a></li><li><a href="{root}free-store-check/index.html">Free store check</a></li><li><a href="https://www.fiverr.com/taranmos/automate-order-and-shipping-updates-by-email-sms-and-whatsapp" target="_blank" rel="noopener">Hire us on Fiverr ↗</a></li><li><a href="https://www.upwork.com/freelancers/~015be4ffc31ee2c8e9" target="_blank" rel="noopener">Hire us on Upwork ↗</a></li></ul></div>
       <div><b class="f-h">Follow</b>{SOCIAL}</div>
     </div>
     <div class="legal"><span>© <span data-year></span> TARANMOS SOLUTIONS · Made in India</span><span class="f-legal"><a href="{root}privacy/index.html">Privacy</a><a href="{root}terms/index.html">Terms</a></span></div>
@@ -371,7 +371,7 @@ HOME = f'''
     <div class="final reveal">
       <h2>Send your shop link.<br><em>Get a free 60-second store check.</em></h2>
       <p class="lead" style="margin:0 auto;max-width:52ch">Store checks start on 1 January 2027. Send your link now to get a place in the queue: you'll get a short video of the three things we'd fix first. No pitch unless you ask.</p>
-      <div class="ctas"><a class="btn btn-wa" data-wa="{WA_CHECK}">{WA}Free store check on WhatsApp</a><a class="btn btn-ghost" href="ROOT__free-store-check/index.html">Prefer a form?</a></div>
+      <div class="ctas"><a class="btn btn-wa" data-wa="{WA_CHECK}">{WA}Free store check on WhatsApp</a><a class="btn btn-ghost" href="ROOT__free-store-check/index.html">Prefer a form?</a><a class="btn btn-ghost" href="https://www.upwork.com/freelancers/~015be4ffc31ee2c8e9" target="_blank" rel="noopener">Hire us on Upwork ↗</a></div>
     </div>
   </div>
 </section>
@@ -389,7 +389,7 @@ SERVICES = f'''
       <div class="card" id="custom"><h3>Custom tools</h3><p>Invoices and GST, customer records, wholesale price lists, export rules by country. If your business does it by hand today, we can probably build it.</p></div>
       <div class="card" id="growth"><h3>Meta ads (after launch)</h3><p>When the store is converting, we run Instagram and Facebook ads on a monthly plan. Ad spend is paid by you directly to Meta.</p></div>
     </div>
-    <div class="final" style="margin-top:48px"><h2>Not sure where to start?</h2><p class="lead" style="margin:0 auto">Send your shop link. We'll tell you the first thing worth fixing, free.</p><div class="ctas"><a class="btn btn-wa" data-wa="{WA_CHECK}">{WA}Free store check on WhatsApp</a></div></div>
+    <div class="final" style="margin-top:48px"><h2>Not sure where to start?</h2><p class="lead" style="margin:0 auto">Send your shop link. We'll tell you the first thing worth fixing, free.</p><div class="ctas"><a class="btn btn-wa" data-wa="{WA_CHECK}">{WA}Free store check on WhatsApp</a><a class="btn btn-ghost" href="https://www.upwork.com/freelancers/~015be4ffc31ee2c8e9" target="_blank" rel="noopener">Hire us on Upwork ↗</a></div></div>
   </div>
 </section>
 '''
@@ -517,6 +517,7 @@ ORG = {
     "https://www.linkedin.com/company/145551635/",
     "https://www.threads.net/@taranmos_solutions",
     "https://www.fiverr.com/taranmos/automate-order-and-shipping-updates-by-email-sms-and-whatsapp",
+    "https://www.upwork.com/freelancers/~015be4ffc31ee2c8e9",
   ],
 }
 WEBSITE = {"@context": "https://schema.org", "@type": "WebSite", "@id": SITE + "#website",
