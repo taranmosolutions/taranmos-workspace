@@ -1,4 +1,4 @@
-/* TARANMOS SOLUTIONS — the ONLY file to edit for contact details and prices. */
+/* TARANMOS SOLUTIONS — the ONLY file to edit for contact details and package names. */
 var TARANMOS = {
   whatsapp: "919582730900",              // Jusvin, confirmed 6 Dec 2026
   web3formsKey: "64da632f-df97-4db2-9256-adad0ff85abd", // Web3Forms public access key (safe to be public)
@@ -9,11 +9,11 @@ var TARANMOS = {
   // and ANTHROPIC_API_KEY is set; see README "Website chat".
   chatEnabled: false,
   pricesConfirmed: true,
-  // Packages (one-time setup). Set 7 Dec 2026. Standard prices, not introductory.
+  // Packages (one-time setup). Prices are not shown on the site (15 Dec 2026): every price is quoted after a call.
   plans: {
-    starter: { name: "Starter", inr: "₹24,999", usd: "$349" },
-    growth:  { name: "Growth",  inr: "₹59,999", usd: "$799" },
-    custom:  { name: "Custom build", inr: "₹1,20,000 – ₹4,00,000", usd: "$1,500 – $5,000" }
+    starter: { name: "Starter", scope: "Up to 50 products" },
+    growth:  { name: "Growth",  scope: "Up to 500 products" },
+    custom:  { name: "Custom build", scope: "Scoped on a call" }
   }
 };
 
@@ -219,7 +219,7 @@ var TARANMOS = {
     var e0 = document.getElementById("estimator"); if (e0) e0.style.display = "none";
   }
 
-  // Estimator: maps what the seller ticks to a package price.
+  // Estimator: maps what the seller ticks to a suggested package (no prices shown).
   var est = TARANMOS.pricesConfirmed ? document.getElementById("estimator") : null;
   if (est) {
     var out = document.getElementById("est-range"), list = document.getElementById("est-list"),
@@ -229,9 +229,9 @@ var TARANMOS = {
       est.querySelectorAll("input[type=checkbox]:checked").forEach(function (c) { picked[c.value] = true; names.push(c.dataset.label); });
       var P = TARANMOS.plans;
       var plan = !names.length ? null : picked.custom ? P.custom : (picked.big || picked.speed || picked.dashboard) ? P.growth : P.starter;
-      out.textContent = plan ? plan.inr : "Pick what you need";
-      if (planEl) planEl.textContent = plan ? plan.name + " · one-time setup" : "Estimated one-time setup";
-      if (usdEl) usdEl.textContent = plan ? "GST extra where applicable · " + plan.usd + " outside India" : "";
+      out.textContent = plan ? plan.name : "Pick what you need";
+      if (planEl) planEl.textContent = plan ? "Suggested package · " + plan.scope : "Suggested package";
+      if (usdEl) usdEl.textContent = plan ? "Priced on a 15-minute call." : "";
       list.textContent = names.length ? names.join(" + ") : "Nothing selected yet";
       var wa = document.getElementById("est-wa");
       if (wa) {

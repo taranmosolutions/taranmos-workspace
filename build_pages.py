@@ -305,13 +305,13 @@ HOME = f'''
       <p class="lead">Your store platform's plan and any ad spend are paid by you directly, never through us.</p>
     </div>
     <div class="price-grid">
-      <div class="plan reveal"><h3>Starter</h3><span class="from">one-time setup</span><div class="amt">₹24,999</div><span class="usd">GST extra where applicable · $349 outside India</span><p style="color:var(--muted);margin:0">Your own store, set up or cleaned up, with WhatsApp updates.</p>
+      <div class="plan reveal"><h3>Starter</h3><span class="from">one-time setup · up to 50 products</span><div class="amt amt-call">Priced on a 15-minute call</div><span class="usd">Fixed in writing before we start · India &amp; worldwide</span><p style="color:var(--muted);margin:0">Your own store, set up or cleaned up, with WhatsApp updates.</p>
         <ul class="ticks"><li>Store setup or cleanup, up to 50 products</li><li>Payments in India &amp; abroad</li><li>WhatsApp order notifications</li><li>1 revision round</li></ul>
         <a class="btn btn-ghost" data-wa="Hi Jusvin, I'm interested in the Starter package. My shop link is: ">Ask about Starter</a></div>
-      <div class="plan featured reveal"><h3>Growth</h3><span class="from">one-time setup</span><div class="amt">₹59,999</div><span class="usd">GST extra where applicable · $799 outside India</span><p style="color:var(--muted);margin:0">A bigger store plus the system to run it.</p>
+      <div class="plan featured reveal"><h3>Growth</h3><span class="from">one-time setup · up to 500 products</span><div class="amt amt-call">Priced on a 15-minute call</div><span class="usd">Fixed in writing before we start · India &amp; worldwide</span><p style="color:var(--muted);margin:0">A bigger store plus the system to run it.</p>
         <ul class="ticks"><li>Everything in Starter</li><li>Up to 500 products</li><li>Checkout &amp; speed fixes</li><li>Order status dashboard</li><li>Orders &amp; inventory set up</li><li>Shipping &amp; courier set up</li><li>WhatsApp automation</li><li>2 revision rounds</li></ul>
         <a class="btn btn-wa" data-wa="Hi Jusvin, I'm interested in the Growth package. My shop link is: ">{WA}Ask about Growth</a></div>
-      <div class="plan reveal"><h3>Custom</h3><span class="from">custom build, usually</span><div class="amt amt-range">₹1,20,000 – ₹4,00,000</div><span class="usd">GST extra where applicable · $1,500 – $5,000 outside India</span><p style="color:var(--muted);margin:0">Tools built for your exact business. Fixed price after a call.</p>
+      <div class="plan reveal"><h3>Custom</h3><span class="from">custom build</span><div class="amt amt-call">Scoped on a call</div><span class="usd">Fixed in writing before we start · India &amp; worldwide</span><p style="color:var(--muted);margin:0">Tools built for your exact business. Fixed price after a call.</p>
         <ul class="ticks"><li>Invoices &amp; GST</li><li>Customer records (CRM)</li><li>Wholesale / B2B price lists</li><li>2 revision rounds</li></ul>
         <a class="btn btn-ghost" data-wa="Hi Jusvin, I need something custom for my business. Here's what I do: ">Describe what you need</a></div>
     </div>
@@ -327,11 +327,11 @@ HOME = f'''
         <label class="opt"><input type="checkbox" value="custom" data-label="Custom tool"> A custom tool (invoices, CRM, wholesale…)</label>
       </fieldset>
       <div class="est-out" aria-live="polite">
-        <small style="color:#C3C9E6" id="est-plan">Estimated one-time setup</small>
+        <small style="color:#C3C9E6" id="est-plan">Suggested package</small>
         <div class="range" id="est-range">–</div>
         <p id="est-list"></p>
         <p id="est-usd"></p>
-        <p>An estimate, not a quote. Your final price is fixed in writing after a 15-minute call.</p>
+        <p>Not a quote. Your scope and fixed price come in writing after the call.</p>
         <a class="btn btn-wa" id="est-wa" href="#" target="_blank" rel="noopener">{WA}Send this to Jusvin</a>
       </div>
     </form>
@@ -483,7 +483,7 @@ TERMS = '''
 <p><strong>If we can't deliver:</strong> if something in the scope doesn't work and we can't fix it, we refund what you paid for that part.</p>
 <p>Refunds go back to the account you paid from, once we've both agreed the amount in writing. Money you paid directly to other companies (see below) is refunded by them under their own rules, not by us.</p>
 <h2>Scope and price</h2><p>Every project gets a written scope and a fixed price before we begin. Anything outside the scope is quoted separately, and we only do it after you say yes.</p>
-<p>Our standard prices for a one-time setup: <strong>Starter ₹24,999</strong> ($349 outside India), up to 50 products. <strong>Growth ₹59,999</strong> ($799 outside India), up to 500 products. <strong>Custom builds</strong> usually ₹1,20,000 to ₹4,00,000 ($1,500 to $5,000), fixed after a call. GST extra where applicable.</p>
+<p>Our one-time setup packages: <strong>Starter</strong>, up to 50 products. <strong>Growth</strong>, up to 500 products. <strong>Custom builds</strong>, scoped after a call. The price for your project is the one in your written quote. GST extra where applicable.</p>
 <h2>Payments</h2><p>You pay 50% when we start and 50% at launch, once your store is live and a test order has gone through.</p>
 <h2>Timeline</h2><p>Most stores go live within 21 days of the first payment. The clock starts once we have your products, photos and the logins we need. Waiting on any of these moves the date by the same number of days.</p>
 <h2>Revisions</h2><p>Starter includes 1 revision round. Growth and custom builds include 2. Use them within 14 days of handover, the day your store goes live and we hand over the accounts. New pages, features or tools are quoted separately.</p>
@@ -510,7 +510,6 @@ ORG = {
   "email": "contact@taranmos.com",
   "address": {"@type": "PostalAddress", "addressLocality": "Delhi", "addressCountry": "IN"},
   "areaServed": [{"@type": "Country", "name": "India"}, "Worldwide"],
-  "priceRange": "₹24,999 – ₹4,00,000",
   "knowsAbout": ["Online stores", "WhatsApp Business automation", "Order and inventory management", "Business dashboards", "Meta ads"],
   "sameAs": [
     "https://www.instagram.com/taranmos_solutions/",
