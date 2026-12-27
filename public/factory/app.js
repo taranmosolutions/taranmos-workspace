@@ -60,6 +60,7 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("looks").hidden) { looks(false); $("look").focus(); } });
   var large = false; try { large = localStorage.getItem("fd_big") === "1"; } catch (e) {}
   var items, log, step, view, busy, asking, onMove = null, tale = 0, told = 0, cur = null, room = null, sound = true, chips = {};
+  try { sound = localStorage.getItem("fd_sound") !== "0"; } catch (e) {}
   var get = function (c) { return items.filter(function (i) { return i.code === c; })[0]; };
   var low = function (i) { return !i.empty && i.qty < i.min; };
   var lows = function () { return items.filter(low); };
@@ -85,6 +86,22 @@
     if (!sound) return;
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime; o.type = "square"; o.frequency.value = ok ? 2300 : 300; g.gain.setValueAtTime(.05, t); g.gain.setValueAtTime(.05, t + .09); g.gain.linearRampToValueAtTime(0, t + .12); o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + .13); } catch (e) {}
   }
+
+  /* ---- the voice: one recorded line for each guided step, in both languages, played once each ----
+     Nothing plays before the first tap. One player is used throughout, because phones only allow sound from a player a tap has started. */
+  var LINES = ["s1", "s2", "s3", "s4", "t1", "f1", "d1", "t2", "d2", "t3", "d3", "eve", "own", "made", "end"], voice = null, line = "", heard = {}, soon = 0;
+  function clip(id) { return (window.VOICE || {})[(hi ? "hi/" : "en/") + id] || "voice/" + (hi ? "hi/" : "en/") + id + ".mp3"; }
+  function hush() { clearTimeout(soon); if (voice) voice.pause(); $("snd").classList.remove("talk"); }
+  function say(id, wait) {
+    if (id === line && heard[id]) return; hush(); line = id; if (!id || !sound || heard[id]) return; heard[id] = 1;
+    var go = function () {
+      if (!voice) { voice = new Audio(); voice.onplaying = function () { $("snd").classList.add("talk"); }; voice.onended = voice.onerror = function () { $("snd").classList.remove("talk"); }; }
+      voice.src = clip(id); var p = voice.play(); if (p) p.catch(function () {}); // blocked or offline: the words are on screen anyway
+      var n = LINES[LINES.indexOf(id) + 1]; if (n && !window.VOICE) fetch(clip(n)).catch(function () {});
+    };
+    if (wait) soon = setTimeout(go, wait); else go();
+  }
+  document.addEventListener("visibilitychange", function () { if (!voice || voice.ended || !$("snd").classList.contains("talk")) return; if (document.hidden) voice.pause(); else voice.play().catch(function () {}); });
 
   /* ---- rack chips ---- */
   function paintChips() {
@@ -136,7 +153,7 @@
     $("nav").innerHTML = [["rack", "Factory"], ["stock", "Stock"], ["order", t("To order", "Order")], ["log", t("Log", "Record")], ["more", t("More", "Aur")]].map(function (v) { return '<button data-v="' + v[0] + '" aria-current="' + (view === v[0] || (v[0] === "rack" && view === "free") || (v[0] === "stock" && view === "item")) + '">' + svg(v[0]) + v[1] + (v[0] === "order" && n ? "<em>" + n + "</em>" : "") + "</button>"; }).join("");
   }
   $("nav").onclick = function (e) { var b = e.target.closest("button"); if (b && !busy) open(b.dataset.v); };
-  function open(v) { view = v; left = 14; if (v !== "rack") away(); ({ rack: rackView, stock: stockView, order: orderView, log: logView, more: moreView })[v](); }
+  function open(v) { say(""); view = v; left = 14; if (v !== "rack") away(); ({ rack: rackView, stock: stockView, order: orderView, log: logView, more: moreView })[v](); }
   function away() { $("stage").classList.remove("zoom"); $("finder").className = "finder"; if (room && room.where().lvl !== "floor") room.go({ lvl: "floor" }); }
 
   /* ---- the owner's problem, told before anyone is asked to scan ---- */
@@ -163,6 +180,7 @@
       if (n === 3) { R.go({ lvl: "gate" }, 1300); R.truck(true); R.running(false); }
       if (n === 4) { labels(false); R.go({ lvl: "bin", id: b.id }, 1700); R.truck(false); R.running(true); }
     }
+    say("s" + n);
     on("nx", function () { if (n < 4) { tale++; story(); } else begin(); }); on("skip", begin);
   }
   function rackView() {
@@ -173,7 +191,7 @@
       var lab = function () { var w = room ? room.where() : { lvl: "rack", r: it.r }; $("go").textContent = w.lvl === "floor" ? t("Go to Rack ", "Chaliye Rack ") + it.r : k.b; };
       lab(); onMove = function () { if ($("go") && asking) lab(); };
       on("go", function () { if (room && room.where().lvl === "floor") toRack(it.r); else pick(it); });
-      if (room && step === 2) { room.truck(true); }
+      if (room && step === 2) { room.truck(true); } say("t" + step);
     }
     else if (step === 4) { if (room) room.dusk(true); stockView(); }
     else if (step === 5) { flatRack = "C"; ownForm(); }
@@ -226,7 +244,7 @@
       fresh = false; draw(); var b = $("body").querySelector('[data-k="' + x + '"]'); if (b) b.focus({ preventScroll: true });
     };
     keys = function (e) { if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === "Backspace") press("⌫"); else if (e.key === "Enter" && !/BUTTON|A|INPUT/.test(document.activeElement.tagName) && $("save") && !$("save").disabled) $("save").click(); };
-    draw();
+    draw(); say(mine && step === 1 && mode === "out" ? "f1" : "");
   }
 
   /* ---- every change goes through here, so stock, lots, lists and the log can never disagree ---- */
@@ -261,6 +279,8 @@
       if (guide) b += '<p class="you"><b>' + t("For you:", "Aapke liye:") + "</b> " + task(step).you + "</p>";
       show((guide ? dots() : "") + b + '<button class="go push" id="nx">' + (guide ? task(step).nx : t("Back to the rack", "Rack par wapas")) + "</button>" + (d ? '<button class="link" id="undo">' + t("Undo this", "Yeh entry hatayein") + "</button>" : ""), "mid");
       if (play) { play = false; roll($("nw"), was, now); }
+      // The line must match what really happened, so it stays quiet if the visitor typed a different number.
+      say(guide && (first || (step === 2 && !isLow && wasLow) || (step === 3 && isLow && !wasLow)) ? "d" + step : "", 350);
       on("nx", guide ? next : rackView);
       on("undo", function () { move(it, -d, { kind: "undo", note: t("undo", "wapas") }); sync(); toast(t("Reversed. Both entries stay in the log.", "Wapas ho gaya. Dono entry record mein rahengi.")); if (room) room.go({ lvl: "floor" }); rackView(); });
     })();
@@ -295,6 +315,7 @@
     show((eve ? dots() + "<h2>" + t("7 pm. You are home. The evening shift is still working.", "Shaam 7 baje. Aap ghar par hain, shift abhi chal rahi hai.") + '</h2><p class="lead">' + t("Watch the numbers move as they scan. Tap a part for its full register.", "Wahan scan hota hai, yahan number badalta hai. Part par tap karke uska register dekhiye.") + '</p><button class="go" id="nx">' + t("Next: try one of your own parts", "Aage: apna ek part daaliye") + "</button>" : "<h2>" + t("Stock right now", "Abhi ka stock") + "</h2>") +
       '<div class="stats">' + tile(t("Stock value", "Stock ki keemat"), "₹" + fmt(worth()), "kv") + tile(t("Below reorder", "Order level se kam"), lows().length, "kl", "order", lows().length) + tile(t("Scans today", "Aaj ke scan"), scans, "ks", "log") + tile(t("Open lots", "Khule lot"), open) + "</div>" +
       search("find", t("Search name, code or rack", "Naam, code ya rack likhiye")) + '<div id="rows"></div>', true);
+    say(eve ? "eve" : "");
     var draw = function () {
       var q = $("find").value.trim().toLowerCase(), r = real.filter(function (i) { return (i.name + " " + i.code + " " + i.rack).toLowerCase().indexOf(q) > -1; });
       $("rows").innerHTML = CATS.map(function (c) {
@@ -390,7 +411,7 @@
 
   /* ---- the visitor's own part ---- */
   function ownForm() {
-    cur = ownForm; if (room) room.dusk(false); var had = items[OWN].empty ? null : items[OWN];
+    cur = ownForm; say("own"); if (room) room.dusk(false); var had = items[OWN].empty ? null : items[OWN];
     show(dots() + "<h2>" + t("Now put your own part on the rack.", "Ab apna ek part rack par rakhiye.") + '</h2><label for="nm">' + t("A part you make or buy", "Jo part aap banate ya khareedte hain") + '<input id="nm" maxlength="34" autocomplete="off" placeholder="Engine mount" value="' + (had ? esc(had.name) : "") + '"></label>' +
       '<div class="two"><label for="nq">' + t("How many now", "Abhi kitne hain") + '<input id="nq" type="number" inputmode="numeric" min="1" value="' + (had ? had.qty : 240) + '"></label><label for="nl">' + t("Reorder below", "Order level") + '<input id="nl" type="number" inputmode="numeric" min="0" value="' + (had ? had.min : 100) + '"></label></div>' +
       '<p class="err" id="err" role="alert"></p><button class="go push" id="mk">' + t("Make its label", "Label banaiye") + '</button><p class="fine">' + t("What you type stays on this phone or computer.", "Jo aap likhte hain, isi phone ya computer mein rehta hai.") + '</p><button class="link" id="skip">' + t("Skip this", "Rehne dein") + "</button>", "mid");
@@ -408,7 +429,7 @@
     });
   }
   function madeView(it) {
-    cur = function () { madeView(it); };
+    cur = function () { madeView(it); }; say("made", 350);
     show(dots() + "<h2>" + esc(it.name) + t(" now has its own label.", " ka apna label ban gaya.") + '</h2><div id="lab"></div><p class="lead">' + t("This barcode is real. Any barcode scanner app can read it off this screen. Every bin in your store room would get one.", "Yeh asli barcode hai. Koi bhi barcode scanner app ise screen se padh sakta hai. Aapke har bin par aisa label lagega.") + '</p><button class="go push" id="nx">' + t("How would this start in my factory?", "Meri factory mein kaise hoga?") + '</button><button class="link" id="try">' + t("Scan it and issue some", "Ise scan karke dekhein") + "</button>", "mid");
     var c = label(it); c.className = "label"; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Barcode label for " + it.name); $("lab").appendChild(c);
     on("nx", function () { step = 6; reach(6); away(); endView(); }); on("try", function () { step = 6; reach(6); form(it, "out"); });
@@ -476,18 +497,18 @@
   function size() { $("panel").classList.toggle("large", large); }
   document.addEventListener("click", function (e) { if (!e.target.closest || !e.target.closest("#big")) return; large = !large; try { localStorage.setItem("fd_big", large ? "1" : ""); } catch (x) {} size(); $("big").setAttribute("aria-pressed", large); fit(); });
   function addView(back) {
-    cur = function () { addView(back); }; view = "more"; away();
+    cur = function () { addView(back); }; view = "more"; away(); say("");
     show(tabs(2, back) + "<h2>" + t("What we can add or make for you", "Aapke liye aur kya bana sakte hain") + '</h2><h3>' + t("Other software for your factory", "Factory ke liye doosre software") + '</h3><p class="lead">' + t("The first one is already used at a parts manufacturer. The others would be made for you, after we see how you work today.", "Pehla ek parts manufacturer mein chal raha hai. Baaki aapke kaam ka tareeka dekh kar aapke liye banenge.") + '</p><div class="feats">' +
       software().map(function (x) { return '<a class="feat ask" target="_blank" rel="noopener" href="' + chat(t("Hello Jusvin, I tried the store room demo. I want to ask about this for my factory: ", "Namaste Jusvin, maine store room ka demo dekha. Apni factory ke liye iske baare mein poochhna hai: ") + x[1]) + '">' + svg(x[0]) + "<span><b>" + x[1] + "</b>" + (x[3] ? '<u>' + t("In use today", "Aaj chal raha hai") + "</u>" : "") + "<small>" + x[2] + "</small></span><em>" + t("Ask", "Poochhein") + "</em></a>"; }).join("") + '</div><h3>' + t("Added to this stock tool", "Isi stock tool mein jud sakta hai") + '</h3><p class="lead">' + t("None of these are in the tool today. Each is built for your factory and agreed separately, once the first store room runs well.", "Yeh abhi tool mein nahi hain. Pehla store room theek chalne ke baad, har cheez aapki factory ke hisaab se alag se banegi.") + "</p><div>" + qa(extras()) + "</div><p class=\"lead\">" + t("Something else slows you down? Tell us.", "Kuch aur kaam atakta hai? Bataiye.") + "</p>" + wa(), true);
     asked(); wire(back); $("body").querySelectorAll(".ask").forEach(function (a) { a.addEventListener("click", function () { reach(7); }); });
   }
   function askView(back) {
-    cur = function () { askView(back); }; view = "more"; away();
+    cur = function () { askView(back); }; view = "more"; away(); say("");
     show(tabs(1, back) + '<h2>' + t("Questions owners ask", "Owners ke sawaal") + "</h2>" + questions().map(function (g, i) { return '<h3 id="q' + i + '">' + g[0] + "</h3>" + (g[1] ? '<p class="lead">' + g[1] + "</p>" : "") + "<div>" + qa(g[2]) + "</div>"; }).join("") + '<p class="lead">' + t("Something else you need?", "Kuch aur chahiye?") + "</p>" + wa(), true);
     asked(); wire(back);
   }
   function endView() {
-    cur = endView;
+    cur = endView; say("end");
     var how = [t("You give us your item list, up to 300 items.", "Aap apni item list dete hain, 300 items tak."), t("We load it and prepare a barcode label for each item.", "Hum list daalte hain aur har item ka barcode label taiyaar karte hain."), t("The labels go on your bins and racks.", "Label aapke bin aur rack par lagte hain."), t("We train your store staff until they can do it alone.", "Hum store staff ko sikhate hain, jab tak woh khud na kar lein.")];
     show("<h2>" + t("How it starts in your store room", "Aapke store room mein kaise shuru hoga") + "</h2><ol>" + how.map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ol><p class="lead">' + t("One store room, running in 7 working days from your item list. A parts manufacturer already uses this kind of system every day.", "Ek store room, item list milne ke 7 working days mein chalu. Ek parts manufacturer aisa system roz use karta hai.") + "</p>" +
       wa() + "<div>" +
@@ -495,7 +516,7 @@
     asked(); on("free", freeView); on("faq", function () { askView(endView); }); on("add", function () { addView(endView); }); on("all", function () { open("more"); });
   }
   function freeView() {
-    cur = freeView; asking = false; view = "free"; left = 14; away();
+    cur = freeView; say(""); asking = false; view = "free"; left = 14; away();
     show("<h2>" + t("Tap any bin to scan it.", "Kisi bhi bin par tap karke scan karein.") + '</h2><p class="lead">' + t("The store keeps working around you. Issue, receive or count anything.", "Store ka kaam chalta rahega. Kuch bhi nikaaliye, jodiye ya giniye.") + '</p><button class="alt push" id="fin">' + t("How it starts in your store room", "Aapke yahan kaise shuru hoga") + '</button><button class="link" id="all">' + t("See everything it does", "Aur kya karta hai, dekhiye") + "</button>"); on("fin", endView); on("all", function () { open("more"); });
   }
 
@@ -503,7 +524,7 @@
   function reset() {
     items = stock(); step = 0; view = "rack"; busy = false; off = false; keys = null; mins = 16 * 60 + 5; scans = 14; left = 0; turn = 0;
     log = [{ t: "8:45 am", code: "BSH-0001", name: "Brass bush 20 mm", d: -40 }, { t: "8:30 am", code: "NUT-0001", name: "Hex nut M8", d: 600 }];
-    told = 0; onMove = null; flatRack = "A"; $("chips").textContent = ""; chips = {};
+    told = 0; heard = {}; say(""); onMove = null; flatRack = "A"; $("chips").textContent = ""; chips = {};
   }
   function intro() {
     cur = intro; paintState(); $("nav").hidden = true; board(); labels(true);
@@ -516,8 +537,8 @@
   function begin() {
     reach(1); step = 1; tale = 0; get("BRG-0001").qty = 500; board(); labels(false); sync(); if (room) { room.truck(false); room.running(true); if (room.where().lvl !== "floor") room.go({ lvl: "floor" }, 1500); } $("finder").className = "finder"; $("stage").classList.remove("intro"); $("hint").textContent = t("Drag to turn the factory", "Factory ghumaane ke liye drag karein"); $("hint").hidden = !room; setTimeout(function () { $("hint").hidden = true; }, 5000); rackView();
   }
-  function lang() { $("lang").textContent = hi ? "English" : "Hinglish"; document.documentElement.lang = hi ? "hi-Latn" : "en"; dress(); if (items) paintState(); }
-  $("lang").onclick = function () { if (busy) return; hi = !hi; try { localStorage.setItem("fd_lang", hi ? "hi" : "en"); } catch (e) {} lang(); cur(); };
+  function lang() { $("lang").textContent = hi ? "English" : "Hinglish"; document.documentElement.lang = hi ? "hi-Latn" : "en"; dress(); paintSound(); if (items) paintState(); }
+  $("lang").onclick = function () { if (busy) return; hi = !hi; try { localStorage.setItem("fd_lang", hi ? "hi" : "en"); } catch (e) {} heard = {}; lang(); cur(); };
   addEventListener("keydown", function (e) { if (keys && !busy && !e.ctrlKey && !e.metaKey && !e.altKey) keys(e); });
   // Buttons ripple from the finger, as they do in the tool.
   document.addEventListener("pointerdown", function (e) { var b = e.target.closest && e.target.closest(".go,.alt,.confirm,.pad button,.modes button,nav button,.feat,.stat"); if (!b || calm) return; var q = b.getBoundingClientRect(), d = Math.max(q.width, q.height) * 2, i = document.createElement("i"); i.className = "rip"; i.style.cssText = "width:" + d + "px;height:" + d + "px;left:" + (e.clientX - q.left - d / 2) + "px;top:" + (e.clientY - q.top - d / 2) + "px"; b.appendChild(i); setTimeout(function () { i.remove(); }, 520); });
@@ -526,7 +547,8 @@
     $("stage").classList.add("intro"); $("hint").hidden = true; away(); sync(true); intro();
   };
   $("up").onclick = function () { if (busy) return; view = "rack"; asking = true; rackView(); };
-  $("snd").onclick = function () { sound = !sound; $("snd").setAttribute("aria-pressed", sound); $("wave").setAttribute("d", sound ? "M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12" : "M17 9l5 6M22 9l-5 6"); };
+  function paintSound() { $("snd").setAttribute("aria-pressed", sound); $("snd").setAttribute("aria-label", t("Voice and sounds", "Awaaz")); $("snd").lastChild.textContent = sound ? t("Voice on", "Awaaz chalu") : t("Voice off", "Awaaz band"); $("wave").setAttribute("d", sound ? "M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12" : "M17 9l5 6M22 9l-5 6"); }
+  $("snd").onclick = function () { sound = !sound; try { localStorage.setItem("fd_sound", sound ? "1" : "0"); } catch (e) {} paintSound(); if (!sound) return hush(); var l = line; line = ""; heard[l] = 0; say(l); }; // switched back on, it says the current step again
 
   /* ---- time spent, only for a personal link ---- */
   var key = (/[?&]k=([a-z0-9]{8})(?:&|$)/.exec(location.search) || [])[1], T = window.TARANMOS || {}, secs = 0, taps = 0, far = 0, last = 0, sent = "", sid;

@@ -9,3 +9,6 @@
 /dash/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
+
+/factory/voice/*
+  Cache-Control: public, max-age=86400
