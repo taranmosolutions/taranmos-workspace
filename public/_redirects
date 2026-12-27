@@ -1,4 +1,0 @@
-
-# Catalogue is not public yet. Cloudflare keeps deleted files for up to a week, so send visitors home.
-/catalogue / 302
-/catalogue/* / 302
