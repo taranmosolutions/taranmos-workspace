@@ -74,6 +74,7 @@ def page(path, title, desc, body, active="", noindex=False, ld=None):
   <nav class="mnav" id="mnav" aria-label="Mobile">
     <a href="{root}services/index.html"{cur("services")}>Services</a>
     <a href="{root}work/index.html"{cur("work")}>Work &amp; demo</a>
+    <a href="{root}factory/">Factory demo</a>
     <a href="{root}index.html#pricing">Pricing</a>
     <a href="{root}about/index.html"{cur("about")}>About</a>
     <a href="{root}free-store-check/index.html">Free store check</a>
@@ -86,7 +87,7 @@ def page(path, title, desc, body, active="", noindex=False, ld=None):
   <div class="wrap">
     <div class="cols">
       <div class="f-brand"><a class="logo" href="{root}index.html"><img src="{root}brand/taranmos-logo-white.svg" alt="TARANMOS SOLUTIONS" width="186" height="36"></a><p>We build the systems growing brands run on: store, WhatsApp, orders, dashboards and custom tools.</p><p class="f-meta">Founder-led · Delhi, India · Sellers worldwide</p></div>
-      <div><b class="f-h">Company</b><ul><li><a href="{root}services/index.html">Services</a></li><li><a href="{root}work/index.html">Work &amp; demo</a></li><li><a href="{root}index.html#pricing">Pricing</a></li><li><a href="{root}about/index.html">About</a></li></ul></div>
+      <div><b class="f-h">Company</b><ul><li><a href="{root}services/index.html">Services</a></li><li><a href="{root}work/index.html">Work &amp; demo</a></li><li><a href="{root}factory/">Factory demo</a></li><li><a href="{root}index.html#pricing">Pricing</a></li><li><a href="{root}about/index.html">About</a></li></ul></div>
       <div><b class="f-h">Get started</b><ul><li><a data-wa="{WA_CHECK}">WhatsApp us</a></li><li><a href="{root}free-store-check/index.html">Free store check</a></li><li><a href="https://www.fiverr.com/taranmos/automate-order-and-shipping-updates-by-email-sms-and-whatsapp" target="_blank" rel="noopener">Hire us on Fiverr ↗</a></li></ul></div>
       <div><b class="f-h">Follow</b>{SOCIAL}</div>
     </div>
@@ -128,6 +129,7 @@ HOME = f'''
         <a class="btn btn-wa" data-wa="{WA_CHECK}">{WA}Free store check on WhatsApp</a>
         <a class="btn btn-ghost" href="#how-it-runs">See it working ↓</a>
       </div>
+      <p class="hero-alt">Run a factory? <a href="ROOT__factory/">Try the 3D store room demo →</a></p>
       <div class="founder"><div class="av">J<!-- PHOTO: replace J with <img src="jusvin.jpg" alt="Jusvin"> --></div><div><b>Jusvin</b>, founder · answers every message personally<br>Replies within 24 hours, usually the same day</div></div>
       <div class="chips"><span class="chip">Online store</span><span class="chip">WhatsApp automation</span><span class="chip">Orders &amp; inventory</span><span class="chip">Dashboard</span><span class="chip">Custom tools</span></div>
     </div>
@@ -171,6 +173,20 @@ HOME = f'''
     </div>
     {PIPE}
     <div class="pipe-foot"><span>Demo store built by TARANMOS · not a real customer</span><a class="btn btn-light btn-sm" href="ROOT__demo/">Try the live demo →</a></div>
+  </div>
+</section>
+
+<section class="block alt" id="factory">
+  <div class="wrap fac">
+    <a class="fac-shot reveal" href="ROOT__factory/"><img src="ROOT__img/factory-1200.webp" srcset="ROOT__img/factory-720.webp 720w, ROOT__img/factory-1200.webp 1200w" sizes="(max-width:900px) 92vw, 660px" width="1200" height="816" loading="lazy" alt="The 3D demo: a small factory with three racks of parts bins, power presses and a loading bay. One bin is yellow because it is running low."><span class="fac-go">Open the 3D demo</span></a>
+    <div class="reveal">
+      <p class="eyebrow">For factories</p>
+      <h2>The register says one number. <em>The rack says another.</em></h2>
+      <p class="lead">We also build barcode stock systems for small manufacturers. Walk into a 3D store room, issue a few bearings and watch the count change.</p>
+      <ul class="ticks"><li>Two minutes, in English or Hinglish, with a voice</li><li>Works on your phone, nothing to install</li><li>The stock in it is made up</li></ul>
+      <p class="fac-note">The same kind of tool runs every day at a parts manufacturer.</p>
+      <div class="ctas"><a class="btn btn-fac" href="ROOT__factory/">Try the factory demo</a><a class="btn btn-ghost" data-wa="Hi Jusvin, I saw the factory demo on your website. I run a factory and want to know more.">Ask about my factory</a></div>
+    </div>
   </div>
 </section>
 

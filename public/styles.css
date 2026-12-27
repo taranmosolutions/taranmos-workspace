@@ -480,3 +480,16 @@ footer.site .f-legal{display:flex;gap:20px}
 .timeline.js-fill .fill{transition:none!important}
 .timeline.tl-anim .tstep:before{transition:background-color .15s ease-out,transform .3s cubic-bezier(.3,1.6,.5,1),box-shadow .3s ease}
 @media(max-width:900px){.timeline:before,.timeline .fill{top:calc(var(--tl-start,0px) + 10px)}}
+
+/* Factory demo on the home page */
+.hero-alt{margin:-8px 0 20px;font-size:15px;color:var(--muted)}.hero-alt a{font-weight:600;color:var(--indigo)}
+.fac{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.fac h2{font-size:clamp(28px,3.2vw,40px)}
+.fac .ticks{margin:18px 0 14px}.fac-note{margin:0;color:var(--muted);font-size:15px}.fac .ctas{margin:24px 0 0}
+.fac-shot{position:relative;display:block;border-radius:var(--r);overflow:hidden;box-shadow:var(--lift);background:#DCE6F1}
+.fac-shot img{width:100%;height:auto;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.fac-shot:focus-visible{outline:3px solid var(--indigo5);outline-offset:4px}
+.fac-go{position:absolute;left:16px;bottom:16px;background:#fff;color:var(--indigo);font-weight:600;font-size:15px;border-radius:999px;padding:10px 18px;box-shadow:var(--shadow)}
+.btn-fac{background:var(--indigo);color:#fff}.btn-fac:hover{background:var(--indigo-deep)}
+@media(hover:hover) and (pointer:fine){.fac-shot:hover img{transform:scale(1.025)}}
+@media(max-width:900px){.fac{grid-template-columns:1fr;gap:28px}}
