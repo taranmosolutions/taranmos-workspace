@@ -48,7 +48,7 @@
   }
   var keys = null, off = false, mins = 0, scans = 0, left = 0;
   // The look of the page and the 3D room, remembered on this device
-  var LOOKS = window.THEMES, root = document.documentElement, look = LOOKS[root.dataset.theme] ? root.dataset.theme : "festive";
+  var LOOKS = window.THEMES, root = document.documentElement, look = LOOKS[root.dataset.theme] ? root.dataset.theme : "pro";
   function dress() {
     root.dataset.theme = look; document.querySelector("meta[name=theme-color]").content = LOOKS[look].bar; ["--d0", "--d1"].forEach(function (n, i) { root.style.setProperty(n, LOOKS[look].dots[i]); }); $("look").lastChild.textContent = "Theme"; $("look").setAttribute("aria-label", t("Change theme, now ", "Theme badlein, abhi ") + LOOKS[look].name); $("looks").setAttribute("aria-label", t("Themes", "Themes"));
     $("looks").innerHTML = Object.keys(LOOKS).map(function (k) { var q = LOOKS[k]; return '<button data-look="' + k + '" aria-pressed="' + (k === look) + '" style="--d0:' + q.dots[0] + ";--d1:" + q.dots[1] + '"><i aria-hidden="true"></i>' + q.name + "</button>"; }).join("");
