@@ -11,7 +11,7 @@
 
   var W = {
     f: ["Factory", "Factory"], s: ["Online store", "Online store"], w: ["Our work", "Hamara kaam"],
-    prev: ["Back", "Peeche"], next: ["Next", "Aage"], start: ["Start", "Shuru"], again: ["Start again", "Phir se"], all: ["List", "List"], close: ["Close", "Band karein"],
+    prev: ["Back", "Peeche"], next: ["Next", "Aage"], start: ["Start", "Shuru"], again: ["Start again", "Phir se"], all: ["Photo list", "Photo list"], big: ["Larger text", "Bada text"], small: ["Normal text", "Normal text"], here: ["Now showing: ", "Ab saamne: "], close: ["Close", "Band karein"],
     h: ["What slows your work down?", "Kaam kahan atakta hai?"],
     h1: ["Follow the thread. Every photo is a job people still do by hand.", "Dhaage ke saath chaliye. Har photo ek kaam hai jo aaj bhi haath se hota hai."],
     h2: ["Tap a photo to see what we would make for you.", "Photo par tap kijiye, dekhiye hum kya banayenge."],
@@ -80,7 +80,7 @@
         s.px = 340; s.py = 52;
       } else {
         var work = s.z === "w", r = jit(i * 7, 2.6), flip = s.n % 2, tall = it.id === "owner", w = tall ? 330 : 440, ph = tall ? 400 : work ? 275 : 306, px = flip ? 150 : 20, mark = it.mark || (it.use ? "use" : ""), kind = work ? 0 : [0, 2, 1][s.n % 3], paper = ["", " grid", " torn", ""][(s.n * 3 + 1) % 4];
-        g = '<button class="print k' + kind + '" data-i="' + i + '" style="' + box(px, 30, w, r) + '"><img class="ph" alt="" src="' + (work ? "work/" : "pics/") + it.id + '.webp" style="height:' + ph + 'px"><span class="cap">' + esc(t(it.t)) + "</span></button>";
+        g = '<button class="print k' + kind + '" aria-label="' + esc(t(it.t) + (/[.?!”]$/.test(t(it.t)) ? " " : ". ") + t(it.p) + (mark ? " " + t(W[mark === "use" ? "inuse" : mark]) + "." : "")) + '" data-i="' + i + '" style="' + box(px, 30, w, r) + '"><img class="ph" alt="" src="' + (work ? "work/" : "pics/") + it.id + '.webp" style="height:' + ph + 'px"><span class="cap">' + esc(t(it.t)) + "</span></button>";
         var nx = flip ? 0 : tall ? 330 : 350, ny = tall ? 300 : 420;
         g += el("note " + NOTES[(s.n + (work ? 2 : 0)) % 4] + paper, box(nx, ny, 262, -r * 1.4 + (flip ? -2 : 2)), esc(t(it.p)));
         if (mark) g += el("stamp " + mark, box(px + w - 190, 6, 0, 5), esc(t(W[mark === "use" ? "inuse" : mark])));
@@ -107,8 +107,11 @@
     document.documentElement.lang = hi ? "hi-Latn" : "en";
     $("zones").innerHTML = ["f", "s", "w"].map(function (k) { return '<button type="button" data-z="' + k + '">' + esc(t(W[k])) + "</button>"; }).join("");
     $("lang").textContent = hi ? "English" : "Hinglish";
-    $("prev").textContent = t(W.prev); $("all").textContent = t(W.all); bars();
+    $("prev").textContent = t(W.prev); $("all").textContent = t(W.all); size0(); bars();
   }
+
+  var big = false; try { big = localStorage.getItem("cat_big") === "1"; } catch (e) {}
+  function size0() { document.documentElement.classList.toggle("big", big); var b = $("size"); b.setAttribute("aria-pressed", String(big)); b.setAttribute("aria-label", t(W.big)); b.title = t(big ? W.small : W.big); }
 
   /* ---- camera ---- */
   var cam = { x: 0, y: 0, k: 1 }, at = 0, raf = 0, calm = 0;
@@ -136,7 +139,7 @@
       var u = Math.min(1, Math.max(0, (now - t0) / time)), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
       var k = Math.exp(Math.log(a.k) + (Math.log(b.k) - Math.log(a.k)) * e) * (1 - Math.sin(Math.PI * e) * (.12 + far * .4)), x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e;
       cam = { k: k, x: innerWidth / 2 - x * k, y: innerHeight / 2 - y * k }; apply();
-      if (u < 1) raf = requestAnimationFrame(step);
+      if (u < 1) raf = requestAnimationFrame(step); else arm();
     })(t0);
   }
   function bars() {
@@ -144,7 +147,22 @@
     [].forEach.call($("zones").children, function (b) { b.setAttribute("aria-current", String(b.dataset.z === z)); });
     $("prev").disabled = at === 0; $("next").textContent = t(at === 0 ? W.start : at === stops.length - 1 ? W.again : W.next);
   }
-  function go(i, quick) { at = (i + stops.length) % stops.length; fly(frame(stops[at]), quick); bars(); }
+  function go(i, quick) { at = (i + stops.length) % stops.length; fly(frame(stops[at]), quick); bars(); if (quick) arm(); say(); }
+  function say() { var s = stops[at]; $("live").textContent = s.it ? t(W.here) + t(s.it.t) : ""; }
+
+  /* If nobody taps, the photo in front opens by itself after 2 seconds. It opens once per photo, never for people on a
+     keyboard or with reduced motion, and it stops for good once two in a row are closed straight away. */
+  var idle = 0, seen = {}, keys = false, shy = 0, self = 0;
+  function disarm() { clearTimeout(idle); var p = world.querySelector(".soon"); if (p) p.classList.remove("soon"); }
+  function arm() {
+    disarm(); var s = stops[at]; if (still || keys || shy > 1 || !sheet.hidden) return;
+    if (s.kind === "intro") { idle = setTimeout(function () { if (!document.hidden) { var i = at; while (!stops[i].it) i++; go(i); } }, 6000); return; }
+    if (!s.it || seen[s.it.id]) return;
+    var i = at; world.querySelector('[data-i="' + i + '"]').classList.add("soon");
+    idle = setTimeout(function () { disarm(); if (!document.hidden) { open(i); self = performance.now(); } }, 2000);
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) disarm(); else arm(); });
+  addEventListener("keydown", function () { keys = true; disarm(); }, true); addEventListener("pointerdown", function () { keys = false; disarm(); }, true); addEventListener("wheel", function () { keys = false; disarm(); }, { capture: true, passive: true });
 
   /* ---- hands on the board ---- */
   var ptr = {}, moved = 0, last = null, vel = { x: 0, y: 0 }, pinch = null;
@@ -174,19 +192,20 @@
   function up(e) {
     if (!ptr[e.pointerId]) return; delete ptr[e.pointerId]; pinch = null; view.classList.remove("drag");
     if (moved < 7 || Object.keys(ptr).length) return; near();
-    if (still || e.timeStamp - last > 60) return; // let go while moving: glide
-    var t0 = performance.now(); (function glide(n) { var dt = Math.min(32, n - t0); t0 = n; var f = Math.pow(.995, dt); vel.x *= f; vel.y *= f; cam.x += vel.x * dt; cam.y += vel.y * dt; hold(cam); apply(); if (Math.hypot(vel.x, vel.y) > .03) raf = requestAnimationFrame(glide); else near(); })(t0);
+    if (still || e.timeStamp - last > 60) { arm(); return; } // let go while moving: glide
+    var t0 = performance.now(); (function glide(n) { var dt = Math.min(32, n - t0); t0 = n; var f = Math.pow(.995, dt); vel.x *= f; vel.y *= f; cam.x += vel.x * dt; cam.y += vel.y * dt; hold(cam); apply(); if (Math.hypot(vel.x, vel.y) > .03) raf = requestAnimationFrame(glide); else { near(); arm(); } })(t0);
   }
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  var rest = 0;
   view.addEventListener("wheel", function (e) {
-    e.preventDefault(); var wheel = e.deltaMode || (!e.deltaX && Math.abs(e.deltaY) >= 90);
+    e.preventDefault(); clearTimeout(rest); rest = setTimeout(arm, 350); var wheel = e.deltaMode || (!e.deltaX && Math.abs(e.deltaY) >= 90);
     if (e.ctrlKey || wheel) zoomAt(e.clientX, e.clientY, Math.exp(-Math.max(-120, Math.min(120, e.deltaMode ? e.deltaY * 30 : e.deltaY)) * (e.ctrlKey && !wheel ? .01 : .0018)));
     else { cancelAnimationFrame(raf); cam.x -= e.deltaX; cam.y -= e.deltaY; hold(cam); apply(); near(); }
   }, { passive: false });
   view.addEventListener("click", function (e) {
     if (moved >= 7 && e.detail) { e.preventDefault(); return; }
     var b = e.target.closest("[data-i],[data-go]"); if (!b) return;
-    if (b.dataset.go) go(+b.dataset.go); else open(+b.dataset.i);
+    if (b.dataset.go) go(+b.dataset.go); else { shy = 0; open(+b.dataset.i); }
   });
   world.addEventListener("focusin", function (e) { var b = e.target.closest("[data-i]"); view.scrollLeft = view.scrollTop = 0; if (b && b.matches(":focus-visible") && at !== +b.dataset.i) go(+b.dataset.i); });
   view.addEventListener("scroll", function () { view.scrollLeft = view.scrollTop = 0; });
@@ -227,18 +246,18 @@
     sheet.focus({ preventScroll: true });
   }
   function open(i) {
-    shown = i; at = i; bars(); var it = stops[i].it, near = world.querySelector('[data-i="' + i + '"]');
+    disarm(); shown = i; at = i; bars(); var it = stops[i].it; seen[it.id] = 1; self = 0; var near = world.querySelector('[data-i="' + i + '"]');
     show(body(i), near); if (it.s) sample(it, false); fly(frame(stops[i]));
     try { history.replaceState(null, "", "#" + it.id); } catch (e) {}
   }
   function shut() {
-    if (sheet.hidden) return; sheet.hidden = shade.hidden = true; sheet.innerHTML = ""; view.inert = $("top").inert = $("bar").inert = false; shown = -1;
+    if (sheet.hidden) return; if (self) shy = performance.now() - self < 2500 ? shy + 1 : 0; self = 0; sheet.hidden = shade.hidden = true; sheet.innerHTML = ""; view.inert = $("top").inert = $("bar").inert = false; shown = -1;
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     if (back && back.isConnected) back.focus({ preventScroll: true });
   }
   function index() {
     show('<button class="x" type="button" aria-label="' + esc(t(W.close)) + '">×</button><h2 id="sh" style="padding:30px 38px 0">' + esc(t(W.all)) + '</h2><div class="index">' + ["f", "s", "w"].map(function (z) {
-      return "<section><h3>" + esc(t(W[z])) + "</h3>" + stops.map(function (s, i) { return s.kind === "item" && s.z === z ? '<button type="button" data-open="' + i + '">' + esc(t(s.it.t)) + "</button>" : ""; }).join("") + "</section>";
+      return "<section><h3>" + esc(t(W[z])) + "</h3><ul>" + stops.map(function (s, i) { return s.kind === "item" && s.z === z ? '<li><button type="button" data-open="' + i + '"><img alt="" loading="lazy" src="' + (z === "w" ? "work/" : "pics/") + s.it.id + '.webp"><span><b>' + esc(t(s.it.t)) + "</b>" + esc(t(s.it.p)) + "</span></button></li>" : ""; }).join("") + "</ul></section>";
     }).join("") + '<p><a href="credits.html">' + esc(t(W.credits)) + "</a></p></div>");
   }
   sheet.addEventListener("click", function (e) {
@@ -255,6 +274,7 @@
   shade.addEventListener("click", shut);
 
   $("prev").onclick = function () { go(at - 1); }; $("next").onclick = function () { go(at + 1); }; $("all").onclick = index;
+  $("size").onclick = function () { big = !big; try { localStorage.setItem("cat_big", big ? "1" : "0"); } catch (e) {} size0(); };
   $("zones").onclick = function (e) { var b = e.target.closest("button"); if (b) go(zones[b.dataset.z]); };
   $("lang").onclick = function () { hi = !hi; try { localStorage.setItem("fd_lang", hi ? "hi" : "en"); } catch (e) {} draw(); };
   addEventListener("keydown", function (e) {
