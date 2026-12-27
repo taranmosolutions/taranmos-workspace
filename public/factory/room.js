@@ -19,7 +19,7 @@
     function box(w, h, d, m, x, y, z, parent) { return add(new T.BoxGeometry(w, h, d), m, x, y, z, parent); }
     function group(x, z, ry) { var g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry || 0; scene.add(g); return g; }
     function tex(w, h, draw) { var c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; }
-    function sign(txt, w, h, bg, fg) { return new T.MeshStandardMaterial({ roughness: .6, map: tex(256, Math.round(256 * h / w), function (g, a, b) { g.fillStyle = bg; g.fillRect(0, 0, a, b); g.fillStyle = fg; g.font = "700 " + b * .62 + "px Inter,Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, a / 2, b * .54); }) }); }
+    function sign(txt, w, h, bg, fg) { return new T.MeshStandardMaterial({ roughness: .6, map: tex(256, Math.round(256 * h / w), function (g, a, b) { g.fillStyle = bg; g.fillRect(0, 0, a, b); g.fillStyle = fg; g.font = "700 " + b * .62 + "px Roboto,Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, a / 2, b * .54); }) }); }
 
     /* ---- building, cut open towards the viewer ---- */
     var white = mat("#f7fafc", .9), indigo = mat("#2b3a86", .55, .1), sky = mat("#a9d9f2", .6), steel = mat("#c3ccd6", .4, .5), dark = mat("#2a3040", .6, .1), carton = mat("#dcc7a6", .95), tape = mat("#f0e4cf", .8), wood = mat("#e3d3b8", .85);
