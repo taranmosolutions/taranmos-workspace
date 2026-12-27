@@ -169,7 +169,7 @@ HOME = f'''
     <div class="section-head reveal">
       <p class="eyebrow">How it runs</p>
       <h2>One order. Three places. <em>Zero typing.</em></h2>
-      <p class="lead">This is the system running on our demo textile store. Every client gets the same flow, shaped around their products.</p>
+      <p class="lead">This is the system running on our demo textile store. Yours would follow the same flow, shaped around your products.</p>
     </div>
     {PIPE}
     <div class="pipe-foot"><span>Demo store built by TARANMOS · not a real customer</span><a class="btn btn-light btn-sm" href="ROOT__demo/">Try the live demo →</a></div>
@@ -252,8 +252,7 @@ HOME = f'''
       <div class="tile reveal"><span class="tag">Operations</span><h3>Orders &amp; inventory</h3><p>Every order and stock level in one list. Low-stock alerts before you oversell.</p></div>
       <div class="tile reveal"><span class="tag">Clarity</span><h3>Business dashboard</h3><p>Today's orders, revenue and messages on one screen, on your phone.</p></div>
       <div class="tile reveal"><span class="tag">Made for you</span><h3>Custom tools</h3><p>Invoices and GST, customer records, wholesale price lists, whatever your business runs on.</p></div>
-      <div class="tile wide later reveal"><span class="tag">After launch</span><h3>Meta ads, done properly</h3><p>Once the store converts, we run Instagram and Facebook ads on a monthly plan. You pay ad spend directly to Meta, never through us.</p></div>
-      <div class="tile wide reveal" style="justify-content:center"><h3>Not sure what you need?</h3><p>Send your shop link. We'll tell you the one thing worth fixing first, free.</p><div style="margin-top:10px"><a class="btn btn-wa btn-sm" data-wa="{WA_CHECK}">{WA}Ask on WhatsApp</a></div></div>
+      <div class="tile reveal" style="grid-column:1/-1"><h3>Not sure what you need?</h3><p>Send your shop link. We'll tell you the one thing worth fixing first, free.</p><div style="margin-top:10px"><a class="btn btn-wa btn-sm" data-wa="{WA_CHECK}">{WA}Ask on WhatsApp</a></div></div>
     </div>
   </div>
 </section>
@@ -318,7 +317,7 @@ HOME = f'''
     <div class="section-head reveal">
       <p class="eyebrow">Pricing</p>
       <h2>A fixed price, <em>written down before we start.</em></h2>
-      <p class="lead">Your store platform's plan and any ad spend are paid by you directly, never through us.</p>
+      <p class="lead">Your store platform's plan is paid by you directly, never through us.</p>
     </div>
     <div class="price-grid">
       <div class="plan reveal"><h3>Starter</h3><span class="from">one-time setup · up to 50 products</span><div class="amt amt-call">Priced on a 15-minute call</div><span class="usd">Fixed in writing before we start · India &amp; worldwide</span><p style="color:var(--muted);margin:0">Your own store, set up or cleaned up, with WhatsApp updates.</p>
@@ -402,8 +401,7 @@ SERVICES = f'''
       <div class="card" id="whatsapp"><h3>WhatsApp automation</h3><p>Order confirmed, shipped with tracking, delivered: sent automatically through the official WhatsApp Business platform, only to customers who opted in. Built so the same message never goes out twice.</p></div>
       <div class="card" id="operations"><h3>Orders &amp; inventory</h3><p>Every order in one list, whatever channel it came from. Stock levels by size and colour, low-stock alerts, and no more overselling.</p></div>
       <div class="card" id="dashboard"><h3>Business dashboard</h3><p>Today's orders, revenue, messages sent and what's waiting to ship, on one screen that works on your phone.</p></div>
-      <div class="card" id="custom"><h3>Custom tools</h3><p>Invoices and GST, customer records, wholesale price lists, export rules by country. If your business does it by hand today, we can probably build it.</p></div>
-      <div class="card" id="growth"><h3>Meta ads (after launch)</h3><p>When the store is converting, we run Instagram and Facebook ads on a monthly plan. Ad spend is paid by you directly to Meta.</p></div>
+      <div class="card" id="custom" style="grid-column:1/-1"><h3>Custom tools</h3><p>Invoices and GST, customer records, wholesale price lists, export rules by country. If your business does it by hand today, we can probably build it.</p></div>
     </div>
     <div class="final" style="margin-top:48px"><h2>Not sure where to start?</h2><p class="lead" style="margin:0 auto">Send your shop link. We'll tell you the first thing worth fixing, free.</p><div class="ctas"><a class="btn btn-wa" data-wa="{WA_CHECK}">{WA}Free store check on WhatsApp</a></div></div>
   </div>
@@ -412,8 +410,21 @@ SERVICES = f'''
 
 WORK = f'''
 <section class="block">
+  <div class="wrap fac">
+    <div class="fac-shot" style="background:var(--indigo);padding:36px 36px 0"><img src="ROOT__img/stock-issue.webp" width="476" height="491" style="max-width:400px;margin:0 auto;border-radius:14px 14px 0 0" alt="Issue screen of the stock system: ring terminal 6mm, 2,500 pieces in store, 30 typed on the keypad to issue."></div>
+    <div>
+      <p class="eyebrow">In daily use</p>
+      <h1 style="font-size:clamp(34px,4.2vw,54px)">A stock system a parts manufacturer uses every day.</h1>
+      <p class="lead">Parts are scanned in, scanned out to production, and checked against what is on the rack each time.</p>
+      <ul class="ticks"><li>Scan or type the item code, then the quantity</li><li>Every item has a rack address</li><li>Every issue is checked against the count in store</li></ul>
+      <p class="fac-note">The screen shows sample data. We keep the company's name private.</p>
+      <div class="ctas"><a class="btn btn-fac" href="ROOT__factory/">Try it in the 3D factory demo</a><a class="btn btn-ghost" data-wa="Hi Jusvin, I saw the stock system on your Work page. I want to know if it can work for my store room.">Ask about my store room</a></div>
+    </div>
+  </div>
+</section>
+<section class="block alt">
   <div class="wrap">
-    <div class="section-head"><span class="badge-demo">Demo store, not a client</span><h1 style="margin-top:14px">The full system, running on a <em>demo textile store.</em></h1><p class="lead">We built a sample ethnic-wear store to show exactly how everything connects, and you can click through it. The brand, products and orders are test data. Real client work will appear here with the client's permission.</p></div>
+    <div class="section-head" style="margin-bottom:0"><span class="badge-demo">Demo store, not a client</span><h2 style="margin-top:14px">The full online store system, running on a <em>demo textile store.</em></h2><p class="lead">We built a sample ethnic-wear store to show exactly how everything connects, and you can click through it. The brand, products and orders are test data.</p></div>
   </div>
 </section>
 <section class="block dark">
@@ -527,7 +538,7 @@ ORG = {
   "email": "contact@taranmos.com",
   "address": {"@type": "PostalAddress", "addressLocality": "Delhi", "addressCountry": "IN"},
   "areaServed": [{"@type": "Country", "name": "India"}, "Worldwide"],
-  "knowsAbout": ["Online stores", "WhatsApp Business automation", "Order and inventory management", "Business dashboards", "Meta ads"],
+  "knowsAbout": ["Online stores", "WhatsApp Business automation", "Order and inventory management", "Business dashboards"],
   "sameAs": [
     "https://www.instagram.com/taranmos_solutions/",
     "https://www.linkedin.com/company/145551635/",
@@ -546,8 +557,8 @@ FAQ = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
 assert len(FAQ["mainEntity"]) >= 5, "FAQ markup lost its questions"
 
 page("", "Online stores and WhatsApp order updates for sellers · TARANMOS", "Your own online store with automatic WhatsApp order updates, for Etsy, Instagram and WhatsApp sellers in India and worldwide. Fixed price, live in 21 days.", HOME, ld=[ORG, WEBSITE, FAQ])
-page("services", "Online store, WhatsApp automation and dashboards · TARANMOS", "Online store, WhatsApp order automation, orders and inventory, business dashboards, custom tools and Meta ads for sellers in India and worldwide.", SERVICES, "services")
-page("work", "Demo store: watch WhatsApp order updates work · TARANMOS", "Place a test order on a demo textile store, then send the WhatsApp updates from the seller dashboard. The full TARANMOS system, clickable. No money taken.", WORK, "work")
+page("services", "Online store, WhatsApp automation and dashboards · TARANMOS", "Online store, WhatsApp order automation, orders and inventory, business dashboards and custom tools for sellers in India and worldwide.", SERVICES, "services")
+page("work", "Work: a stock system in daily use, and a demo store · TARANMOS", "A barcode stock system used every day at a parts manufacturer, and a demo textile store where you can place a test order and send the WhatsApp updates.", WORK, "work")
 page("about", "About · Founder-led team in Delhi, India · TARANMOS", "A four-person, founder-led team based in Delhi, India, building online stores and WhatsApp order systems for sellers worldwide.", ABOUT, "about")
 page("free-store-check", "Free store check for Etsy and Instagram sellers · TARANMOS", "Send your Etsy or Instagram link and get a free 60-second video of three things costing you sales.", FORM)
 page("thanks", "Thank you · TARANMOS SOLUTIONS", "We got your request.", THANKS, noindex=True)
