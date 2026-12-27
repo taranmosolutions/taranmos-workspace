@@ -47,6 +47,7 @@
         you: t("You order before the line stops, not after.", "Line rukne se pehle order hota hai, baad mein nahi."), nx: t("Next: what you see at home", "Aage: shaam ko, ghar par") }][n];
   }
   var keys = null, off = false, mins = 0, scans = 0, left = 0;
+  var large = false; try { large = localStorage.getItem("fd_big") === "1"; } catch (e) {}
   var items, log, step, view, busy, asking, onMove = null, tale = 0, told = 0, cur = null, room = null, sound = true, chips = {};
   var get = function (c) { return items.filter(function (i) { return i.code === c; })[0]; };
   var low = function (i) { return !i.empty && i.qty < i.min; };
@@ -118,7 +119,7 @@
   function dots() { var s = ""; for (var i = 1; i <= 5; i++) s += "<i" + (i <= step ? ' class="on"' : "") + "></i>"; return '<div class="steps" role="img" aria-label="Step ' + Math.min(step, 5) + ' of 5">' + s + "</div>"; }
   function paintNav() {
     $("nav").hidden = step < 1; var n = lows().length;
-    $("nav").innerHTML = [["rack", "Factory"], ["stock", "Stock"], ["order", t("To order", "Order")], ["log", t("Log", "Record")], ["more", t("Features", "Features")]].map(function (v) { return '<button data-v="' + v[0] + '" aria-current="' + (view === v[0] || (v[0] === "rack" && view === "free") || (v[0] === "stock" && view === "item")) + '">' + svg(v[0]) + v[1] + (v[0] === "order" && n ? "<em>" + n + "</em>" : "") + "</button>"; }).join("");
+    $("nav").innerHTML = [["rack", "Factory"], ["stock", "Stock"], ["order", t("To order", "Order")], ["log", t("Log", "Record")], ["more", t("More", "Aur")]].map(function (v) { return '<button data-v="' + v[0] + '" aria-current="' + (view === v[0] || (v[0] === "rack" && view === "free") || (v[0] === "stock" && view === "item")) + '">' + svg(v[0]) + v[1] + (v[0] === "order" && n ? "<em>" + n + "</em>" : "") + "</button>"; }).join("");
   }
   $("nav").onclick = function (e) { var b = e.target.closest("button"); if (b && !busy) open(b.dataset.v); };
   function open(v) { view = v; left = 14; if (v !== "rack") away(); ({ rack: rackView, stock: stockView, order: orderView, log: logView, more: moreView })[v](); }
@@ -324,8 +325,9 @@
   }
 
   /* ---- everything the tool does, each with a way to try it ---- */
-  function moreView() {
-    cur = moreView; view = "more";
+  function moreView(back) {
+    if (typeof back !== "function") back = null; // also used as a click handler
+    cur = function () { moreView(back); }; view = "more";
     var see = function (c, m) { return function () { var i = get(c); view = "rack"; if (room) { busy = true; room.go({ lvl: "bin", id: i.id }, 1400, function () { busy = false; }); } flatRack = i.r; form(i, m, moreView); }; };
     var F = [
       ["scan", t("Receive, issue, count, look up", "Maal aaya, gaya, ginti, dekhein"), t("One scan, four jobs. It won't issue more than you have.", "Ek scan, chaar kaam. Stock se zyada issue nahi hota."), see("BRG-0002", "in")],
@@ -340,8 +342,8 @@
       ["find", t("Value by category", "Category ki keemat"), t("Stock value and low items for each kind of part.", "Har tarah ke maal ki keemat aur kami."), function () { open("stock"); }],
       ["lock", t("Simple screen for staff", "Staff ke liye simple screen"), t("Staff see big buttons only. Setup stays locked for you.", "Staff ko sirf bade button dikhte hain. Setup aapke paas lock rehta hai.")],
       ["items", t("Load many items at once", "Ek saath saare item"), t("Paste a list and codes are made by category.", "List paste kijiye, code category se bante hain.")]];
-    show("<h2>" + t("What Store Control does", "Store Control kya karta hai") + '</h2><p class="lead">' + t("The same kind of tool runs every day at a parts manufacturer. Tap one to try it.", "Aisa hi tool ek parts manufacturer mein roz chalta hai. Kisi par tap karke dekhiye.") + '</p><div class="feats">' + F.map(function (f, i) { return "<" + (f[3] ? "button" : "div") + ' class="feat" data-f="' + i + '">' + svg(f[0]) + "<span><b>" + f[1] + "</b><small>" + f[2] + "</small></span>" + (f[3] ? "<em>" + t("Try", "Dekhein") + "</em></button>" : "</div>"); }).join("") + '</div><button class="go" id="fin">' + t("How it starts in your store room", "Aapke yahan kaise shuru hoga") + "</button>", true);
-    $("body").querySelectorAll("button.feat").forEach(function (b) { b.onclick = function () { if (!busy) F[b.dataset.f][3](); }; }); on("fin", function () { if (step < 6) { step = 6; reach(6); board(); if (room) room.dusk(false); } endView(); });
+    show(tabs(0, back) + "<h2>" + t("What Store Control does", "Store Control kya karta hai") + '</h2><p class="lead">' + t("The same kind of tool runs every day at a parts manufacturer. Tap one to try it.", "Aisa hi tool ek parts manufacturer mein roz chalta hai. Kisi par tap karke dekhiye.") + '</p><div class="feats">' + F.map(function (f, i) { return "<" + (f[3] ? "button" : "div") + ' class="feat" data-f="' + i + '">' + svg(f[0]) + "<span><b>" + f[1] + "</b><small>" + f[2] + "</small></span>" + (f[3] ? "<em>" + t("Try", "Dekhein") + "</em></button>" : "</div>"); }).join("") + '</div><button class="go" id="fin">' + t("How it starts in your store room", "Aapke yahan kaise shuru hoga") + "</button>", true);
+    $("body").querySelectorAll("button.feat").forEach(function (b) { b.onclick = function () { if (busy) return; if (step < 1) { begin(); $("hint").hidden = true; } F[b.dataset.f][3](); }; }); wire(back); on("fin", function () { if (step < 6) { step = 6; reach(6); board(); if (room) room.dusk(false); } endView(); });
   }
   function recvView() {
     cur = recvView; view = "more"; if (room) { room.go({ lvl: "gate" }, 1300); room.truck(true); }
@@ -397,19 +399,86 @@
     var c = label(it); c.className = "label"; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Barcode label for " + it.name); $("lab").appendChild(c);
     on("nx", function () { step = 6; reach(6); away(); endView(); }); on("try", function () { step = 6; reach(6); form(it, "out"); });
   }
+  /* ---- questions owners ask, and what could be built next ---- */
+  function chat(text) { return "https://wa.me/" + ((window.TARANMOS || {}).whatsapp || "919582730900") + "?text=" + encodeURIComponent(text); }
+  function wa() { return '<a class="go wa" id="wa" target="_blank" rel="noopener" href="' + chat(t("Hello Jusvin, I tried the store room demo. I want to ask about my factory.", "Namaste Jusvin, maine store room ka demo dekha. Apni factory ke baare mein baat karni hai.")) + '">' + t("Ask Jusvin on WhatsApp", "Jusvin se WhatsApp par poochhein") + "</a>"; }
+  function asked() { $("wa").addEventListener("click", function () { reach(7); }); }
+  function qa(l) { return l.map(function (x) { return "<details><summary>" + x[0] + "</summary><p>" + x[1] + "</p></details>"; }).join(""); }
+  function questions() {
+    return [
+      [t("Before you start", "Shuru karne se pehle"), "", [
+        [t("Do I have to leave Tally?", "Kya Tally chhodna padega?"), t("No. This works beside Tally. Your billing and accounts stay as they are.", "Nahi. Yeh Tally ke saath chalta hai. Billing aur accounts waise hi rehte hain.")],
+        [t("What do I need to buy?", "Mujhe kya khareedna padega?"), t("Staff can scan with a phone. You need a printer for the labels, and a USB scanner if you prefer one. We don't supply printers or scanners.", "Staff phone se scan kar sakta hai. Label ke liye printer chahiye, aur chahein to USB scanner. Printer aur scanner hum nahi dete.")],
+        [t("My staff don't use computers.", "Mera staff computer nahi chalata."), t("They scan, enter a number and press one button. You can try the same thing in this demo.", "Scan karna, number daalna, ek button dabana. Isi demo mein aap khud karke dekh sakte hain.")],
+        [t("What if someone forgets to scan?", "Koi scan karna bhool jaaye to?"), t("That item will be wrong until the bin is counted again. The log helps you find where it went wrong.", "Us item ki ginti galat rahegi, jab tak bin dobara na gina jaaye. Record se pata chalta hai galti kahan hui.")],
+        [t("My stock is only in a register. Can we still start?", "Stock sirf register mein likha hai. Shuru ho sakta hai?"), t("Yes, but the items have to be typed into a list first. The 7 working days start when we get that list.", "Haan, par pehle items ki list type karni hogi. 7 working days list milne ke baad shuru hote hain.")],
+        [t("Must the factory stop for counting?", "Kya ginti ke liye factory band karni hogi?"), t("No. You can count one rack at a time. An item is right from the moment its bin is counted.", "Nahi. Ek baar mein ek rack gin sakte hain. Jis bin ki ginti ho gayi, uska number sahi ho jaata hai.")],
+        [t("I have more than 300 items.", "Mere paas 300 se zyada items hain."), t("Start with the 300 that move most or cost most. Loading more is separate work, agreed before we do it.", "Un 300 se shuru kijiye jo sabse zyada chalte hain ya mehenge hain. Baaki items alag kaam hai, pehle baat karke.")]]],
+      [t("Every day in the store", "Store mein roz"), "", [
+        [t("Does every single piece need a label?", "Kya har piece par label lagega?"), t("No. The label goes on the bin or the pack. Staff scan it once and enter how many.", "Nahi. Label bin ya packet par lagta hai. Staff ek baar scan karke quantity daalta hai.")],
+        [t("What if a label tears or gets oily?", "Label phat jaaye ya tel lag jaaye to?"), t("Type the item code instead, and print the same label again.", "Item code type kar dijiye, aur wahi label dobara print kar lijiye.")],
+        [t("Someone entered the wrong quantity.", "Kisi ne galat quantity daal di."), t("Undo it. The wrong entry and the correction both stay in the log.", "Undo kar dijiye. Galat entry aur sudhaar, dono record mein rehte hain.")],
+        [t("Can two people scan at the same time?", "Kya do log ek saath scan kar sakte hain?"), t("Yes, each on their own phone. With internet, the phones share one count.", "Haan, apne apne phone se. Internet ho to sab phone ek hi ginti dikhate hain.")],
+        [t("Can I see who took the stock?", "Kya pata chalega maal kisne nikaala?"), t("The log shows the name set on each phone. If two people share a phone, it shows one name.", "Record mein us phone par set kiya naam aata hai. Do log ek phone chalayein to ek hi naam aayega.")],
+        [t("Will this stop theft?", "Kya isse chori rukegi?"), t("Not by itself. Nothing can record a part that leaves without a scan. Regular counts show the gap and which days to check.", "Sirf isse nahi. Bina scan ke gaya maal kisi system mein nahi dikhta. Baar baar ginti se farq dikhta hai, aur kaunse din dekhne hain.")]]],
+      [t("Your data", "Aapka data"), "", [
+        [t("What if a phone is lost or breaks?", "Phone kho jaaye ya toot jaaye to?"), t("Scans already sent are safe in the shared database. Only scans still waiting on that phone would be lost.", "Jo scan bhej diye gaye, woh shared database mein safe hain. Sirf us phone mein ruke hue scan jaayenge.")],
+        [t("Can I take my data out?", "Kya main apna data nikaal sakta hoon?"), t("Yes. Download the stock and the log for Excel, or one backup file with everything.", "Haan. Stock aur record Excel ke liye download kijiye, ya sab kuch ek backup file mein.")],
+        [t("Does it make GST bills?", "Kya yeh GST bill banata hai?"), t("No. It only counts stock. Bills stay in Tally or wherever you make them now.", "Nahi. Yeh sirf stock ginta hai. Bill Tally mein, ya jahan abhi bante hain, wahin banenge.")]]]];
+  }
+  function extras() {
+    return [
+      [t("Can it cover two plants or godowns?", "Kya do plant ya godown jud sakte hain?"), t("Can be added. Each place keeps its own count, with one total for you and a record of what moved between them.", "Jud sakta hai. Har jagah ki apni ginti, aapke liye ek total, aur kya kahan gaya uska record.")],
+      [t("Can it message me when stock runs low?", "Stock kam hone par mujhe message aa sakta hai?"), t("Can be added. Today you open the reorder list yourself. This would send it to your WhatsApp.", "Jud sakta hai. Abhi order list aapko kholni padti hai. Phir woh khud WhatsApp par aayegi.")],
+      [t("Can I get one message every evening?", "Roz shaam ek message mil sakta hai?"), t("Can be added: what came in, what went out, what is low and what the stock is worth.", "Jud sakta hai: kya aaya, kya gaya, kya kam hai, aur stock ki keemat.")],
+      [t("Can it make the purchase order?", "Kya yeh purchase order bana sakta hai?"), t("Can be added. The reorder list would become a PDF order for each vendor, ready for you to check and send.", "Jud sakta hai. Order list se har vendor ka PDF order banega, aap dekh kar bhej dein.")],
+      [t("Can making a part reduce its raw material?", "Part bante hi uska raw material kam ho sakta hai?"), t("Can be added. You tell us what goes into each part, and the count falls when you enter how many were made.", "Jud sakta hai. Aap bataiye ek part mein kya lagta hai. Kitne bane yeh daalte hi ginti kam ho jaayegi.")],
+      [t("Can I see which machine or job used it?", "Kaunsi machine ya job mein laga, dikh sakta hai?"), t("Can be added. Staff would pick the machine, department or job when they issue.", "Jud sakta hai. Issue karte waqt staff machine, department ya job chunega.")],
+      [t("Can it record rejects and scrap?", "Reject aur scrap ka record ho sakta hai?"), t("Can be added, with a reason each time, so you see which vendor or part wastes the most.", "Jud sakta hai, har baar wajah ke saath. Phir dikhega kis vendor ya part mein sabse zyada nuksaan hai.")],
+      [t("Can stock go into Tally by itself?", "Kya stock apne aap Tally mein ja sakta hai?"), t("Perhaps. We would need to see your Tally version and how your items are named before promising it.", "Shayad. Pehle aapka Tally version aur item ke naam dekhne honge, uske baad hi haan kahenge.")]];
+  }
+  function software() { // the first one exists and is in use; the rest are ideas, and say so
+    return [
+      ["rack", t("Factory ledger", "Factory ledger"), t("Pieces at each stage from cutting to packing, who did the work, and what is with outside job workers and owed to them.", "Cutting se packing tak har stage par kitne piece, kaam kisne kiya, aur job work par kitna maal aur paisa baaki hai."), 1],
+      ["recv", t("Order and dispatch tracker", "Order aur dispatch tracker"), t("Which order is due, what is ready, and an answer when a customer asks where it is.", "Kaunsa order kab dena hai, kya taiyaar hai, aur customer poochhe to turant jawab.")],
+      ["items", t("Quotation and costing", "Quotation aur costing"), t("Material, labour and margin go in. A clean PDF quote comes out, and old quotes stay easy to find.", "Material, labour aur margin daaliye, saaf PDF quote milega. Purane quote bhi turant milenge.")],
+      ["scan", t("Quality check record", "Quality check record"), t("Readings and photos for each batch, ready when a customer complains or asks for a report.", "Har batch ki reading aur photo. Customer complaint kare ya report maange, sab taiyaar.")],
+      ["log", t("Machine service reminders", "Machine service reminder"), t("What is due for service, what broke down, and how long each machine stood idle.", "Kis machine ki service baaki hai, kya kharab hua, aur machine kitni der band rahi.")],
+      ["lock", t("Die and tool register", "Die aur tool register"), t("Where each die is, how many pieces it has made, and when it needs sharpening.", "Kaunsi die kahan hai, kitne piece bana chuki hai, aur dhaar kab lagani hai.")],
+      ["count", t("Attendance and piece-rate pay", "Haazri aur piece-rate hisaab"), t("Days worked and pieces made, added up into what each person is owed.", "Kitne din aaye, kitne piece banaye, aur kisko kitna dena hai.")],
+      ["off", t("Payment follow-up", "Payment follow-up"), t("Who owes you, for how many days, with a polite WhatsApp reminder ready to send.", "Kisse kitna lena hai, kitne din ho gaye, aur WhatsApp reminder likha hua taiyaar.")],
+      ["order", t("Ordering page for your dealers", "Dealers ke liye order page"), t("Dealers see your parts and place orders on their phone, instead of calling.", "Dealer phone par part dekh kar order dete hain, call karne ki zaroorat nahi.")],
+      ["find", t("Owner's daily screen", "Owner ki daily screen"), t("Stock, production, dispatch and money due, on one page you can open from anywhere.", "Stock, production, dispatch aur baaki paisa, ek hi page par, kahin se bhi.")]];
+  }
+  // Features, questions and add-ons sit side by side, reachable from the first screen too.
+  function tabs(n, back) {
+    return (back ? '<button class="x" id="back" aria-label="' + t("Back", "Wapas") + '">×</button>' : "") + '<div class="tabs" role="group" aria-label="' + t("More about the tool", "Tool ke baare mein") + '">' + [t("Features", "Features"), t("Questions", "Sawaal"), t("What else", "Aur kya")].map(function (x, i) { return '<button data-tab="' + i + '" aria-pressed="' + (i === n) + '">' + x + "</button>"; }).join("") + "</div>" + bigger();
+  }
+  function wire(back) {
+    $("body").querySelectorAll("[data-tab]").forEach(function (b) { b.onclick = function () { if (!busy) [moreView, askView, addView][b.dataset.tab](back); }; });
+    on("back", back);
+  }
+  function bigger() { return '<button class="size" id="big" aria-pressed="' + large + '"><b aria-hidden="true">A+</b>' + t("Larger text", "Bade akshar") + "</button>"; }
+  function size() { $("panel").classList.toggle("large", large); }
+  document.addEventListener("click", function (e) { if (!e.target.closest || !e.target.closest("#big")) return; large = !large; try { localStorage.setItem("fd_big", large ? "1" : ""); } catch (x) {} size(); $("big").setAttribute("aria-pressed", large); fit(); });
+  function addView(back) {
+    cur = function () { addView(back); }; view = "more"; away();
+    show(tabs(2, back) + "<h2>" + t("What we can add or make for you", "Aapke liye aur kya bana sakte hain") + '</h2><h3>' + t("Other software for your factory", "Factory ke liye doosre software") + '</h3><p class="lead">' + t("The first one is already used at a parts manufacturer. The others would be made for you, after we see how you work today.", "Pehla ek parts manufacturer mein chal raha hai. Baaki aapke kaam ka tareeka dekh kar aapke liye banenge.") + '</p><div class="feats">' +
+      software().map(function (x) { return '<a class="feat ask" target="_blank" rel="noopener" href="' + chat(t("Hello Jusvin, I tried the store room demo. I want to ask about this for my factory: ", "Namaste Jusvin, maine store room ka demo dekha. Apni factory ke liye iske baare mein poochhna hai: ") + x[1]) + '">' + svg(x[0]) + "<span><b>" + x[1] + "</b>" + (x[3] ? '<u>' + t("In use today", "Aaj chal raha hai") + "</u>" : "") + "<small>" + x[2] + "</small></span><em>" + t("Ask", "Poochhein") + "</em></a>"; }).join("") + '</div><h3>' + t("Added to this stock tool", "Isi stock tool mein jud sakta hai") + '</h3><p class="lead">' + t("None of these are in the tool today. Each is built for your factory and agreed separately, once the first store room runs well.", "Yeh abhi tool mein nahi hain. Pehla store room theek chalne ke baad, har cheez aapki factory ke hisaab se alag se banegi.") + "</p><div>" + qa(extras()) + "</div><p class=\"lead\">" + t("Something else slows you down? Tell us.", "Kuch aur kaam atakta hai? Bataiye.") + "</p>" + wa(), true);
+    asked(); wire(back); $("body").querySelectorAll(".ask").forEach(function (a) { a.addEventListener("click", function () { reach(7); }); });
+  }
+  function askView(back) {
+    cur = function () { askView(back); }; view = "more"; away();
+    show(tabs(1, back) + '<h2>' + t("Questions owners ask", "Owners ke sawaal") + "</h2>" + questions().map(function (g, i) { return '<h3 id="q' + i + '">' + g[0] + "</h3>" + (g[1] ? '<p class="lead">' + g[1] + "</p>" : "") + "<div>" + qa(g[2]) + "</div>"; }).join("") + '<p class="lead">' + t("Something else you need?", "Kuch aur chahiye?") + "</p>" + wa(), true);
+    asked(); wire(back);
+  }
   function endView() {
     cur = endView;
     var how = [t("You give us your item list, up to 300 items.", "Aap apni item list dete hain, 300 items tak."), t("We load it and prepare a barcode label for each item.", "Hum list daalte hain aur har item ka barcode label taiyaar karte hain."), t("The labels go on your bins and racks.", "Label aapke bin aur rack par lagte hain."), t("We train your store staff until they can do it alone.", "Hum store staff ko sikhate hain, jab tak woh khud na kar lein.")];
-    var ask = [
-      [t("Do I have to leave Tally?", "Kya Tally chhodna padega?"), t("No. This works beside Tally. Your billing and accounts stay as they are.", "Nahi. Yeh Tally ke saath chalta hai. Billing aur accounts waise hi rehte hain.")],
-      [t("What do I need to buy?", "Mujhe kya khareedna padega?"), t("Staff can scan with a phone. You need a printer for the labels, and a USB scanner if you prefer one. We don't supply printers or scanners.", "Staff phone se scan kar sakta hai. Label ke liye printer chahiye, aur chahein to USB scanner. Printer aur scanner hum nahi dete.")],
-      [t("My staff don't use computers.", "Mera staff computer nahi chalata."), t("They scan, enter a number and press one button. You just did the same thing.", "Scan karna, number daalna, ek button dabana. Aapne abhi yahi kiya.")],
-      [t("What if someone forgets to scan?", "Koi scan karna bhool jaaye to?"), t("That item will be wrong until the bin is counted again. The log helps you find where it went wrong.", "Us item ki ginti galat rahegi, jab tak bin dobara na gina jaaye. Record se pata chalta hai galti kahan hui.")]];
     show("<h2>" + t("How it starts in your store room", "Aapke store room mein kaise shuru hoga") + "</h2><ol>" + how.map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ol><p class="lead">' + t("One store room, running in 7 working days from your item list. A parts manufacturer already uses this kind of system every day.", "Ek store room, item list milne ke 7 working days mein chalu. Ek parts manufacturer aisa system roz use karta hai.") + "</p>" +
-      '<a class="go wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/' + ((window.TARANMOS || {}).whatsapp || "919582730900") + "?text=" + encodeURIComponent(t("Hello Jusvin, I tried the store room demo. I want to ask about my factory.", "Namaste Jusvin, maine store room ka demo dekha. Apni factory ke baare mein baat karni hai.")) + '">' + t("Ask Jusvin on WhatsApp", "Jusvin se WhatsApp par poochhein") + "</a><div>" +
-      ask.map(function (x) { return "<details><summary>" + x[0] + "</summary><p>" + x[1] + "</p></details>"; }).join("") + '</div><button class="alt" id="all">' + t("See everything it does", "Aur kya karta hai, dekhiye") + '</button><button class="link" id="free">' + t("Keep trying the demo", "Demo aur chalayein") + "</button>", true);
-    $("wa").addEventListener("click", function () { reach(7); });
-    on("free", freeView); on("all", function () { open("more"); });
+      wa() + "<div>" +
+      qa(questions()[0][2].slice(0, 4)) + '</div><button class="alt" id="faq">' + t("More questions, answered", "Aur sawaal-jawab") + '</button><button class="alt" id="add">' + t("What else we can make", "Aur kya bana sakte hain") + '</button><button class="alt" id="all">' + t("See everything it does", "Aur kya karta hai, dekhiye") + '</button><button class="link" id="free">' + t("Keep trying the demo", "Demo aur chalayein") + "</button>", true);
+    asked(); on("free", freeView); on("faq", function () { askView(endView); }); on("add", function () { addView(endView); }); on("all", function () { open("more"); });
   }
   function freeView() {
     cur = freeView; asking = false; view = "free"; left = 14; away();
@@ -424,10 +493,12 @@
   }
   function intro() {
     cur = intro; paintState(); $("nav").hidden = true; board(); labels(true);
-    show("<h1>" + t("Your register says 500. The rack has 420.", "Register mein 500. Rack par 420.") + '</h1><p class="lead">' + t("Which number do you believe when a customer is waiting? See how one store room keeps a single, correct count. It takes two minutes. The stock here is made up.", "Customer intezaar kar raha ho, to kaunsa number sahi maanein? Dekhiye ek store room apni ginti sahi kaise rakhta hai. Do minute lagenge. Yahan ka stock sirf sample hai.") + '</p><button class="go push" id="start">' + t("Show me", "Dikhaiye") + "</button>" +
+    show("<h1>" + t("Your register says 500. The rack has 420.", "Register mein 500. Rack par 420.") + '</h1><p class="lead">' + t("Which number do you believe when a customer is waiting? See how one store room keeps a single, correct count. It takes two minutes. The stock here is made up.", "Customer intezaar kar raha ho, to kaunsa number sahi maanein? Dekhiye ek store room apni ginti sahi kaise rakhta hai. Do minute lagenge. Yahan ka stock sirf sample hai.") + '</p><button class="go push" id="start">' + t("Show me", "Dikhaiye") + '</button><div class="pair"><button class="alt" id="faq">' + t("Questions", "Sawaal") + '</button><button class="alt" id="add">' + t("More software", "Aur software") + "</button></div>" + bigger() +
       (key ? '<p class="fine">' + t("This link was made for your factory. We can see that it was opened, how long it was used and which steps were tried. ", "Yeh link aapki factory ke liye bana hai. Hum dekh sakte hain ki link khula, kitni der chala aur kaunse step dekhe gaye. ") + '<a href="../privacy/">Privacy</a></p>' : ""));
+    on("faq", function () { askView(first); }); on("add", function () { addView(first); });
     on("start", function () { reach(1); tale = 1; story(); });
   }
+  function first() { view = "rack"; intro(); }
   function begin() {
     reach(1); step = 1; tale = 0; get("BRG-0001").qty = 500; board(); labels(false); sync(); if (room) { room.truck(false); room.running(true); if (room.where().lvl !== "floor") room.go({ lvl: "floor" }, 1500); } $("finder").className = "finder"; $("stage").classList.remove("intro"); $("hint").textContent = t("Drag to turn the factory", "Factory ghumaane ke liye drag karein"); $("hint").hidden = !room; setTimeout(function () { $("hint").hidden = true; }, 5000); rackView();
   }
@@ -463,7 +534,7 @@
     ping();
   }
 
-  reset();
+  reset(); size();
   try {
     room = Room.make($("room"), items, { pick: function (i) { if (i.id != null) pick(items[i.id]); }, moved: place, level: function () { paintChips(); }, lost: flat });
     new ResizeObserver(function () { if (room) { room.resize(); fit(); } }).observe($("stage"));
