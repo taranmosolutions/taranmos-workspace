@@ -150,19 +150,21 @@
   function go(i, quick) { at = (i + stops.length) % stops.length; fly(frame(stops[at]), quick); bars(); if (quick) arm(); say(); }
   function say() { var s = stops[at]; $("live").textContent = s.it ? t(W.here) + t(s.it.t) : ""; }
 
-  /* If nobody taps, the photo in front opens by itself after 2 seconds, once per visit. After any popup or list has been
-     open, only a tap opens the next one. Never for people on a keyboard or with reduced motion. */
-  var idle = 0, done = false, keys = false;
-  function disarm() { clearTimeout(idle); var p = world.querySelector(".soon"); if (p) p.classList.remove("soon"); }
-  function arm() {
-    disarm(); var s = stops[at]; if (done || still || keys || !sheet.hidden) return;
-    if (s.kind === "intro") { idle = setTimeout(function () { if (!document.hidden) { var i = at; while (!stops[i].it) i++; go(i); } }, 6000); return; }
-    if (!s.it) return;
-    var i = at; world.querySelector('[data-i="' + i + '"]').classList.add("soon");
-    idle = setTimeout(function () { disarm(); if (!document.hidden) open(i); }, 2000);
+  /* For a visitor who touches nothing: move to the first photo, then open it 2 seconds later. The first tap, scroll or key
+     ends this for the whole visit, and so does the first popup. After that only a tap on a photo, or "Next photo" inside a popup, opens one. */
+  var idle = 0, done = still; try { done = done || sessionStorage.getItem("cat_seen") === "1"; } catch (e) {}
+  function stop() {
+    if (done) return; done = true; clearTimeout(idle); var p = world.querySelector(".soon"); if (p) p.classList.remove("soon");
+    try { sessionStorage.setItem("cat_seen", "1"); } catch (e) {}
   }
-  document.addEventListener("visibilitychange", function () { if (document.hidden) disarm(); else arm(); });
-  addEventListener("keydown", function () { keys = true; disarm(); }, true); addEventListener("pointerdown", function () { keys = false; disarm(); }, true); addEventListener("wheel", function () { keys = false; disarm(); }, { capture: true, passive: true });
+  function arm() {
+    clearTimeout(idle); if (done || document.hidden) return; var i = at;
+    if (!stops[i].it) { idle = setTimeout(function () { while (!stops[i].it) i++; go(i); }, 6000); return; }
+    var p = world.querySelector('[data-i="' + i + '"]'); p.classList.remove("soon"); void p.offsetWidth; p.classList.add("soon");
+    idle = setTimeout(function () { open(i); }, 2000);
+  }
+  document.addEventListener("visibilitychange", arm);
+  ["pointerdown", "wheel", "keydown", "click"].forEach(function (n) { addEventListener(n, stop, { capture: true, passive: true }); });
 
   /* ---- hands on the board ---- */
   var ptr = {}, moved = 0, last = null, vel = { x: 0, y: 0 }, pinch = null;
@@ -192,13 +194,12 @@
   function up(e) {
     if (!ptr[e.pointerId]) return; delete ptr[e.pointerId]; pinch = null; view.classList.remove("drag");
     if (moved < 7 || Object.keys(ptr).length) return; near();
-    if (still || e.timeStamp - last > 60) { arm(); return; } // let go while moving: glide
-    var t0 = performance.now(); (function glide(n) { var dt = Math.min(32, n - t0); t0 = n; var f = Math.pow(.995, dt); vel.x *= f; vel.y *= f; cam.x += vel.x * dt; cam.y += vel.y * dt; hold(cam); apply(); if (Math.hypot(vel.x, vel.y) > .03) raf = requestAnimationFrame(glide); else { near(); arm(); } })(t0);
+    if (still || e.timeStamp - last > 60) return; // let go while moving: glide
+    var t0 = performance.now(); (function glide(n) { var dt = Math.min(32, n - t0); t0 = n; var f = Math.pow(.995, dt); vel.x *= f; vel.y *= f; cam.x += vel.x * dt; cam.y += vel.y * dt; hold(cam); apply(); if (Math.hypot(vel.x, vel.y) > .03) raf = requestAnimationFrame(glide); else near(); })(t0);
   }
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
-  var rest = 0;
   view.addEventListener("wheel", function (e) {
-    e.preventDefault(); clearTimeout(rest); rest = setTimeout(arm, 350); var wheel = e.deltaMode || (!e.deltaX && Math.abs(e.deltaY) >= 90);
+    e.preventDefault(); var wheel = e.deltaMode || (!e.deltaX && Math.abs(e.deltaY) >= 90);
     if (e.ctrlKey || wheel) zoomAt(e.clientX, e.clientY, Math.exp(-Math.max(-120, Math.min(120, e.deltaMode ? e.deltaY * 30 : e.deltaY)) * (e.ctrlKey && !wheel ? .01 : .0018)));
     else { cancelAnimationFrame(raf); cam.x -= e.deltaX; cam.y -= e.deltaY; hold(cam); apply(); near(); }
   }, { passive: false });
@@ -236,7 +237,7 @@
     b.querySelector("button").onclick = function () { sample(it, !done); b.querySelector("button").focus({ preventScroll: true }); };
   }
   function show(html, from) {
-    disarm(); done = true;
+    stop();
     var first = sheet.hidden; if (first) back = document.activeElement;
     sheet.innerHTML = html; sheet.hidden = shade.hidden = false; sheet.scrollTop = 0; view.inert = $("top").inert = $("bar").inert = true;
     if (!still) {
@@ -247,7 +248,7 @@
     sheet.focus({ preventScroll: true });
   }
   function open(i) {
-    disarm(); shown = i; at = i; bars(); var it = stops[i].it; var near = world.querySelector('[data-i="' + i + '"]');
+    shown = i; at = i; bars(); var it = stops[i].it; var near = world.querySelector('[data-i="' + i + '"]');
     show(body(i), near); if (it.s) sample(it, false); fly(frame(stops[i]));
     try { history.replaceState(null, "", "#" + it.id); } catch (e) {}
   }
