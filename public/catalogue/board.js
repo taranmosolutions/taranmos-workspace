@@ -150,16 +150,16 @@
   function go(i, quick) { at = (i + stops.length) % stops.length; fly(frame(stops[at]), quick); bars(); if (quick) arm(); say(); }
   function say() { var s = stops[at]; $("live").textContent = s.it ? t(W.here) + t(s.it.t) : ""; }
 
-  /* If nobody taps, the photo in front opens by itself after 2 seconds. It opens once per photo, never for people on a
-     keyboard or with reduced motion, and it stops for good once two in a row are closed straight away. */
-  var idle = 0, seen = {}, keys = false, shy = 0, self = 0;
+  /* If nobody taps, the photo in front opens by itself after 2 seconds, once per visit. After any popup or list has been
+     open, only a tap opens the next one. Never for people on a keyboard or with reduced motion. */
+  var idle = 0, done = false, keys = false;
   function disarm() { clearTimeout(idle); var p = world.querySelector(".soon"); if (p) p.classList.remove("soon"); }
   function arm() {
-    disarm(); var s = stops[at]; if (still || keys || shy > 1 || !sheet.hidden) return;
+    disarm(); var s = stops[at]; if (done || still || keys || !sheet.hidden) return;
     if (s.kind === "intro") { idle = setTimeout(function () { if (!document.hidden) { var i = at; while (!stops[i].it) i++; go(i); } }, 6000); return; }
-    if (!s.it || seen[s.it.id]) return;
+    if (!s.it) return;
     var i = at; world.querySelector('[data-i="' + i + '"]').classList.add("soon");
-    idle = setTimeout(function () { disarm(); if (!document.hidden) { open(i); self = performance.now(); } }, 2000);
+    idle = setTimeout(function () { disarm(); if (!document.hidden) open(i); }, 2000);
   }
   document.addEventListener("visibilitychange", function () { if (document.hidden) disarm(); else arm(); });
   addEventListener("keydown", function () { keys = true; disarm(); }, true); addEventListener("pointerdown", function () { keys = false; disarm(); }, true); addEventListener("wheel", function () { keys = false; disarm(); }, { capture: true, passive: true });
@@ -205,7 +205,7 @@
   view.addEventListener("click", function (e) {
     if (moved >= 7 && e.detail) { e.preventDefault(); return; }
     var b = e.target.closest("[data-i],[data-go]"); if (!b) return;
-    if (b.dataset.go) go(+b.dataset.go); else { shy = 0; open(+b.dataset.i); }
+    if (b.dataset.go) go(+b.dataset.go); else open(+b.dataset.i);
   });
   world.addEventListener("focusin", function (e) { var b = e.target.closest("[data-i]"); view.scrollLeft = view.scrollTop = 0; if (b && b.matches(":focus-visible") && at !== +b.dataset.i) go(+b.dataset.i); });
   view.addEventListener("scroll", function () { view.scrollLeft = view.scrollTop = 0; });
@@ -236,6 +236,7 @@
     b.querySelector("button").onclick = function () { sample(it, !done); b.querySelector("button").focus({ preventScroll: true }); };
   }
   function show(html, from) {
+    disarm(); done = true;
     var first = sheet.hidden; if (first) back = document.activeElement;
     sheet.innerHTML = html; sheet.hidden = shade.hidden = false; sheet.scrollTop = 0; view.inert = $("top").inert = $("bar").inert = true;
     if (!still) {
@@ -246,12 +247,12 @@
     sheet.focus({ preventScroll: true });
   }
   function open(i) {
-    disarm(); shown = i; at = i; bars(); var it = stops[i].it; seen[it.id] = 1; self = 0; var near = world.querySelector('[data-i="' + i + '"]');
+    disarm(); shown = i; at = i; bars(); var it = stops[i].it; var near = world.querySelector('[data-i="' + i + '"]');
     show(body(i), near); if (it.s) sample(it, false); fly(frame(stops[i]));
     try { history.replaceState(null, "", "#" + it.id); } catch (e) {}
   }
   function shut() {
-    if (sheet.hidden) return; if (self) shy = performance.now() - self < 2500 ? shy + 1 : 0; self = 0; sheet.hidden = shade.hidden = true; sheet.innerHTML = ""; view.inert = $("top").inert = $("bar").inert = false; shown = -1;
+    if (sheet.hidden) return; sheet.hidden = shade.hidden = true; sheet.innerHTML = ""; view.inert = $("top").inert = $("bar").inert = false; shown = -1;
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     if (back && back.isConnected) back.focus({ preventScroll: true });
   }
