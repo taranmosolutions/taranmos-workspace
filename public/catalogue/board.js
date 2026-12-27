@@ -11,9 +11,9 @@
 
   var W = {
     f: ["Factory", "Factory"], s: ["Online store", "Online store"], w: ["Our work", "Hamara kaam"],
-    prev: ["Back", "Peeche"], next: ["Next", "Aage"], start: ["Start", "Shuru"], again: ["Start again", "Phir se"], all: ["List", "List"], close: ["Close", "Band karein"],
+    prev: ["Back", "Peeche"], next: ["Next", "Aage"], start: ["Start", "Shuru"], again: ["Start again", "Phir se"], all: ["List", "List"], close: ["Close", "Band karein"], paint: ["Change board colour", "Board ka rang badlein"],
     h: ["What slows your work down?", "Kaam kahan atakta hai?"],
-    h1: ["Follow the red thread. Every photo is a job people still do by hand.", "Laal dhaage ke saath chaliye. Har photo ek kaam hai jo aaj bhi haath se hota hai."],
+    h1: ["Follow the thread. Every photo is a job people still do by hand.", "Dhaage ke saath chaliye. Har photo ek kaam hai jo aaj bhi haath se hota hai."],
     h2: ["Tap a photo to see what we would make for you.", "Photo par tap kijiye, dekhiye hum kya banayenge."],
     drag: ["Drag the board. Pinch or scroll to zoom.", "Board ko kheenchiye. Zoom ke liye pinch ya scroll."],
     fh: ["On the factory floor", "Factory mein"], fp: ["Two of these run at a parts manufacturer every day. We make the rest after we see how you work.", "Inmein se do roz ek parts manufacturer mein chalte hain. Baaki aapka kaam dekh kar bante hain."],
@@ -29,16 +29,18 @@
   };
 
   /* ---- where everything hangs ---- */
-  var H = 2560, CW = 700, CH = 760, TOP = 150;
-  var NOTES = ["y", "p", "b", "m"], PINS = ["r", "b", "g", "y", "w"];
-  var zones = {}, stops = [], byId = {}, width = 0, cat = window.CATALOGUE;
+  var H = 2820, CW = 700, CH = 780, TOP = 400;
+  var NOTES = ["y", "p", "b", "m"], PINS = ["w", "y", "r", "b", "w"], BOARDS = ["green", "navy", "maroon", "cork"], board = "green";
+  try { board = localStorage.getItem("cat_board") || board; } catch (e) {}
+  var asked = /[?&]board=(\w+)/.exec(location.search); if (asked) board = asked[1]; if (BOARDS.indexOf(board) < 0) board = "green";
+  var signs = [], zones = {}, stops = [], byId = {}, width = 0, cat = window.CATALOGUE;
   function jit(n, a) { var s = Math.sin(n * 127.1 + 11.7) * 43758.5; return ((s - Math.floor(s)) - .5) * 2 * a; }
   function place() {
     var x = 180;
     function zone(key, head, list, cols) {
       zones[key] = stops.length;
-      stops.push({ kind: "head", key: key, x: x, y: 760, w: 620, h: 760, z: key, words: head });
-      x += 720;
+      stops.push({ kind: "head", key: key, x: x, y: 960, w: 620, h: 760, z: key, words: head });
+      signs.push({ key: key, x: x + 20 }); x += 720;
       list.forEach(function (it, i) {
         var col = Math.floor(i / 3), r = i % 3, row = col % 2 ? 2 - r : r, last = col === cols - 1 && list.length % 3;
         var s = { kind: "item", it: it, z: key, n: i, x: x + col * CW + jit(i + x, 16), y: TOP + row * CH + (last ? CH / 2 * (col % 2 ? -1 : 1) : 0) + jit(i * 3 + x, 18), w: 610, h: 690 };
@@ -46,16 +48,19 @@
       });
       x += cols * CW + 120;
     }
-    stops.push({ kind: "intro", x: x, y: 780, w: 950, h: 930, z: "" }); x += 1060;
+    stops.push({ kind: "intro", x: x, y: 940, w: 950, h: 930, z: "" }); x += 1060;
     zone("f", ["fh", "fp"], cat.filter(function (c) { return c.side === "f"; }), 4);
     zone("s", ["sh", "sp"], cat.filter(function (c) { return c.side === "s"; }), 2);
     zone("w", ["wh", "wp"], window.WORK, 2);
-    stops.push({ kind: "end", x: x, y: 800, w: 720, h: 860, z: "" }); width = x + 860;
+    stops.push({ kind: "end", x: x, y: 960, w: 720, h: 860, z: "" }); width = x + 860;
   }
 
   function el(cls, css, html) { return '<div class="' + cls + '" style="' + css + '">' + (html || "") + "</div>"; }
   function box(x, y, w, r) { return "left:" + x + "px;top:" + y + "px;" + (w ? "width:" + w + "px;" : "") + (r ? "rotate:" + r.toFixed(1) + "deg;" : ""); }
   function snap(id, x, y, w, h, r) { return '<img class="snap" alt="" src="pics/' + id + '.webp" style="' + box(x, y, w, r) + "height:" + h + 'px">'; }
+  function arrow(flip) { // a quick chalk arrow from the note up to the photo
+    return '<svg class="chalk" style="' + box(flip ? 40 : 480, 336) + (flip ? "" : "transform:scaleX(-1);") + '" width="96" height="86" viewBox="0 0 96 86"><path d="M12 80C6 46 30 22 78 20M60 6C68 12 74 16 80 20C73 25 67 31 63 38"/></svg>';
+  }
   function pin(x, y, i) { return el("pin " + PINS[i % 5], box(x - 13, y - 13)); }
 
   function draw() {
@@ -76,15 +81,17 @@
           '<a class="go wa" target="_blank" rel="noopener" style="left:270px;top:445px;rotate:-1deg" href="' + esc(chat(t(W.helloX))) + '">' + esc(t(W.eb)) + "</a>";
         s.px = 340; s.py = 52;
       } else {
-        var work = s.z === "w", r = jit(i * 7, 2.6), flip = s.n % 2, tall = it.id === "owner", w = tall ? 330 : 440, ph = tall ? 400 : work ? 275 : 306, px = flip ? 150 : 20, mark = it.mark || (it.use ? "use" : "");
-        g = '<button class="print" data-i="' + i + '" style="' + box(px, 30, w, r) + '"><img class="ph" alt="" src="' + (work ? "work/" : "pics/") + it.id + '.webp" style="height:' + ph + 'px"><span class="cap">' + esc(t(it.t)) + "</span></button>";
+        var work = s.z === "w", r = jit(i * 7, 2.6), flip = s.n % 2, tall = it.id === "owner", w = tall ? 330 : 440, ph = tall ? 400 : work ? 275 : 306, px = flip ? 150 : 20, mark = it.mark || (it.use ? "use" : ""), kind = work ? 0 : [0, 2, 1][s.n % 3], paper = ["", " grid", " torn", ""][(s.n * 3 + 1) % 4];
+        g = '<button class="print k' + kind + '" data-i="' + i + '" style="' + box(px, 30, w, r) + '"><img class="ph" alt="" src="' + (work ? "work/" : "pics/") + it.id + '.webp" style="height:' + ph + 'px"><span class="cap">' + esc(t(it.t)) + "</span></button>";
         var nx = flip ? 0 : tall ? 330 : 350, ny = tall ? 300 : 420;
-        g += el("note " + NOTES[(s.n + (work ? 2 : 0)) % 4], box(nx, ny, 262, -r * 1.4 + (flip ? -2 : 2)), esc(t(it.p)));
+        g += el("note " + NOTES[(s.n + (work ? 2 : 0)) % 4] + paper, box(nx, ny, 262, -r * 1.4 + (flip ? -2 : 2)), esc(t(it.p)));
         if (mark) g += el("stamp " + mark, box(px + w - 190, 6, 0, 5), esc(t(W[mark === "use" ? "inuse" : mark])));
         if (it.id === "stock") g += el("label", box(30, 480, 190, -4), "<i></i>Brass bush 20 mm");
         s.px = px + w / 2; s.py = 44;
-        if (s.n % 4 === 3) g += el("tape", box(px - 34, 24, 0, -42)) + (mark ? "" : el("tape", box(px + w - 66, 24, 0, 40)));
-        g += pin(s.px, s.py, i);
+        if (s.n % 4 !== 1) g += arrow(flip);
+        if (kind === 2) g += el("tape t" + (s.n / 3 | 0) % 3, box(px - 34, 24, 0, -42)) + (mark ? "" : el("tape t" + (s.n / 3 | 0) % 3, box(px + w - 66, 24, 0, 40)));
+        g += kind === 1 ? '<svg class="clip" style="' + box(s.px - 38, -14) + '" width="76" height="76" viewBox="0 0 76 76"><path d="M22 30V14a9 9 0 0 1 18 0M54 30V14a9 9 0 0 0-18 0" fill="none" stroke="#c9ced6" stroke-width="4"/><path d="M10 30H66L72 62H4Z" fill="#20242c"/><path d="M12 34H64L65 40H11Z" fill="#565d6b"/></svg>' : "";
+        g += pin(s.px, kind === 1 ? 26 : s.py, i); if (kind === 1) s.py = 26;
       }
       html += '<div class="group" style="left:' + s.x + "px;top:" + s.y + "px;width:" + s.w + "px;height:" + s.h + 'px">' + g + "</div>";
     });
@@ -98,10 +105,11 @@
       d += "Q" + ((a + x) / 2).toFixed(0) + " " + ((b + y) / 2 + sag).toFixed(0) + " " + x.toFixed(0) + " " + y.toFixed(0);
     });
     world.style.width = width + "px"; world.style.height = H + "px";
-    world.innerHTML = '<svg id="cord" width="' + width + '" height="' + H + '" fill="none" stroke-linecap="round"><path d="' + d + '" stroke="rgba(45,20,0,.38)" stroke-width="5" transform="translate(4 9)"/><path d="' + d + '" stroke="#b3202c" stroke-width="4.5"/><path d="' + d + '" stroke="#e8707a" stroke-width="1.4" stroke-dasharray="5 6"/></svg>' + html;
+    world.innerHTML = '<svg id="cord" width="' + width + '" height="' + H + '" fill="none" stroke-linecap="round"><path d="' + d + '" stroke="rgba(45,20,0,.38)" stroke-width="5" transform="translate(4 9)"/><path d="' + d + '" class="c1" stroke-width="5"/><path d="' + d + '" class="c2" stroke-width="1.6" stroke-dasharray="5 6"/></svg>' + signs.map(function (z) { return '<div class="sign" aria-hidden="true" style="left:' + z.x + 'px">' + esc(t(W[z.key])) + "</div>"; }).join("") + html;
     document.documentElement.lang = hi ? "hi-Latn" : "en";
     $("zones").innerHTML = ["f", "s", "w"].map(function (k) { return '<button type="button" data-z="' + k + '">' + esc(t(W[k])) + "</button>"; }).join("");
     $("lang").textContent = hi ? "English" : "Hinglish";
+    $("paint").setAttribute("aria-label", t(W.paint)); $("paint").title = t(W.paint); document.body.dataset.board = board;
     $("prev").textContent = t(W.prev); $("all").textContent = t(W.all); bars();
   }
 
@@ -250,6 +258,7 @@
   shade.addEventListener("click", shut);
 
   $("prev").onclick = function () { go(at - 1); }; $("next").onclick = function () { go(at + 1); }; $("all").onclick = index;
+  $("paint").onclick = function () { board = BOARDS[(BOARDS.indexOf(board) + 1) % BOARDS.length]; document.body.dataset.board = board; try { localStorage.setItem("cat_board", board); } catch (e) {} };
   $("zones").onclick = function (e) { var b = e.target.closest("button"); if (b) go(zones[b.dataset.z]); };
   $("lang").onclick = function () { hi = !hi; try { localStorage.setItem("fd_lang", hi ? "hi" : "en"); } catch (e) {} draw(); };
   addEventListener("keydown", function (e) {
