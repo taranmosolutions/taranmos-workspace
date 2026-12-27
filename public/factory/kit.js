@@ -38,9 +38,10 @@
 
   // Collects parts, then welds them into one mesh for each material: hundreds of parts, a few draws.
   function welder(parent) {
-    var bag = new Map(), frame = new T.Matrix4(), E = new T.Euler(), Q = new T.Quaternion(), one = V(1, 1, 1);
+    var bag = new Map(), frame = new T.Matrix4(), E = new T.Euler(), Q = new T.Quaternion(), one = V(1, 1, 1), big = 1;
     var k = {
-      at: function (x, y, z, ry) { frame.makeRotationY(ry || 0).setPosition(x, y, z); return k; },
+      scale: function (n) { big = n; return k; }, // for what is placed after this
+      at: function (x, y, z, ry) { frame.makeRotationY(ry || 0).scale(V(big, big, big)).setPosition(x, y, z); return k; },
       put: function (g, m, x, y, z, rx, ry, rz) { var M = new T.Matrix4().compose(V(x || 0, y || 0, z || 0), Q.setFromEuler(E.set(rx || 0, ry || 0, rz || 0)), one).premultiply(frame); if (!bag.has(m)) bag.set(m, []); bag.get(m).push([g, M]); return k; },
       box: function (w, h, d, m, x, y, z, rx, ry, rz) { return k.put(soft(w, h, d), m, x, y, z, rx, ry, rz); },
       weld: function () {
@@ -65,16 +66,18 @@
   function pictures(aniso, changed) {
     var have = {}, left = 0, dot = document.createElement("canvas"); dot.width = dot.height = 2; var g = dot.getContext("2d");
     function load(name, colour) {
-      if (have[name]) return have[name]; g.fillStyle = /_n$/.test(name) ? "#8080ff" : "#9a9a9a"; g.fillRect(0, 0, 2, 2); var c = document.createElement("canvas"); c.width = c.height = 2; c.getContext("2d").drawImage(dot, 0, 0);
-      var t = have[name] = new T.Texture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = aniso; if (name === "person" || name === "lamp") t.flipY = false; t.colorSpace = colour ? T.SRGBColorSpace : ""; t.needsUpdate = true; left++;
+      if (have[name]) return have[name]; g.fillStyle = /_n$/.test(name) ? "#8080ff" : "#9a9a9a"; g.clearRect(0, 0, 2, 2); if (!/^(leaf|pine|plants)_/.test(name)) g.fillRect(0, 0, 2, 2); var c = document.createElement("canvas"); c.width = c.height = 2; c.getContext("2d").drawImage(dot, 0, 0);
+      var t = have[name] = new T.Texture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = aniso; if (/^(person|lamp|plants_c)$/.test(name)) t.flipY = false; t.colorSpace = colour ? T.SRGBColorSpace : ""; t.needsUpdate = true; left++;
       var im = new Image(); im.onload = function () { t.dispose(); t.image = im; t.needsUpdate = true; if (t.ready) t.ready(); left--; changed(left); }; im.onerror = function () { left--; changed(left); }; im.src = (window.PICTURES && window.PICTURES[name]) || "tex/" + name + ".webp"; return t;
     }
-    // tile: how many metres one picture covers
-    load.surface = function (name, tile, o) {
-      var has = { floor: "cnr", paint: "cnr", sheet: "cnr", steel: "cr", card: "cn", wood: "cn", plaster: "cn", cloth: "n" }[name], bump = o.bump == null ? 1 : o.bump; delete o.bump;
-      if (has.indexOf("c") >= 0) o.map = load(name + "_c", true); if (has.indexOf("n") >= 0 && bump) { o.normalMap = load(name + "_n"); o.normalScale = new T.Vector2(bump, bump); } if (has.indexOf("r") >= 0) o.roughnessMap = load(name + "_r");
-      var m = new T.MeshStandardMaterial(o); m.userData.tile = tile; return m;
+    var HAS = { floor: "cnr", paint: "cnr", sheet: "cnr", steel: "cr", card: "cn", wood: "cn", plaster: "cn", cloth: "n", brick: "cn", bark: "c" };
+    // Puts one surface's pictures on a material, taking the last ones off
+    load.wear = function (m, name, bump) {
+      var has = HAS[name]; m.map = has.indexOf("c") >= 0 ? load(name + "_c", true) : null; m.roughnessMap = has.indexOf("r") >= 0 ? load(name + "_r") : null;
+      m.normalMap = has.indexOf("n") >= 0 && bump !== 0 ? load(name + "_n") : null; if (m.normalMap) m.normalScale.set(bump || 1, bump || 1); m.needsUpdate = true; return m;
     };
+    // tile: how many metres one picture covers
+    load.surface = function (name, tile, o) { var bump = o.bump; delete o.bump; var m = new T.MeshStandardMaterial(o); m.userData.tile = tile; return load.wear(m, name, bump); };
     return load;
   }
 
@@ -113,11 +116,40 @@
     return body;
   }
 
-  /* ---------------- light from a photographed workshop, plus the red and gold neon ---------------- */
+  /* ---------------- trees, bushes and climbers: photographed twigs on flat cards ---------------- */
+  // Each twig: where it starts, which way it grows, its length, its roll, and which way the light should see it facing
+  function twigs(list) {
+    var pos = [], nor = [], uv = [], idx = []; list.forEach(function (t, k) {
+      var d = t[1].clone().normalize(), s = d.clone().cross(Math.abs(d.y) > .95 ? V(1, 0, 0) : UP).normalize().applyAxisAngle(d, t[3]).multiplyScalar(t[2] / 2), e = t[0].clone().addScaledVector(d, t[2]), n = t[4].clone().normalize();
+      [t[0].clone().sub(s), t[0].clone().add(s), e.clone().add(s), e.clone().sub(s)].forEach(function (p) { pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); }); uv.push(0, 0, 1, 0, 1, 1, 0, 1); idx.push(k * 4, k * 4 + 1, k * 4 + 2, k * 4, k * 4 + 2, k * 4 + 3);
+    }); return geo(pos, nor, uv, idx);
+  }
+  function tree(q, h, pine) {
+    var list = [], wood = [], i, t, n, a;
+    if (pine) {
+      wood.push(pipe([[0, -.4, 0], [0, h * .5, 0]], h * .017, 2)); wood.push(pipe([[0, h * .5, 0], [0, h * .95, 0]], h * .008, 2));
+      for (t = .1; t < .97; t += .045) { var r = (1 - t) * h * .3 + .14; n = Math.ceil(5 + (1 - t) * 8); for (i = 0; i < n; i++) { a = (i + q()) / n * 6.283; var d = V(Math.cos(a), -.18 + t * .55 + (q() - .5) * .25, Math.sin(a)); list.push([V(d.x * r * .1, t * h, d.z * r * .1), d, r * (.95 + q() * .35), (q() - .5) * (i % 3 ? .9 : 2.4), V(d.x * .7, .9, d.z * .7)]); } }
+      for (i = 0; i < 3; i++) list.push([V(0, h * .9, 0), V(0, 1, 0), h * .13, i * 1.05, V(.3, 1, .3)]);
+    } else {
+      wood.push(pipe([[0, -.4, 0], [h * .01, h * .22, 0], [-h * .01, h * .5, h * .01]], h * .022, 4));
+      for (i = 0; i < 6; i++) { a = i * 1.05 + q(); wood.push(pipe([[0, h * (.34 + i * .025), 0], [Math.cos(a) * h * .1, h * (.5 + i * .02), Math.sin(a) * h * .1], [Math.cos(a) * h * .19, h * (.62 + i * .03), Math.sin(a) * h * .19]], h * .008, 4, 5)); }
+      for (i = 0; i < 150; i++) { var z = q() * 1.7 - .7, b = q() * 6.283, w = Math.sqrt(Math.max(0, 1 - z * z)), u = V(Math.cos(b) * w, z, Math.sin(b) * w), k = .15 + q() * .6; list.push([V(u.x * h * .25 * k, h * .68 + u.y * h * .24 * k, u.z * h * .25 * k), V(u.x + (q() - .5) * .9, u.y + q() * .5, u.z + (q() - .5) * .9), h * (.16 + q() * .07), q() * 6.3, V(u.x, u.y + .35, u.z)]); }
+    }
+    return { wood: wood, leaf: twigs(list) };
+  }
+  // Snow falling round the building, never inside it. One draw; the graphics chip moves the flakes.
+  function snowfall(n, q, inside) {
+    var p = new Float32Array(n * 3), i = 0, U = { t: { value: 0 }, px: { value: 400 } }; while (i < n) { var x = q() * 30 - 15, z = q() * 26 - 7; if (x > inside[0] && x < inside[1] && z > inside[2] && z < inside[3]) continue; p[i * 3] = x; p[i * 3 + 1] = q() * 9; p[i * 3 + 2] = z; i++; }
+    var g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(p, 3));
+    var o = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: U, vertexShader: "uniform float t,px;void main(){vec3 p=position;float a=fract(p.x*7.13),b=fract(p.z*5.71);p.y=mod(p.y-t*(.5+a*.5),9.)-.4;p.x+=sin(t*.6+b*20.)*.3;p.z+=cos(t*.5+a*20.)*.2;vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=max(1.6,projectionMatrix[1][1]*px*(.035+.045*b)/-m.z);}", fragmentShader: "void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.92,.96,1.),(1.-smoothstep(.15,.5,r))*.9);}" }));
+    o.frustumCulled = false; o.time = U.t; o.px = U.px; return o;
+  }
+
+  /* ---------------- light from a photographed workshop, plus the theme's tube lights ---------------- */
   function surroundings(gl, pic, L) {
     var dome = new T.Scene(), sky = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { t: { value: pic }, k: { value: new T.Color(L.envTint) } }, vertexShader: "varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "uniform sampler2D t;uniform vec3 k;varying vec2 u;void main(){vec3 e=pow(texture2D(t,vec2(1.-u.x,u.y)).rgb,vec3(2.2));gl_FragColor=vec4(e/(1.03-e)*k,1.);}" });
     dome.add(new T.Mesh(new T.SphereGeometry(20, 48, 32), sky));
-    [[L.neonA, 5, -14, 5, 2, 9, .7], [L.neonA, 5, 0, 5, -14, 12, .7], [L.neonB, 6, -13, 0, 4, 12, .5], [L.neonB, 6, 2, 0, -13, 12, .5]].forEach(function (q) { var m = new T.MeshBasicMaterial({ color: q[0], side: T.DoubleSide }); m.color.multiplyScalar(q[1]); m = new T.Mesh(new T.PlaneGeometry(q[5], q[6]), m); m.position.set(q[2], q[3], q[4]); m.lookAt(0, q[3], 0); dome.add(m); });
+    [[L.neonA, 5, -14, 5, 2, 9, .7], [L.neonA, 5, 0, 5, -14, 12, .7], [L.neonB, 6, -13, 0, 4, 12, .5], [L.neonB, 6, 2, 0, -13, 12, .5]].forEach(function (q) { var m = new T.MeshBasicMaterial({ color: q[0], side: T.DoubleSide }); m.color.multiplyScalar(q[1] * L.strip); m = new T.Mesh(new T.PlaneGeometry(q[5], q[6]), m); m.position.set(q[2], q[3], q[4]); m.lookAt(0, q[3], 0); dome.add(m); });
     var pm = new T.PMREMGenerator(gl), t = pm.fromScene(dome, .01).texture; pm.dispose(); return t;
   }
 
@@ -146,11 +178,12 @@
     function smooth(pair, n) { for (var i = 0; i < n; i++) { run(blur, pair[0], pair[1], 1 / pair[0].width, 0); run(blur, pair[1], pair[0], 0, 1 / pair[0].height); } }
     return {
       rich: true, mirror: mirror.texture, look: look,
+      tone: function (L) { var U = last.uniforms; U.k.value = L.bloom; U.lo.value.set(L.shade); U.hi.value.set(L.light); U.v.value = L.vig; },
       size: function (w, h) { main.setSize(w, h); size.set(1 / w, 1 / h); function s(t, q) { t.setSize(Math.max(8, w / q | 0), Math.max(8, h / q | 0)); } s(rt[0], 4); s(rt[1], 4); s(rt[2], 12); s(rt[3], 12); s(soft[0], 3); s(soft[1], 3); s(shade[0], 2); s(shade[1], 2); s(mirror, 2.5); },
       // The room as the floor sees it: same view from under the ground
       reflect: function (scene, cam, aim, hide) {
         eye2.position.set(cam.position.x, -cam.position.y, cam.position.z); eye2.up.set(0, 1, 0); eye2.lookAt(aim.x, -aim.y, aim.z); eye2.updateMatrixWorld(true); eye2.projectionMatrix.copy(cam.projectionMatrix); eye2.projectionMatrix.elements[9] *= -1; eye2.projectionMatrixInverse.copy(eye2.projectionMatrix).invert(); look.multiplyMatrices(eye2.projectionMatrix, eye2.matrixWorldInverse);
-        hide.forEach(function (o) { o.visible = false; }); gl.setRenderTarget(mirror); gl.render(scene, eye2); hide.forEach(function (o) { o.visible = true; });
+        var was = hide.map(function (o) { return o.visible; }); hide.forEach(function (o) { o.visible = false; }); gl.setRenderTarget(mirror); gl.render(scene, eye2); hide.forEach(function (o, i) { o.visible = was[i]; });
       },
       draw: function (scene, cam, far, dof) {
         gl.setRenderTarget(main); gl.render(scene, cam); run(pick, main, rt[0]); smooth(rt, 2);
@@ -164,5 +197,5 @@
       }
     };
   }
-  window.Kit = { soft: soft, rod: rod, turn: turn, drum: drum, pipe: pipe, cut: cut, welder: welder, pictures: pictures, unpack: unpack, figure: figure, surroundings: surroundings, finish: finish, rng: rng };
+  window.Kit = { soft: soft, rod: rod, turn: turn, drum: drum, pipe: pipe, cut: cut, welder: welder, pictures: pictures, unpack: unpack, twigs: twigs, tree: tree, snowfall: snowfall, figure: figure, surroundings: surroundings, finish: finish, rng: rng };
 })();
