@@ -1,0 +1,8 @@
+Surfaces and shapes used in the 3D factory. All are CC0 (public domain).
+
+Concrete floor, plaster, wooden planks and the workshop lamp: Poly Haven (smooth_concrete_floor, white_plaster_02,
+dark_wooden_planks and hanging_industrial_lamp), taken from the npm package fitout-assets and adjusted.
+Light around the room (env.webp): the "workshop" light map in the npm package @pmndrs/assets.
+Worker figure, clothes and skin (../shapes.js, person.webp): MakeHuman data, taken from the npm package ara3d-data,
+reduced, re-posed and recoloured.
+Painted steel, bare steel, cladding, cardboard and cloth: made for this page.
