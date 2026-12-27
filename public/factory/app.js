@@ -23,11 +23,19 @@
     "pin PIN-0003|Cotter pin 4 mm|Cotter pin|2600|800|0.7", "spring SPR-0003|Die spring 50 mm|Die spring|210|80|46"];
   function stock() {
     var a = LIST.map(function (l) { var p = l.split("|"), k = p[0].split(" "); return { kind: k[0], code: k[1], name: p[1], s: p[2], qty: +p[3], min: +p[4], rate: +p[5], full: Math.max(p[3] * 1.15, p[4] * 2.8) }; });
-    a.push({ kind: "box", code: "", name: "Empty bin", s: "Empty", qty: 0, min: 0, rate: 0, full: 100, empty: true });
+    a.forEach(function (i, n) { // sample history: four older lots, this month's movements and last month's rate
+      var q = i.qty, x = Math.round(q * .2 / 5) * 5, y = Math.round(q * .35 / 5) * 5; i.ven = "Vendor " + "ABC"[n % 3];
+      i.lots = [["14 Oct", x], ["18 Nov", y], ["9 Dec", q - x - y]].map(function (l, k) { return { c: i.code + "-A" + k, q: l[1], d: l[0], v: i.ven }; });
+      i.use = Math.round(i.min * 1.2 / 10) * 10; i.in0 = i.use; i.out0 = Math.round(i.use * .8); i.adj = 0; i.rate0 = Math.round(i.rate * [.95, 1, 1.04, .9][n % 4] * 100) / 100;
+    });
+    a.push({ kind: "box", code: "", name: "Empty bin", s: "Empty", qty: 0, min: 0, rate: 0, rate0: 0, full: 100, empty: true, lots: [], use: 0, in0: 0, out0: 0, adj: 0, ven: "" });
     a.forEach(function (i, n) { i.id = n; i.r = "ABC"[Math.floor(n / 9)]; i.n = n % 9 + 1; i.rack = i.r + "-" + i.n; });
     return a;
   }
   var OWN = LIST.length;
+  var CATS = [["Bearings", "#0E7490", ["bearing"]], ["Fasteners", "#3949AB", ["bolt", "nut", "washer", "pin"]], ["Seals and gaskets", "#6D28D9", ["seal", "gasket"]], ["Springs and bushes", "#12652F", ["spring", "bush"]], ["Your parts", "#0E3573", ["box"]]];
+  var ICON = { scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>', stock: '<path d="M3 7l9-4 9 4-9 4-9-4zM3 12l9 4 9-4M3 17l9 4 9-4"/>', recv: '<path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>', items: '<path d="M4 6h16M4 12h16M4 18h10"/>', labels: '<path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1.3"/>', log: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>', order: '<path d="M4 5h3l2.2 10.5a1.6 1.6 0 0 0 1.6 1.3h7.4a1.6 1.6 0 0 0 1.6-1.3L21 8H7"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>', more: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', count: '<path d="M5 4v16M9 4v16M13 4v16M17 4v16M2 17L20 7"/>', off: '<path d="M3 3l18 18M8.5 16a5 5 0 0 1 7 0M5 12.5a10 10 0 0 1 5-2.7M14.5 10a10 10 0 0 1 4.5 2.5M12 19.5h.01"/>', find: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>', rack: '<path d="M4 21V9l8-5 8 5v12M9 21v-7h6v7"/>' };
+  function svg(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[k] + "</svg>"; }
   var ONE = { bearing: "bearings", nut: "nuts", gasket: "gaskets", bolt: "bolts", seal: "oil seals", spring: "springs", bush: "bushes", washer: "washers", pin: "pins", box: "pieces" };
   function task(n) {
     return [null,
@@ -38,6 +46,7 @@
       { code: "SEL-0001", dir: "out", qty: 60, clock: "4:05 pm", h: t("The line asks for 60 oil seals.", "Line ko 60 oil seal chahiye."), p: t("Scan the bin and see what happens when a part runs low.", "Bin scan kijiye aur dekhiye ki part kam hone par kya hota hai."), b: t("Scan the oil seal bin", "Oil seal ka bin scan karein"),
         you: t("You order before the line stops, not after.", "Line rukne se pehle order hota hai, baad mein nahi."), nx: t("Next: what you see at home", "Aage: shaam ko, ghar par") }][n];
   }
+  var keys = null, off = false, mins = 0, scans = 0, left = 0;
   var items, log, step, view, busy, asking, onMove = null, tale = 0, told = 0, cur = null, room = null, sound = true, chips = {};
   var get = function (c) { return items.filter(function (i) { return i.code === c; })[0]; };
   var low = function (i) { return !i.empty && i.qty < i.min; };
@@ -49,13 +58,13 @@
   function label(it, plain) {
     var c = document.createElement("canvas"), g = c.getContext("2d"); c.width = 792; c.height = 282;
     g.fillStyle = "#fff"; g.fillRect(0, 0, 792, 282); g.fillStyle = "#111";
-    if (it.empty) { g.font = "600 44px Inter,Arial,sans-serif"; g.textAlign = "center"; g.fillStyle = "#777"; g.fillText("Empty bin", 396, 156); return c; }
+    if (it.empty) { g.font = "600 44px Roboto,Arial,sans-serif"; g.textAlign = "center"; g.fillStyle = "#777"; g.fillText("Empty bin", 396, 156); return c; }
     // Before the system: only a name written by hand.
     if (plain) { g.fillStyle = "#23306b"; g.textAlign = "center"; g.font = "600 74px Caveat,cursive"; g.fillText(it.s, 396, 165); return c; }
-    var size = 46; do { g.font = "700 " + size + "px Inter,Arial,sans-serif"; size -= 2; } while (g.measureText(it.name).width > 590 && size > 20);
-    g.fillText(it.name, 30, 60); g.textAlign = "right"; g.font = "700 38px JetBrains Mono,monospace"; g.fillText(it.rack, 762, 60);
-    var b = bits(it.code), w = 5, x = Math.round((792 - b.length * w) / 2); for (var i = 0; i < b.length; i++) if (b[i] === "1") g.fillRect(x + i * w, 84, w, 128);
-    g.textAlign = "center"; g.font = "700 36px JetBrains Mono,monospace"; g.fillText(it.code, 396, 256); return c;
+    var size = 46; do { g.font = "700 " + size + "px Roboto,Arial,sans-serif"; size -= 2; } while (g.measureText(it.name).width > 590 && size > 20);
+    g.fillText(it.name, 30, 60); g.textAlign = "right"; g.font = "700 38px Roboto Mono,monospace"; g.fillText(it.rack, 762, 60);
+    var b = bits(it.code), w = b.length > 145 ? 4 : 5, x = Math.round((792 - b.length * w) / 2); for (var i = 0; i < b.length; i++) if (b[i] === "1") g.fillRect(x + i * w, 84, w, 128);
+    g.textAlign = "center"; g.font = "700 36px Roboto Mono,monospace"; g.fillText(it.code, 396, 256); return c;
   }
 
   var audio;
@@ -96,8 +105,9 @@
 
   /* ---- panel ---- */
   function show(html, tall) {
-    $("body").innerHTML = html; $("body").scrollTop = 0; $("panel").classList.toggle("tall", tall === true); $("panel").classList.toggle("mid", tall === "mid");
-    var h = $("body").querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    if (tall !== "form") keys = null;
+    $("body").innerHTML = html; $("body").scrollTop = 0; $("panel").classList.toggle("tall", tall === true); $("panel").classList.toggle("mid", tall === "mid"); $("panel").classList.toggle("form", tall === "form");
+    var h = $("body").querySelector("h2"); if (h && tall !== "form") { h.tabIndex = -1; h.focus({ preventScroll: true }); }
     paintNav(); paintChips(); fit();
   }
   function fit() {
@@ -108,10 +118,10 @@
   function dots() { var s = ""; for (var i = 1; i <= 5; i++) s += "<i" + (i <= step ? ' class="on"' : "") + "></i>"; return '<div class="steps" role="img" aria-label="Step ' + Math.min(step, 5) + ' of 5">' + s + "</div>"; }
   function paintNav() {
     $("nav").hidden = step < 1; var n = lows().length;
-    $("nav").innerHTML = [["rack", t("Factory", "Factory")], ["stock", "Stock"], ["order", t("To order", "Order") + (n ? "<em>" + n + "</em>" : "")], ["log", t("Log", "Record")]].map(function (v) { return '<button data-v="' + v[0] + '" aria-current="' + (view === v[0]) + '">' + v[1] + "</button>"; }).join("");
+    $("nav").innerHTML = [["rack", "Factory"], ["stock", "Stock"], ["order", t("To order", "Order")], ["log", t("Log", "Record")], ["more", t("Features", "Features")]].map(function (v) { return '<button data-v="' + v[0] + '" aria-current="' + (view === v[0] || (v[0] === "rack" && view === "free") || (v[0] === "stock" && view === "item")) + '">' + svg(v[0]) + v[1] + (v[0] === "order" && n ? "<em>" + n + "</em>" : "") + "</button>"; }).join("");
   }
   $("nav").onclick = function (e) { var b = e.target.closest("button"); if (b && !busy) open(b.dataset.v); };
-  function open(v) { view = v; if (v !== "rack") away(); ({ rack: rackView, stock: stockView, order: orderView, log: logView })[v](); }
+  function open(v) { view = v; left = 14; if (v !== "rack") away(); ({ rack: rackView, stock: stockView, order: orderView, log: logView, more: moreView })[v](); }
   function away() { $("stage").classList.remove("zoom"); $("finder").className = "finder"; if (room && room.where().lvl !== "floor") room.go({ lvl: "floor" }); }
 
   /* ---- the owner's problem, told before anyone is asked to scan ---- */
@@ -152,9 +162,9 @@
     }
     else if (step === 4) { if (room) room.dusk(true); stockView(); }
     else if (step === 5) { flatRack = "C"; ownForm(); }
-    else endView();
+    else freeView();
   }
-  function next() { step++; reach(step); if (step === 4) view = "stock"; rackView(); }
+  function next() { step++; reach(step); if (step === 4) { view = "stock"; left = 14; mins = 19 * 60; } rackView(); }
 
   function pick(it) {
     if (busy || step < 1 || !it) return;
@@ -168,79 +178,198 @@
     if (room) room.go({ lvl: "bin", id: it.id }, room.where().lvl === "floor" ? 1700 : 950, read); else read();
   }
 
+  /* ---- one form for every scan: receive, issue, count or look up, with the tool's keypad ---- */
   function unit(it) { return hi ? "piece" : ONE[it.kind]; }
-  function form(it) {
-    asking = false; cur = function () { form(it); };
-    var k = task(step), mine = k && k.code === it.code, dir = mine ? k.dir : "out", q = mine ? k.qty : 10;
-    show('<div class="item"><div><h2>' + esc(it.name) + "</h2><small>" + it.code + ", rack " + it.rack + '</small></div><div class="n">' + fmt(it.qty) + "<small>" + t("in stock", "stock mein") + "</small></div></div>" +
-      '<div class="dir"><button data-d="out">' + t("Going out", "Maal gaya") + '</button><button data-d="in">' + t("Coming in", "Maal aaya") + "</button></div>" +
-      '<div class="qty"><button id="less" aria-label="10 less">−</button><input id="q" type="number" inputmode="numeric" min="1" step="1" value="' + q + '" aria-label="Quantity"><button id="more" aria-label="10 more">+</button></div>' +
-      '<p class="err" id="err" role="alert"></p><button class="go push" id="save"></button><button class="link" id="back">' + t("Back to the rack", "Rack par wapas") + "</button>");
-    var say = function () { var n = +$("q").value > 0 ? fmt($("q").value) + " " : ""; $("body").querySelectorAll(".dir button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.d === dir); }); $("save").textContent = dir === "out" ? t("Issue " + n + unit(it), n + "piece issue karein") : t("Receive " + n + unit(it), n + "piece jodein"); $("err").textContent = ""; };
-    $("body").querySelector(".dir").onclick = function (e) { var b = e.target.closest("button"); if (b) { dir = b.dataset.d; say(); } };
-    $("q").oninput = say; $("q").onkeydown = function (e) { if (e.key === "Enter") $("save").click(); };
-    on("less", function () { $("q").value = Math.max(1, (+$("q").value || 0) - 10); say(); }); on("more", function () { $("q").value = (+$("q").value || 0) + 10; say(); });
-    on("back", rackView);
-    on("save", function () {
-      var n = +$("q").value, bad = !(n > 0) || n % 1 ? t("Enter a whole number of pieces.", "Poora number daaliye.") : dir === "out" && n > it.qty ? t("Only " + fmt(it.qty) + " in stock, so it won't let you issue " + fmt(n) + ".", "Stock mein sirf " + fmt(it.qty) + " hain, isliye " + fmt(n) + " issue nahi honge.") : n > 99999 ? t("That is more than this bin can hold.", "Itna maal is bin mein nahi aayega.") : "";
-      if (bad) { beep(false); $("err").textContent = bad; return; }
-      commit(it, dir, n, mine && dir === k.dir);
-    });
-    say();
+  function head(it) {
+    return '<button class="x" id="back" aria-label="' + t("Back to the rack", "Rack par wapas") + '">×</button><div class="top"><h2>' + esc(it.name) + '</h2><div class="cd">' + it.code + " · RACK " + it.rack + '</div><div class="math"><b>' + fmt(it.qty) + "</b><span>" + unit(it) + t(" in store", " stock mein") + "</span></div></div>";
+  }
+  function lots(it) {
+    var l = it.lots.filter(function (x) { return x.q > 0; }); if (!l.length) return "";
+    return '<div class="lots"><b>' + l.length + t(l.length > 1 ? " lots on the rack, oldest first" : " lot on the rack", " lot rack par, sabse purana pehle") + "</b>" + l.map(function (x, i) { return '<div class="' + (i ? "" : "first") + '"><code>' + x.c + "</code><span>" + fmt(x.q) + "</span><small>" + x.d + " · " + esc(x.v) + "</small></div>"; }).join("") + "</div>";
+  }
+  function form(it, want, back) {
+    asking = false; cur = function () { form(it, mode, back); }; back = back || rackView;
+    var k = task(step), mine = k && k.code === it.code, mode = want || (mine ? k.dir : "out"), buf = mine && mode === k.dir ? String(k.qty) : "", fresh = true;
+    var M = { in: [t("Receive", "Maal aaya"), "in"], out: [t("Issue", "Maal gaya"), "out"], count: [t("Count", "Ginti"), "adj"], look: [t("Look up", "Dekhein"), "look"] };
+    var draw = function () {
+      var n = +buf || 0, gap = n - it.qty, bad = "", note = "&nbsp;";
+      if (mode === "out" && n > it.qty) bad = t("Only " + fmt(it.qty) + " in store", "Stock mein sirf " + fmt(it.qty) + " hain");
+      if (mode === "count" && buf !== "") note = gap ? t((gap > 0 ? "+" : "−") + fmt(Math.abs(gap)) + " correction will be logged", (gap > 0 ? "+" : "−") + fmt(Math.abs(gap)) + " ka farq record hoga") : t("Matches the system", "System se match karta hai");
+      if (mode === "out" && !bad && n && it.qty - n < it.min && !low(it)) note = t("This will take it below " + fmt(it.min), "Yeh " + fmt(it.min) + " se kam ho jaayega");
+      var act = { in: t("Receive ", "Jodein: ") + (n ? fmt(n) + " " : "") + unit(it), out: t("Issue ", "Issue karein: ") + (n ? fmt(n) + " " : "") + unit(it), count: buf === "" ? t("Type what you counted", "Jo gina woh likhiye") : t("Record count of ", "Ginti likhein: ") + fmt(n) }[mode];
+      show('<div class="modes" role="group" aria-label="' + t("Scan mode", "Scan mode") + '">' + ["in", "out", "count", "look"].map(function (m) { return '<button data-m="' + m + '" aria-pressed="' + (m === mode) + '">' + M[m][0] + "</button>"; }).join("") + "</div>" +
+        '<div class="scan ' + (bad ? "bad" : mode) + '">' + head(it) +
+        (mode === "look" ? '<p class="cd">' + t("Reorder below ", "Order level ") + fmt(it.min) + " · ₹" + fmt(Math.round(it.qty * it.rate)) + t(" of stock", " ka maal") + "</p>" + lots(it) + '<button class="confirm" id="led">' + t("Open its full register", "Poora register kholein") + "</button>"
+          : '<div class="qtybox"><output id="q" aria-live="polite">' + (buf === "" ? "0" : fmt(n)) + "</output><small>" + unit(it) + '</small></div><div class="note" role="status">' + (bad || note) + '</div><div class="pad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, "C", 0, "⌫"].map(function (x) { return '<button data-k="' + x + '"' + (x === "⌫" ? ' aria-label="Delete"' : x === "C" ? ' aria-label="Clear"' : "") + ">" + x + "</button>"; }).join("") + '</div><button class="confirm ' + M[mode][1] + '" id="save"' + (bad || buf === "" || (!n && mode !== "count") ? " disabled" : "") + ">" + act + "</button>") + "</div>", "form");
+      on("back", function () { if (busy) return; if (back !== rackView) away(); back(); }); on("led", function () { find(it, back); });
+      $("body").querySelector(".modes").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; mode = b.dataset.m; buf = mine && mode === k.dir ? String(k.qty) : ""; fresh = true; draw(); };
+      var pad = $("body").querySelector(".pad"); if (pad) pad.onclick = function (e) { var b = e.target.closest("button"); if (b) press(b.dataset.k); };
+      on("save", function () { commit(it, mode, n, mine && mode === k.dir); });
+    };
+    var press = function (x) {
+      if (x === "C") buf = ""; else if (x === "⌫") buf = buf.slice(0, -1); else buf = String(+((fresh ? "" : buf) + x)).slice(0, 5);
+      fresh = false; draw(); var b = $("body").querySelector('[data-k="' + x + '"]'); if (b) b.focus({ preventScroll: true });
+    };
+    keys = function (e) { if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === "Backspace") press("⌫"); else if (e.key === "Enter" && !/BUTTON|A|INPUT/.test(document.activeElement.tagName) && $("save") && !$("save").disabled) $("save").click(); };
+    draw();
   }
 
-  function commit(it, dir, n, done) {
-    var was = it.qty, wasLow = low(it), k = task(step); it.qty += dir === "out" ? -n : n;
-    var e = { t: k ? k.clock : step >= 4 ? "7:15 pm" : "", code: it.code, name: it.name, d: it.qty - was }; log.unshift(e);
-    sync(); $("stage").classList.remove("zoom");
-    if (room) { room.go({ lvl: dir === "out" ? "work" : "floor" }, 1300); if (dir === "out") room.toLine(it); else { room.toRack(it, function () { room.truck(false); }); } }
-    var isLow = low(it), first = step === 1 && done;
+  /* ---- every change goes through here, so stock, lots, lists and the log can never disagree ---- */
+  function move(it, d, o) {
+    var e = Object.assign({ code: it.code, name: it.name, d: d, u: unit(it), t: clock(), wait: off }, o); it.qty += d; if (it.empty) return e;
+    if (d > 0) { var last = it.lots[it.lots.length - 1]; if (o && o.lot) it.lots.push(o.lot); else if (o && o.kind) last.q += d; else it.lots.push({ c: lotCode(it), q: d, d: "27 Dec", v: it.ven }); }
+    else for (var n = -d, i = 0; n > 0 && i < it.lots.length; i++) { var x = Math.min(n, it.lots[i].q); it.lots[i].q -= x; n -= x; }
+    if (o && o.kind) it.adj += d; else if (d > 0) it.in0 += d; else it.out0 -= d;
+    log.unshift(e); scans++; paintState(); return e;
+  }
+  function lotCode(it) { return it.code + "-A" + it.lots.length; }
+  function clock() { var k = task(step); if (k) return k.clock; mins += 2; var h = Math.floor(mins / 60); return (h % 12 || 12) + ":" + ("0" + mins % 60).slice(-2) + (h < 12 ? " am" : " pm"); }
+  function roll(el, a, b) {
+    if (!el) return; if (calm || a === b) { el.textContent = fmt(b); return; }
+    var s = performance.now(), f = function (n) { var k = Math.min(1, (n - s) / 700); k = 1 - Math.pow(1 - k, 3); el.textContent = fmt(Math.round(a + (b - a) * k)); if (k < 1 && el.isConnected) requestAnimationFrame(f); }; requestAnimationFrame(f);
+  }
+  function commit(it, mode, n, done) {
+    var was = it.qty, wasLow = low(it), d = mode === "count" ? n - was : mode === "out" ? -n : n, guide = done && step < 4, first = step === 1 && done;
+    beep(true); $("stage").classList.remove("zoom");
+    if (d) move(it, d, mode === "count" ? { kind: "count", note: t("counted ", "gina ") + fmt(n) } : null); sync();
+    if (room) { if (mode === "count") room.go({ lvl: "bin", id: it.id }, 700); else { room.go({ lvl: mode === "out" ? "work" : "floor" }, 1300); if (mode === "out") room.toLine(it); else room.toRack(it, function () { room.truck(false); }); } }
+    var isLow = low(it), now = it.qty, wait = off, play = true;
     (cur = function () {
-      var pair = function (a, x, a2, b, y, b2) { return '<div class="pair"><div><span>' + a + "</span><b>" + fmt(x) + "</b><span>" + a2 + "</span></div><div><span>" + b + "</span><b>" + fmt(y) + "</b><span>" + b2 + "</span></div></div>"; };
-      var body = first ? "<h2>" + t("The count changed as they left.", "Maal gaya, ginti usi waqt badli.") + "</h2>" + pair(t("Old register", "Purana register"), was, t("until evening", "shaam tak"), t("Now", "Ab"), it.qty, t("same as the rack", "rack ke barabar"))
-        : "<h2>" + (dir === "out" ? t("Issued ", "Gaye: ") : t("Received ", "Aaye: ")) + fmt(n) + " " + unit(it) + ".</h2>" + pair(t("Before", "Pehle"), was, "", t("Now", "Ab"), it.qty, "");
-      if (isLow && !wasLow) body += '<p class="flag">' + t("It fell below " + fmt(it.min) + ", so it went on the <b>To order</b> list by itself.", fmt(it.min) + " se kam hua, to apne aap <b>Order</b> list mein aa gaya.") + "</p>";
-      if (!isLow && wasLow) body += '<p class="flag ok">' + t("It is above " + fmt(it.min) + " again, so it came off the <b>To order</b> list by itself.", fmt(it.min) + " se upar aa gaya, to <b>Order</b> list se apne aap hat gaya.") + "</p>";
-      if (done) body += '<p class="you"><b>' + t("For you:", "Aapke liye:") + "</b> " + task(step).you + "</p>";
-      show((done ? dots() : "") + body + '<button class="go push" id="nx">' + (done ? task(step).nx : t("Back to the rack", "Rack par wapas")) + '</button><button class="link" id="undo">' + t("Undo this", "Yeh entry hatayein") + "</button>", "mid");
-      on("nx", done ? next : rackView);
-      on("undo", function () { it.qty = was; log.splice(log.indexOf(e), 1); sync(); if (room) room.go({ lvl: "floor" }); rackView(); });
+      var tag = mode === "count" ? (d ? t("Stock corrected", "Stock theek hua") : t("Count matches", "Ginti sahi hai")) : (mode === "out" ? t("Issued ", "Gaye: ") : t("Received ", "Aaye: ")) + fmt(n) + " " + unit(it);
+      var b = '<div class="scan done"><div class="top"><span class="tag ' + (mode === "out" ? "out" : mode === "count" ? "adj" : "in") + '">' + tag + "</span><h2>" + (first ? t("The count changed as they left.", "Maal gaya, ginti usi waqt badli.") : esc(it.name)) + '</h2><div class="cd">' + (first ? esc(it.name) + " · " : "") + it.code + " · RACK " + it.rack + '</div><div class="math"><s>' + fmt(was) + '</s><b id="nw">' + fmt(now) + "</b><span>" + unit(it) + t(" left", " bache") + "</span></div></div>";
+      if (first) b += "<p>" + t("The paper register would say 500 until evening.", "Kaagaz ka register shaam tak 500 hi dikhata.") + "</p>";
+      if (mode === "count" && d) b += "<p>" + t("The gap is saved as a correction, with the time. The old number is not wiped out.", "Farq alag se record hua, samay ke saath. Purana number mita nahi.") + "</p>";
+      if (isLow && !wasLow) b += '<p class="flag">' + t("It fell below " + fmt(it.min) + ", so it went on the <b>To order</b> list by itself.", fmt(it.min) + " se kam hua, to apne aap <b>Order</b> list mein aa gaya.") + "</p>";
+      if (!isLow && wasLow) b += '<p class="flag ok">' + t("It is above " + fmt(it.min) + " again, so it came off the <b>To order</b> list by itself.", fmt(it.min) + " se upar aa gaya, to <b>Order</b> list se apne aap hat gaya.") + "</p>";
+      if (wait) b += '<p class="flag">' + t("Saved on this phone. It will be sent when the internet is back.", "Isi phone mein save hai. Internet aate hi chala jaayega.") + "</p>";
+      if (!guide) b += lots(it); b += "</div>";
+      if (guide) b += '<p class="you"><b>' + t("For you:", "Aapke liye:") + "</b> " + task(step).you + "</p>";
+      show((guide ? dots() : "") + b + '<button class="go push" id="nx">' + (guide ? task(step).nx : t("Back to the rack", "Rack par wapas")) + "</button>" + (d ? '<button class="link" id="undo">' + t("Undo this", "Yeh entry hatayein") + "</button>" : ""), "mid");
+      if (play) { play = false; roll($("nw"), was, now); }
+      on("nx", guide ? next : rackView);
+      on("undo", function () { move(it, -d, { kind: "undo", note: t("undo", "wapas") }); sync(); toast(t("Reversed. Both entries stay in the log.", "Wapas ho gaya. Dono entry record mein rahengi.")); if (room) room.go({ lvl: "floor" }); rackView(); });
     })();
   }
 
+  /* ---- the store keeps working while the owner watches ---- */
+  function toast(s) { var e = $("toast"); e.innerHTML = s; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(function () { e.classList.remove("on"); }, 3400); }
+  var BUSY = ["NUT-0001", "WSH-0001", "BLT-0002", "SPR-0001", "NUT-0002", "PIN-0001", "WSH-0002", "BLT-0003"], turn = 0;
+  setInterval(function () {
+    if (!items || busy || off || document.hidden || !(step === 4 || step > 5) || !{ stock: 1, log: 1, free: 1 }[view] || left < 1) return;
+    left--; var it = get(BUSY[turn % BUSY.length]), into = turn % 4 === 3, n = [40, 60, 25, 100, 30, 50][turn % 6]; turn++;
+    if (!into && it.qty - n < it.min) into = true;
+    var was = it.qty, v0 = worth(); move(it, into ? n : -n); sync();
+    if (room && room.where().lvl === "floor" && !into) room.toLine(it);
+    toast("<i></i><b>" + t("Store room", "Store room") + "</b> " + fmt(n) + " " + unit(it) + (into ? t(" came in", " aaye") : t(" went out", " gaye")));
+    if (view === "log") { cur(); var f = $("body").querySelector(".ent"); if (f) f.classList.add("new"); return; }
+    var c = $("body").querySelector('[data-q="' + it.code + '"]'); if (c) { roll(c, was, it.qty); var w = c.closest(".row"); w.classList.remove("new"); void w.offsetWidth; w.classList.add("new"); }
+    roll($("kv"), v0, worth()); roll($("ks"), scans - 1, scans);
+  }, 5200);
+  function worth() { return Math.round(items.reduce(function (s, i) { return s + (i.empty ? 0 : i.qty * i.rate); }, 0)); }
+  function paintState() {
+    var w = log.filter(function (e) { return e.wait; }).length; $("made").className = off ? "off" : "";
+    $("made").innerHTML = "<i></i>" + (off ? (w ? w + t(" waiting", " baaki") : t("No internet", "Internet nahi")) : t("Sample stock", "Sample stock"));
+  }
+
   /* ---- owner's views ---- */
+  function tile(k, v, id, go, warn) { return "<" + (go ? 'button data-go="' + go + '"' : "div") + ' class="stat' + (warn ? " alert" : "") + '"><span>' + k + "</span><b>" + (/^₹/.test(v) ? "₹" : "") + "<i" + (id ? ' id="' + id + '"' : "") + ">" + String(v).replace("₹", "") + "</i></b>" + (go ? "<em>›</em>" : "") + "</" + (go ? "button" : "div") + ">"; }
+  function goes() { $("body").querySelectorAll("[data-go]").forEach(function (b) { b.onclick = function () { open(b.dataset.go); }; }); }
+  function search(id, ph) { return '<label class="srch" for="' + id + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><input id="' + id + '" type="search" aria-label="' + ph + '" placeholder="' + ph + '" autocomplete="off"></label>'; }
   function stockView() {
-    cur = stockView; view = "stock"; var real = items.filter(function (i) { return !i.empty; }), eve = step === 4;
-    show((eve ? dots() + "<h2>" + t("7 pm. Now you are the owner, at home.", "Shaam 7 baje. Ab aap malik hain, ghar par.") + '</h2><p class="lead">' + t("What is left? What must be ordered? You see it on your phone, without calling the store. Tap a part to see where it is.", "Kya bacha? Kya order karna hai? Store mein phone kiye bina, sab aapke phone par. Part par tap karke dekhiye kahan rakha hai.") + '</p><button class="go" id="nx">' + t("Next: try one of your own parts", "Aage: apna ek part daaliye") + "</button>" : "<h2>" + t("Stock right now", "Abhi ka stock") + "</h2>") +
-      '<div class="tot"><div><b>₹' + fmt(Math.round(real.reduce(function (s, i) { return s + i.qty * i.rate; }, 0))) + "</b>" + t("stock value", "stock ki keemat") + "</div><div><b>" + real.length + "</b>items</div><div" + (lows().length ? ' class="r"' : "") + "><b>" + lows().length + "</b>" + t("to order", "order karna hai") + "</div></div>" +
-      '<label for="find">' + t("Find an item", "Item dhoondhein") + '<input id="find" type="search" placeholder="' + t("Try: seal, M8 or A-1", "Jaise: seal, M8 ya A-1") + '" autocomplete="off"></label><div class="list" id="rows"></div>', true);
+    cur = stockView; view = "stock"; var real = items.filter(function (i) { return !i.empty; }), eve = step === 4, open = real.reduce(function (s, i) { return s + i.lots.filter(function (x) { return x.q > 0; }).length; }, 0);
+    show((eve ? dots() + "<h2>" + t("7 pm. You are home. The evening shift is still working.", "Shaam 7 baje. Aap ghar par hain, shift abhi chal rahi hai.") + '</h2><p class="lead">' + t("Watch the numbers move as they scan. Tap a part for its full register.", "Wahan scan hota hai, yahan number badalta hai. Part par tap karke uska register dekhiye.") + '</p><button class="go" id="nx">' + t("Next: try one of your own parts", "Aage: apna ek part daaliye") + "</button>" : "<h2>" + t("Stock right now", "Abhi ka stock") + "</h2>") +
+      '<div class="stats">' + tile(t("Stock value", "Stock ki keemat"), "₹" + fmt(worth()), "kv") + tile(t("Below reorder", "Order level se kam"), lows().length, "kl", "order", lows().length) + tile(t("Scans today", "Aaj ke scan"), scans, "ks", "log") + tile(t("Open lots", "Khule lot"), open) + "</div>" +
+      search("find", t("Search name, code or rack", "Naam, code ya rack likhiye")) + '<div id="rows"></div>', true);
     var draw = function () {
       var q = $("find").value.trim().toLowerCase(), r = real.filter(function (i) { return (i.name + " " + i.code + " " + i.rack).toLowerCase().indexOf(q) > -1; });
-      $("rows").innerHTML = r.map(function (i) { return '<button class="row" data-c="' + i.code + '"><span><b>' + esc(i.name) + "</b><small>Rack " + i.rack + ", " + t("reorder below ", "order level ") + fmt(i.min) + '</small></span><span class="n' + (low(i) ? " r" : "") + '">' + fmt(i.qty) + (low(i) ? "<small>" + t("Low", "Kam") + "</small>" : "") + "</span></button>"; }).join("") || '<p class="lead">' + t("No item matches. Try a part name or a rack number.", "Koi item nahi mila. Part ka naam ya rack number likhiye.") + "</p>";
+      $("rows").innerHTML = CATS.map(function (c) {
+        var l = r.filter(function (i) { return c[2].indexOf(i.kind) > -1; }); if (!l.length) return ""; var n = l.filter(low).length;
+        return '<div class="cat" style="--cc:' + c[1] + '"><div class="hd"><i></i><b>' + c[0] + "</b><span>" + l.length + " items · ₹" + fmt(Math.round(l.reduce(function (s, i) { return s + i.qty * i.rate; }, 0))) + "</span>" + (n ? "<em>" + n + t(" to order", " order") + "</em>" : "") + "</div>" + l.map(row).join("") + "</div>";
+      }).join("") || '<p class="lead">' + t("No item matches. Try a part name or a rack number.", "Koi item nahi mila. Part ka naam ya rack number likhiye.") + "</p>";
     };
-    $("find").oninput = draw; $("rows").onclick = function (e) { var b = e.target.closest(".row"); if (b) find(get(b.dataset.c), stockView); }; on("nx", next); draw();
+    $("find").oninput = draw; $("rows").onclick = function (e) { var b = e.target.closest(".row"); if (b) find(items[b.dataset.i], stockView); }; on("nx", next); goes(); draw();
   }
-  // The owner asks "where is it?" and is flown to the bin.
+  function row(i) { return '<button class="row' + (low(i) ? " low" : "") + '" data-i="' + i.id + '"><span><b>' + esc(i.name) + "</b><small>" + i.code + " · " + i.rack + '</small></span><span class="n"><span data-q="' + i.code + '">' + fmt(i.qty) + "</span><small>" + (low(i) ? t("Reorder", "Order karein") : t("min ", "min ") + fmt(i.min)) + "</small></span></button>"; }
+  // One item's register. The camera flies to its bin at the same time.
   function find(it, back) {
-    cur = function () { find(it, back); }; flatRack = it.r; $("panel").classList.remove("tall");
-    var last = log.filter(function (e) { return e.name === it.name; })[0];
-    show('<div class="item"><div><h2>' + esc(it.name) + "</h2><small>Rack " + it.r + ", bin " + it.n + '</small></div><div class="n">' + fmt(it.qty) + "<small>" + t("in stock", "stock mein") + "</small></div></div>" +
-      (low(it) ? '<p class="flag">' + t("Low. Your reorder level is " + fmt(it.min) + ".", "Kam hai. Aapka order level " + fmt(it.min) + " hai.") + "</p>" : "") +
-      '<p class="lead">' + (last ? t("Last movement: ", "Aakhri entry: ") + fmt(Math.abs(last.d)) + (last.d < 0 ? t(" went out", " gaye") : t(" came in", " aaye")) + (last.t ? ", " + last.t : "") + "." : t("Nothing moved today.", "Aaj koi entry nahi hui.")) + '</p><button class="go push" id="bk">' + t("Back to the list", "List par wapas") + "</button>");
-    if (room) room.go({ lvl: "bin", id: it.id }, 1700); on("bk", function () { away(); back(); });
+    cur = function () { find(it, back); }; flatRack = it.r; view = "item";
+    var use = it.use, last = use ? it.qty / use : 0, m = months(it), rate = [it.rate0, it.rate], mine = log.filter(function (e) { return e.code === it.code; });
+    var R = function (a, b) { return "<div><span>" + a + "</span><b>" + b + "</b></div>"; };
+    show('<button class="x" id="bk" aria-label="' + t("Back", "Wapas") + '">×</button><div class="top"><h2>' + esc(it.name) + '</h2><div class="cd">' + it.code + " · RACK " + it.rack + " · " + esc(it.ven) + '</div></div><div class="ltiles"><div class="big' + (low(it) ? " bad" : "") + '"><span>' + t("In store now", "Abhi stock") + "</span><b>" + fmt(it.qty) + "</b><small>" + (low(it) ? t("Below reorder level", "Order level se kam") : unit(it)) + "</small></div>" +
+      (use ? R(t("Used per month", "Mahine ka kharch"), fmt(use)) + R(t("Will last", "Kitna chalega"), last < .25 ? t("Under a week", "Hafte se kam") : last < 1 ? t(Math.max(1, Math.round(last * 4.3)) + " weeks", Math.max(1, Math.round(last * 4.3)) + " hafte") : t(Math.round(last * 10) / 10 + " months", Math.round(last * 10) / 10 + " mahine")) : "") + R(t("Reorder level", "Order level"), fmt(it.min)) + "</div>" +
+      (use ? "<h3>" + t("Month by month", "Mahine ka hisaab") + '</h3><table><thead><tr><th scope="col">' + t("Month", "Mahina") + '</th><th scope="col">' + t("Start", "Shuru") + '</th><th scope="col">' + t("In", "Aaya") + '</th><th scope="col">' + t("Out", "Gaya") + '</th><th scope="col">' + t("Left", "Bacha") + "</th></tr></thead><tbody>" +
+      m.map(function (x, i) { return "<tr" + (i ? "" : ' class="cur"') + "><td>" + x[0] + "</td><td>" + fmt(x[1]) + '</td><td class="g">+' + fmt(x[2]) + '</td><td class="o">−' + fmt(x[3]) + "</td><td><b>" + fmt(x[4]) + "</b>" + (x[5] ? "<small>" + t("count fix ", "ginti farq ") + (x[5] > 0 ? "+" : "−") + fmt(Math.abs(x[5])) + "</small>" : "") + "</td></tr>"; }).join("") + "</tbody></table>" +
+      "<h3>" + t("Price you paid", "Khareed ka rate") + '</h3><p class="price"><span>Nov ₹' + rate[0] + "</span><span>Dec ₹" + rate[1] + "</span><b" + (rate[1] > rate[0] ? "" : ' class="dn"') + ">" + (rate[1] === rate[0] ? t("no change", "koi farq nahi") : (rate[1] > rate[0] ? "▲ " : "▼ ") + Math.abs(Math.round((rate[1] / rate[0] - 1) * 1000) / 10) + "%") + "</b></p>" : "") +
+      lots(it) + (mine.length ? "<h3>" + t("Today", "Aaj") + "</h3>" + mine.map(entry).join("") : ""), true);
+    if (room) room.go({ lvl: "bin", id: it.id }, 1500); on("bk", function () { away(); back(); });
+  }
+  function months(it) { // worked back from today's count, so Start + In − Out always equals Left
+    var u = it.use, a = [["Dec", 0, it.in0, it.out0, it.qty, it.adj]]; a[0][1] = it.qty - it.adj - it.in0 + it.out0;
+    a.push(["Nov", 0, Math.round(u * 1.1), u, a[0][1], 0]); a[1][1] = a[1][4] - a[1][2] + a[1][3]; a.push(["Oct", 0, u, Math.round(u * .9), a[1][1], 0]); a[2][1] = a[2][4] - a[2][2] + a[2][3]; return a;
   }
   function orderView() {
-    cur = orderView;
-    var l = lows(), text = t("To order:", "Order karna hai:") + "\n" + l.map(function (i) { return "- " + i.name + ": " + fmt(i.min - i.qty) + " pcs (" + t("have ", "stock ") + fmt(i.qty) + ")"; }).join("\n");
-    show("<h2>" + (l.length ? t("To order", "Order karna hai") : t("Nothing to order", "Abhi kuch order nahi karna")) + '</h2><p class="lead">' + (l.length ? t("Items land here when they fall below the level you set.", "Aapke tay kiye level se kam hote hi item yahan aa jaata hai.") : t("Every item is above its reorder level. Issue some oil seals to see one land here.", "Har item level se upar hai. Kuch oil seal issue karke dekhiye.")) + '</p><div class="list">' +
-      l.map(function (i) { return '<button class="row" data-c="' + i.code + '"><span><b>' + esc(i.name) + "</b><small>" + t("Have ", "Stock ") + fmt(i.qty) + ", " + t("reorder below ", "order level ") + fmt(i.min) + '</small></span><span class="n r">' + fmt(i.min - i.qty) + "<small>" + t("at least", "kam se kam") + "</small></span></button>"; }).join("") + "</div>" +
-      (l.length ? '<button class="alt" id="copy">' + t("Copy the list", "List copy karein") + "</button>" : ""), true);
-    $("body").querySelectorAll(".row").forEach(function (b) { b.onclick = function () { find(get(b.dataset.c), orderView); }; });
+    cur = orderView; view = "order";
+    var l = lows(), soon = items.filter(function (i) { return !i.empty && !low(i) && i.qty <= i.min * 1.5; }), buy = function (i) { return Math.max(i.use, i.min * 2 - i.qty); }, text = t("To order:", "Order karna hai:") + "\n" + l.map(function (i) { return "- " + i.name + ": " + fmt(buy(i)) + " pcs (" + t("have ", "stock ") + fmt(i.qty) + ")"; }).join("\n");
+    var card = function (i, s) { return '<button class="ord' + (s ? " soon" : "") + '" data-i="' + i.id + '"><span><b>' + esc(i.name) + "</b><small>" + t("Have ", "Stock ") + fmt(i.qty) + " · " + t("reorder below ", "order level ") + fmt(i.min) + " · " + esc(i.ven) + "</small></span>" + (s ? "" : "<strong>" + fmt(buy(i)) + "<small>" + t("to order", "order") + "</small></strong>") + "</button>"; };
+    show("<h2>" + (l.length ? t("Needs ordering", "Order karna hai") : t("Nothing to order", "Abhi kuch order nahi karna")) + '</h2><p class="lead">' + (l.length ? t("Items land here when they fall below the level you set.", "Aapke tay kiye level se kam hote hi item yahan aa jaata hai.") : t("Every item is above its reorder level. Issue some oil seals to see one land here.", "Har item level se upar hai. Kuch oil seal issue karke dekhiye.")) + "</p><div>" + l.map(function (i) { return card(i); }).join("") + "</div>" +
+      (l.length ? '<button class="alt" id="copy">' + t("Copy the list for WhatsApp", "WhatsApp ke liye list copy karein") + "</button>" : "") + (soon.length ? "<h3>" + t("Running low soon", "Jaldi kam hone wale") + "</h3><div>" + soon.map(function (i) { return card(i, 1); }).join("") + "</div>" : ""), true);
+    $("body").querySelectorAll(".ord").forEach(function (b) { b.onclick = function () { find(items[b.dataset.i], orderView); }; });
     on("copy", function () { var b = $("copy"), ok = function () { b.textContent = t("Copied. Paste it to your supplier", "Copy ho gayi. Supplier ko bhej dijiye"); }, no = function () { b.textContent = t("Copying is blocked in this browser", "Is browser mein copy band hai"); }; try { navigator.clipboard.writeText(text).then(ok, no); } catch (e) { no(); } });
   }
+  function entry(e) { var k = e.kind === "undo" ? t("undone", "wapas liya") : e.kind === "count" ? t("count fix", "ginti farq") : e.d < 0 ? t("went out", "gaya") : t("came in", "aaya"); return '<div class="ent ' + (e.kind ? "adj" : e.d < 0 ? "out" : "in") + '"><span><b>' + esc(e.name) + "</b><small>" + (e.t ? e.t + " · " : "") + k + (e.wait ? " · " + t("waiting to send", "bhejna baaki") : "") + "</small></span><strong>" + (e.d < 0 ? "−" : "+") + fmt(Math.abs(e.d)) + "</strong></div>"; }
   function logView() {
-    cur = logView;
-    show("<h2>" + t("Every movement", "Har entry ka record") + '</h2><p class="lead">' + t("Each scan leaves a line here, so you can trace where a wrong count began.", "Har scan yahan likha rehta hai, to galti kahan hui yeh dhoondh sakte hain.") + '</p><div class="list">' + log.map(function (e) { return '<div class="row"><span><b>' + esc(e.name) + "</b><small>" + (e.t ? e.t + ", " : "") + (e.d < 0 ? t("issued", "gaya") : t("received", "aaya")) + '</small></span><span class="n ' + (e.d < 0 ? "" : "g") + '">' + (e.d < 0 ? "−" : "+") + fmt(Math.abs(e.d)) + "</span></div>"; }).join("") + "</div>", true);
+    cur = logView; view = "log"; var y = $("body").scrollTop, was = $("body").querySelector(".logs");
+    show("<h2>" + t("Every movement, kept", "Har entry ka record") + '</h2><p class="lead">' + t("Nothing here is ever deleted. An undo adds a second line, so you can trace where a count went wrong.", "Yahan se kuch delete nahi hota. Undo bhi nayi line banata hai, to galti kahan hui yeh dikh jaata hai.") + '</p><div class="logs">' + log.map(entry).join("") + '</div><button class="alt" id="csv">' + t("Download for Excel (CSV)", "Excel ke liye download (CSV)") + "</button>", true); if (was) $("body").scrollTop = y;
+    on("csv", function () { var a = document.createElement("a"); a.href = "data:text/csv;charset=utf-8," + encodeURIComponent("\ufeffTime,Item,Quantity,Type\r\n" + log.map(function (e) { return [e.t, '"' + e.name.replace(/^[=+@-]/, "'$&").replace(/"/g, '""') + '"', e.d, e.kind || (e.d < 0 ? "issue" : "receive")].join(","); }).join("\r\n")); a.download = "sample-stock-log.csv"; document.body.appendChild(a); a.click(); a.remove(); });
+  }
+
+  /* ---- everything the tool does, each with a way to try it ---- */
+  function moreView() {
+    cur = moreView; view = "more";
+    var see = function (c, m) { return function () { var i = get(c); view = "rack"; if (room) { busy = true; room.go({ lvl: "bin", id: i.id }, 1400, function () { busy = false; }); } flatRack = i.r; form(i, m, moreView); }; };
+    var F = [
+      ["scan", t("Receive, issue, count, look up", "Maal aaya, gaya, ginti, dekhein"), t("One scan, four jobs. It won't issue more than you have.", "Ek scan, chaar kaam. Stock se zyada issue nahi hota."), see("BRG-0002", "in")],
+      ["recv", t("Book in a delivery", "Naya maal darj karein"), t("Vendor, invoice, rate and expiry are saved, and each lot gets its own label.", "Vendor, invoice, rate aur expiry save hoti hai. Har lot ka apna label banta hai."), recvView],
+      ["count", t("Stocktake", "Stock ki ginti"), t("Type what you counted. The gap is logged as a correction.", "Jo gina woh likhiye. Farq alag se record hota hai."), see("SPR-0001", "count")],
+      ["stock", t("Oldest lot first", "Purana lot pehle"), t("See which lot to open next, so nothing sits and expires.", "Kaunsa lot pehle kholna hai, yeh dikhta hai."), see("GSK-0001", "look")],
+      ["log", t("A register for every item", "Har item ka register"), t("In, out and left each month, how long it will last, and price changes.", "Har mahine kitna aaya, gaya, bacha. Kitna chalega, aur rate kitna badla."), function () { find(get("SEL-0001"), moreView); }],
+      ["order", t("Reorder list", "Order ki list"), t("Low items list themselves. Copy the list to WhatsApp.", "Kam maal apne aap list mein aata hai. List WhatsApp par bhejiye."), function () { open("order"); }],
+      ["labels", t("Barcode labels", "Barcode label"), t("Print for every bin and every lot, on a label printer or a sheet.", "Har bin aur lot ke liye print, label printer ya sheet par."), labelsView],
+      ["off", t("Works without internet", "Bina internet ke chalta hai"), t("Scans wait on the phone and go up when the signal returns.", "Scan phone mein rukte hain, signal aate hi chale jaate hain."), offView],
+      ["log", t("Undo without hiding", "Undo, par chhupta nahi"), t("Mistakes are reversed, never erased. Download it all for Excel.", "Galti wapas hoti hai, mitti nahi. Sab Excel mein download hota hai."), function () { open("log"); }],
+      ["find", t("Value by category", "Category ki keemat"), t("Stock value and low items for each kind of part.", "Har tarah ke maal ki keemat aur kami."), function () { open("stock"); }],
+      ["lock", t("Simple screen for staff", "Staff ke liye simple screen"), t("Staff see big buttons only. Setup stays locked for you.", "Staff ko sirf bade button dikhte hain. Setup aapke paas lock rehta hai.")],
+      ["items", t("Load many items at once", "Ek saath saare item"), t("Paste a list and codes are made by category.", "List paste kijiye, code category se bante hain.")]];
+    show("<h2>" + t("What Store Control does", "Store Control kya karta hai") + '</h2><p class="lead">' + t("The same kind of tool runs every day at a parts manufacturer. Tap one to try it.", "Aisa hi tool ek parts manufacturer mein roz chalta hai. Kisi par tap karke dekhiye.") + '</p><div class="feats">' + F.map(function (f, i) { return "<" + (f[3] ? "button" : "div") + ' class="feat" data-f="' + i + '">' + svg(f[0]) + "<span><b>" + f[1] + "</b><small>" + f[2] + "</small></span>" + (f[3] ? "<em>" + t("Try", "Dekhein") + "</em></button>" : "</div>"); }).join("") + '</div><button class="go" id="fin">' + t("How it starts in your store room", "Aapke yahan kaise shuru hoga") + "</button>", true);
+    $("body").querySelectorAll("button.feat").forEach(function (b) { b.onclick = function () { if (!busy) F[b.dataset.f][3](); }; }); on("fin", function () { if (step < 6) { step = 6; reach(6); board(); if (room) room.dusk(false); } endView(); });
+  }
+  function recvView() {
+    cur = recvView; view = "more"; if (room) { room.go({ lvl: "gate" }, 1300); room.truck(true); }
+    var F = function (id, l, v, x) { return '<label for="' + id + '">' + l + '<input id="' + id + '" value="' + v + '" autocomplete="off" ' + (x || 'maxlength="24"') + "></label>"; };
+    show('<button class="x" id="back" aria-label="' + t("Back", "Wapas") + '">×</button><h2>' + t("Book in a delivery", "Naya maal darj karein") + '</h2><label for="di">' + t("Item", "Item") + '<select id="di">' + items.filter(function (i) { return !i.empty; }).map(function (i) { return '<option value="' + i.id + '"' + (i.code === "GSK-0003" ? " selected" : "") + ">" + esc(i.name) + "</option>"; }).join("") + '</select></label><div class="two">' + F("dq", t("Quantity received", "Kitna aaya"), 200, 'type="number" inputmode="numeric" min="1" step="1"') + F("dv", t("Vendor", "Vendor"), "Vendor B") + F("dl", t("Invoice no.", "Invoice no."), "INV-4471") + F("de", t("Expiry, if any", "Expiry, agar ho"), "", 'type="date"') + '</div><p class="err" id="err" role="alert"></p><button class="go push" id="bk">' + t("Book in and make label", "Darj karein, label banayein") + "</button>", "mid");
+    on("back", function () { if (room) room.truck(false); away(); moreView(); });
+    on("bk", function () {
+      var it = items[$("di").value], q = +$("dq").value; if (!(q > 0) || q % 1 || q > 99999) { $("err").textContent = t("Enter a whole number up to 99,999.", "99,999 tak poora number daaliye."); return; }
+      var lot = { c: lotCode(it), q: q, d: "27 Dec", v: $("dv").value.trim() || it.ven }, inv = $("dl").value.trim(), ex = $("de").value, was = it.qty; move(it, q, { lot: lot }); beep(true); sync(); if (room) { room.go({ lvl: "floor" }, 1300); room.toRack(it, function () { room.truck(false); }); }
+      (cur = function () {
+        show('<div class="scan done"><div class="top"><span class="tag in">' + t("Received ", "Aaye: ") + fmt(q) + " " + unit(it) + "</span><h2>" + esc(it.name) + '</h2><div class="cd">' + esc(lot.v) + (inv ? " · " + esc(inv) : "") + (ex ? " · exp " + ex.split("-").reverse().join("/") : "") + '</div><div class="math"><s>' + fmt(was) + "</s><b>" + fmt(was + q) + "</b><span>" + unit(it) + '</span></div></div></div><div class="feed" id="lab"></div><p class="lead">' + t("This lot has its own code. Months later you can still tell which vendor it came from.", "Is lot ka apna code hai. Mahino baad bhi pata chalega kis vendor se aaya tha.") + '</p><button class="go push" id="nx">' + t("See everything it does", "Aur kya karta hai, dekhiye") + "</button>", "mid");
+        pic({ name: it.name, rack: it.rack, code: lot.c }, "lab"); on("nx", moreView);
+      })();
+    });
+  }
+  function pic(o, into) { var c = label(o); c.className = "label"; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Barcode label for " + o.name); $(into).appendChild(c); }
+  function labelsView() {
+    cur = labelsView; view = "more"; var l = items.filter(function (i) { return !i.empty && (i.r === "A" || i.id === OWN); });
+    show('<button class="x" id="back" aria-label="' + t("Back", "Wapas") + '">×</button><h2>' + t("Labels for Rack A", "Rack A ke label") + '</h2><p class="lead">' + t("Real barcodes, one for each bin. Your items get their own.", "Asli barcode, har bin ke liye ek. Aapke items ke apne banenge.") + '</p><button class="go" id="pr">' + t("Print " + l.length + " labels", l.length + " label print karein") + '</button><div class="sheet" id="lab"></div>', true);
+    l.forEach(function (i) { pic(i, "lab"); }); on("back", moreView);
+    on("pr", function () { var s = $("lab"); s.classList.remove("print"); void s.offsetWidth; s.classList.add("print"); s.querySelectorAll(".label").forEach(function (c, i) { c.style.animationDelay = i * .22 + "s"; }); toast(t("Shown only. The real tool sends these to your label printer.", "Yahan sirf dikhaya hai. Asli tool label printer par bhejta hai.")); });
+  }
+  function offView() {
+    cur = offView; view = "more"; var w = log.filter(function (e) { return e.wait; }).length;
+    show('<button class="x" id="back" aria-label="' + t("Back", "Wapas") + '">×</button><h2>' + (off ? t("The internet is down. Keep working.", "Internet band hai. Kaam chalta rahega.") : t("Switch off the internet", "Internet band karke dekhiye")) + '</h2><p class="lead">' + (off ? t("Scan a few parts. They are saved on the phone and counted here.", "Kuch part scan kijiye. Woh phone mein save hote hain aur yahan ginte hain.") : t("This only pretends, so your own connection is not touched.", "Yeh sirf dikhane ke liye hai. Aapka internet band nahi hoga.")) + '</p><button class="sw" id="sw" role="switch" aria-checked="' + !off + '"><i></i><span>' + (off ? t("Internet is off", "Internet band hai") : t("Internet is on", "Internet chalu hai")) + "</span></button>" +
+      (off ? '<div class="stats">' + tile(t("Waiting to send", "Bhejna baaki"), w, "", "", w) + tile(t("Lost", "Khoya"), 0) + '</div><button class="go push" id="sc">' + t("Scan a part now", "Ab ek part scan karein") + "</button>" : ""), "mid");
+    on("back", moreView); on("sc", function () { var i = get("PIN-0002"); view = "rack"; form(i, "out", offView); if (room) room.go({ lvl: "bin", id: i.id }, 1300); });
+    on("sw", function () { off = !off; if (!off) { log.forEach(function (e) { e.wait = false; }); if (w) { beep(true); toast(t(w + (w > 1 ? " scans" : " scan") + " sent. Nothing was lost.", "Saare scan pahunch gaye. Kuch nahi khoya.")); } } paintState(); offView(); });
   }
 
   /* ---- the visitor's own part ---- */
@@ -249,14 +378,14 @@
     show(dots() + "<h2>" + t("Now put your own part on the rack.", "Ab apna ek part rack par rakhiye.") + '</h2><label for="nm">' + t("A part you make or buy", "Jo part aap banate ya khareedte hain") + '<input id="nm" maxlength="34" autocomplete="off" placeholder="Engine mount" value="' + (had ? esc(had.name) : "") + '"></label>' +
       '<div class="two"><label for="nq">' + t("How many now", "Abhi kitne hain") + '<input id="nq" type="number" inputmode="numeric" min="1" value="' + (had ? had.qty : 240) + '"></label><label for="nl">' + t("Reorder below", "Order level") + '<input id="nl" type="number" inputmode="numeric" min="0" value="' + (had ? had.min : 100) + '"></label></div>' +
       '<p class="err" id="err" role="alert"></p><button class="go push" id="mk">' + t("Make its label", "Label banaiye") + '</button><p class="fine">' + t("What you type stays on this phone or computer.", "Jo aap likhte hain, isi phone ya computer mein rehta hai.") + '</p><button class="link" id="skip">' + t("Skip this", "Rehne dein") + "</button>", "mid");
-    on("skip", function () { step = 6; reach(6); rackView(); });
+    on("skip", function () { step = 6; reach(6); away(); endView(); });
     on("mk", function () {
       var name = $("nm").value.trim(), q = +$("nq").value, m = +$("nl").value;
       var bad = !name ? t("Type the name of one part.", "Ek part ka naam likhiye.") : !(q > 0) || q % 1 || q > 99999 ? t("Enter how many you have, as a whole number up to 99,999.", "Kitne hain, poora number daaliye, 99,999 tak.") : !(m >= 0) || m % 1 || m > 99999 ? t("Enter a whole number for the reorder level.", "Order level ke liye poora number daaliye.") : "";
       if (bad) { $("err").textContent = bad; return; }
       var it = items[OWN], code = ((name.toUpperCase().replace(/[^A-Z]/g, "") + "PRT").slice(0, 3)) + "-0001";
       if (items.some(function (i) { return i !== it && i.code === code; })) code = code.slice(0, 3) + "-0002";
-      Object.assign(it, { name: name, s: name.length > 11 ? name.slice(0, 10) + "…" : name, qty: q, min: m, code: code, empty: false, full: Math.max(q * 1.3, 10)});
+      Object.assign(it, { ven: t("Your vendor", "Aapka vendor"), lots: [{ c: code + "-A0", q: q, d: "27 Dec", v: t("Your vendor", "Aapka vendor") }], adj: 0, in0: 0, out0: 0, name: name, s: name.length > 11 ? name.slice(0, 10) + "…" : name, qty: q, min: m, code: code, empty: false, full: Math.max(q * 1.3, 10)});
       if (room) room.setLabel(it, label(it));
       sync(); busy = true; $("stage").classList.add("zoom");
       var done = function () { busy = false; beep(true); madeView(it); }; flatRack = it.r; if (room) room.go({ lvl: "bin", id: it.id }, 1700, done); else done();
@@ -266,7 +395,7 @@
     cur = function () { madeView(it); };
     show(dots() + "<h2>" + esc(it.name) + t(" now has its own label.", " ka apna label ban gaya.") + '</h2><div id="lab"></div><p class="lead">' + t("This barcode is real. Any barcode scanner app can read it off this screen. Every bin in your store room would get one.", "Yeh asli barcode hai. Koi bhi barcode scanner app ise screen se padh sakta hai. Aapke har bin par aisa label lagega.") + '</p><button class="go push" id="nx">' + t("How would this start in my factory?", "Meri factory mein kaise hoga?") + '</button><button class="link" id="try">' + t("Scan it and issue some", "Ise scan karke dekhein") + "</button>", "mid");
     var c = label(it); c.className = "label"; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Barcode label for " + it.name); $("lab").appendChild(c);
-    on("nx", function () { step = 6; reach(6); rackView(); }); on("try", function () { step = 6; reach(6); form(it); });
+    on("nx", function () { step = 6; reach(6); away(); endView(); }); on("try", function () { step = 6; reach(6); form(it, "out"); });
   }
   function endView() {
     cur = endView;
@@ -278,23 +407,23 @@
       [t("What if someone forgets to scan?", "Koi scan karna bhool jaaye to?"), t("That item will be wrong until the bin is counted again. The log helps you find where it went wrong.", "Us item ki ginti galat rahegi, jab tak bin dobara na gina jaaye. Record se pata chalta hai galti kahan hui.")]];
     show("<h2>" + t("How it starts in your store room", "Aapke store room mein kaise shuru hoga") + "</h2><ol>" + how.map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ol><p class="lead">' + t("One store room, running in 7 working days from your item list. A parts manufacturer already uses this kind of system every day.", "Ek store room, item list milne ke 7 working days mein chalu. Ek parts manufacturer aisa system roz use karta hai.") + "</p>" +
       '<a class="go wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/' + ((window.TARANMOS || {}).whatsapp || "919582730900") + "?text=" + encodeURIComponent(t("Hello Jusvin, I tried the store room demo. I want to ask about my factory.", "Namaste Jusvin, maine store room ka demo dekha. Apni factory ke baare mein baat karni hai.")) + '">' + t("Ask Jusvin on WhatsApp", "Jusvin se WhatsApp par poochhein") + "</a><div>" +
-      ask.map(function (x) { return "<details><summary>" + x[0] + "</summary><p>" + x[1] + "</p></details>"; }).join("") + '</div><button class="link" id="free">' + t("Keep trying the demo", "Demo aur chalayein") + "</button>", true);
+      ask.map(function (x) { return "<details><summary>" + x[0] + "</summary><p>" + x[1] + "</p></details>"; }).join("") + '</div><button class="alt" id="all">' + t("See everything it does", "Aur kya karta hai, dekhiye") + '</button><button class="link" id="free">' + t("Keep trying the demo", "Demo aur chalayein") + "</button>", true);
     $("wa").addEventListener("click", function () { reach(7); });
-    on("free", freeView);
+    on("free", freeView); on("all", function () { open("more"); });
   }
   function freeView() {
-    cur = freeView; asking = false;
-    show("<h2>" + t("Tap any bin to scan it.", "Kisi bhi bin par tap karke scan karein.") + '</h2><p class="lead">' + t("Send parts out, take them in, or open Stock, To order and Log below.", "Maal nikaaliye, jodiye, ya neeche Stock, Order aur Record dekhiye.") + '</p><button class="alt push" id="fin">' + t("How it starts in your store room", "Aapke yahan kaise shuru hoga") + "</button>"); on("fin", endView);
+    cur = freeView; asking = false; view = "free"; left = 14; away();
+    show("<h2>" + t("Tap any bin to scan it.", "Kisi bhi bin par tap karke scan karein.") + '</h2><p class="lead">' + t("The store keeps working around you. Issue, receive or count anything.", "Store ka kaam chalta rahega. Kuch bhi nikaaliye, jodiye ya giniye.") + '</p><button class="alt push" id="fin">' + t("How it starts in your store room", "Aapke yahan kaise shuru hoga") + '</button><button class="link" id="all">' + t("See everything it does", "Aur kya karta hai, dekhiye") + "</button>"); on("fin", endView); on("all", function () { open("more"); });
   }
 
   /* ---- start ---- */
   function reset() {
-    items = stock(); step = 0; view = "rack"; busy = false;
-    log = [{ t: "8:45 am", name: "Brass bush 20 mm", d: -40 }, { t: "8:30 am", name: "Hex nut M8", d: 600 }];
+    items = stock(); step = 0; view = "rack"; busy = false; off = false; keys = null; mins = 16 * 60 + 5; scans = 14; left = 0; turn = 0;
+    log = [{ t: "8:45 am", code: "BSH-0001", name: "Brass bush 20 mm", d: -40 }, { t: "8:30 am", code: "NUT-0001", name: "Hex nut M8", d: 600 }];
     told = 0; onMove = null; flatRack = "A"; $("chips").textContent = ""; chips = {};
   }
   function intro() {
-    cur = intro; $("nav").hidden = true; board(); labels(true);
+    cur = intro; paintState(); $("nav").hidden = true; board(); labels(true);
     show("<h1>" + t("Your register says 500. The rack has 420.", "Register mein 500. Rack par 420.") + '</h1><p class="lead">' + t("Which number do you believe when a customer is waiting? See how one store room keeps a single, correct count. It takes two minutes. The stock here is made up.", "Customer intezaar kar raha ho, to kaunsa number sahi maanein? Dekhiye ek store room apni ginti sahi kaise rakhta hai. Do minute lagenge. Yahan ka stock sirf sample hai.") + '</p><button class="go push" id="start">' + t("Show me", "Dikhaiye") + "</button>" +
       (key ? '<p class="fine">' + t("This link was made for your factory. We can see that it was opened, how long it was used and which steps were tried. ", "Yeh link aapki factory ke liye bana hai. Hum dekh sakte hain ki link khula, kitni der chala aur kaunse step dekhe gaye. ") + '<a href="../privacy/">Privacy</a></p>' : ""));
     on("start", function () { reach(1); tale = 1; story(); });
@@ -302,8 +431,11 @@
   function begin() {
     reach(1); step = 1; tale = 0; get("BRG-0001").qty = 500; board(); labels(false); sync(); if (room) { room.truck(false); room.running(true); if (room.where().lvl !== "floor") room.go({ lvl: "floor" }, 1500); } $("finder").className = "finder"; $("stage").classList.remove("intro"); $("hint").textContent = t("Drag to turn the factory", "Factory ghumaane ke liye drag karein"); $("hint").hidden = !room; setTimeout(function () { $("hint").hidden = true; }, 5000); rackView();
   }
-  function lang() { $("lang").textContent = hi ? "English" : "Hinglish"; document.documentElement.lang = hi ? "hi-Latn" : "en"; $("made").textContent = t("Sample stock", "Sample stock"); }
+  function lang() { $("lang").textContent = hi ? "English" : "Hinglish"; document.documentElement.lang = hi ? "hi-Latn" : "en"; if (items) paintState(); }
   $("lang").onclick = function () { if (busy) return; hi = !hi; try { localStorage.setItem("fd_lang", hi ? "hi" : "en"); } catch (e) {} lang(); cur(); };
+  addEventListener("keydown", function (e) { if (keys && !busy && !e.ctrlKey && !e.metaKey && !e.altKey) keys(e); });
+  // Buttons ripple from the finger, as they do in the tool.
+  document.addEventListener("pointerdown", function (e) { var b = e.target.closest && e.target.closest(".go,.alt,.confirm,.pad button,.modes button,nav button,.feat,.stat"); if (!b || calm) return; var q = b.getBoundingClientRect(), d = Math.max(q.width, q.height) * 2, i = document.createElement("i"); i.className = "rip"; i.style.cssText = "width:" + d + "px;height:" + d + "px;left:" + (e.clientX - q.left - d / 2) + "px;top:" + (e.clientY - q.top - d / 2) + "px"; b.appendChild(i); setTimeout(function () { i.remove(); }, 520); });
   $("again").onclick = function () {
     if (busy) return; reset(); if (room) { room.dusk(false); room.truck(false); room.running(true); }
     $("stage").classList.add("intro"); $("hint").hidden = true; away(); sync(true); intro();
@@ -335,7 +467,7 @@
   try {
     room = Room.make($("room"), items, { pick: function (i) { if (i.id != null) pick(items[i.id]); }, moved: place, level: function () { paintChips(); }, lost: flat });
     new ResizeObserver(function () { if (room) { room.resize(); fit(); } }).observe($("stage"));
-    if (document.fonts) document.fonts.ready.then(function () { return Promise.all([document.fonts.load("700 40px Inter"), document.fonts.load("700 40px 'JetBrains Mono'"), document.fonts.load("600 40px Caveat")]); }).then(function () { labels(step < 1 && tale < 4); if (room) room.register("500"); }).catch(function () {});
+    if (document.fonts) document.fonts.ready.then(function () { return Promise.all([document.fonts.load("700 40px Roboto"), document.fonts.load("700 40px 'Roboto Mono'"), document.fonts.load("600 40px Caveat")]); }).then(function () { labels(step < 1 && tale < 4); if (room) room.register("500"); }).catch(function () {});
   } catch (e) { flat(); }
   function flat() { room = null; busy = false; $("stage").classList.add("flat"); $("hint").hidden = true; paintChips(); }
   lang(); sync(true); intro();
