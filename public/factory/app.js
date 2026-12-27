@@ -39,8 +39,8 @@
   var ONE = { bearing: "bearings", nut: "nuts", gasket: "gaskets", bolt: "bolts", seal: "oil seals", spring: "springs", bush: "bushes", washer: "washers", pin: "pins", box: "pieces" };
   function task(n) {
     return [null,
-      { code: "BRG-0001", dir: "out", qty: 80, clock: "9:10 am", h: t("Production needs 80 bearings.", "Production ko 80 bearing chahiye."), p: t("This time you are the storekeeper. Scan the bin before the bearings go out.", "Is baar storekeeper aap hain. Bearing dene se pehle bin scan kijiye."), b: t("Scan the bearing bin", "Bearing ka bin scan karein"),
-        you: t("The customer asks for 450. You see 420 and say so before a truck is sent.", "Customer 450 maangta hai. Aapko 420 dikhta hai, to truck aane se pehle hi bata dete hain."), nx: t("Next: a delivery arrives", "Aage: naya maal aaya") },
+      { code: "BRG-0001", dir: "out", qty: 90, clock: "9:10 am", h: t("Production needs 90 bearings.", "Production ko 90 bearing chahiye."), p: t("This time you are the storekeeper. Scan the bin before the bearings go out.", "Is baar storekeeper aap hain. Bearing dene se pehle bin scan kijiye."), b: t("Scan the bearing bin", "Bearing ka bin scan karein"),
+        you: t("The customer asks for 450. You see 410 and say so before a truck is sent.", "Customer 450 maangta hai. Aapko 410 dikhta hai, to truck aane se pehle hi bata dete hain."), nx: t("Next: a delivery arrives", "Aage: naya maal aaya") },
       { code: "BLT-0001", dir: "in", qty: 400, clock: "11:40 am", h: t("400 bolts have just arrived.", "400 bolt abhi aaye hain."), p: t("The bolt bin is yellow because it is running low. Scan it to add the delivery.", "Bolt ka bin peela hai kyunki maal kam hai. Scan karke naya maal jodiye."), b: t("Scan the bolt bin", "Bolt ka bin scan karein"),
         you: t("You know what came in today without asking anyone.", "Aaj kya maal aaya, yeh bina kisi se pooche pata chalta hai."), nx: t("Next: a part runs low", "Aage: ek part kam padta hai") },
       { code: "SEL-0001", dir: "out", qty: 60, clock: "4:05 pm", h: t("The line asks for 60 oil seals.", "Line ko 60 oil seal chahiye."), p: t("Scan the bin and see what happens when a part runs low.", "Bin scan kijiye aur dekhiye ki part kam hone par kya hota hai."), b: t("Scan the oil seal bin", "Oil seal ka bin scan karein"),
@@ -90,7 +90,7 @@
   /* ---- the voice: one recorded line for each guided step, in both languages, played once each ----
      Nothing plays before the first tap. One player is used throughout, because phones only allow sound from a player a tap has started. */
   var LINES = ["s1", "s2", "s3", "s4", "t1", "f1", "d1", "t2", "d2", "t3", "d3", "eve", "own", "made", "end"], voice = null, line = "", heard = {}, soon = 0;
-  function clip(id) { return (window.VOICE || {})[(hi ? "hi/" : "en/") + id] || "voice/" + (hi ? "hi/" : "en/") + id + ".mp3"; }
+  function clip(id) { return (window.VOICE || {})[(hi ? "hi/" : "en/") + id] || "voice/" + (hi ? "hi/" : "en/") + id + ".mp3?2"; }
   function hush() { clearTimeout(soon); if (voice) voice.pause(); $("snd").classList.remove("talk"); }
   function say(id, wait) {
     if (id === line && heard[id]) return; hush(); line = id; if (!id || !sound || heard[id]) return; heard[id] = 1;
@@ -166,12 +166,12 @@
     cur = story; var b = get("BRG-0001"), n = tale, R = room;
     var S = [null,
       [t("Your stock lives in a register.", "Aapka stock register mein rehta hai."), t("This morning it says 500 bearings. The rack has 500. So far, all good.", "Aaj subah register mein 500 bearing hain. Rack par bhi 500. Abhi sab theek hai."), t("Next", "Aage")],
-      [t("80 go to production. Nobody writes it down.", "80 production mein gaye. Kisi ne likha nahi."), t("The storekeeper is busy and will write it in the evening. The register still says 500.", "Storekeeper busy hai, shaam ko likhega. Register mein abhi bhi 500 hai."), t("Next", "Aage")],
-      [t("A truck comes for 450. You have 420.", "Truck 450 lene aaya. Aapke paas 420 hain."), t("You said yes because the register said 500. Now the truck waits and the customer is angry.", "Register mein 500 tha, isliye aapne haan bola. Ab truck khada hai aur customer naraaz hai."), t("How do I stop this?", "Yeh kaise rukega?")],
+      [t("90 go to production. Nobody writes it down.", "90 production mein gaye. Kisi ne likha nahi."), t("The storekeeper is busy and will write it in the evening. The register still says 500.", "Storekeeper busy hai, shaam ko likhega. Register mein abhi bhi 500 hai."), t("Next", "Aage")],
+      [t("A truck comes for 450. You have 410.", "Truck 450 lene aaya. Aapke paas 410 hain."), t("You said yes because the register said 500. Now the truck waits and the customer is angry.", "Register mein 500 tha, isliye aapne haan bola. Ab truck khada hai aur customer naraaz hai."), t("How do I stop this?", "Yeh kaise rukega?")],
       [t("Put a barcode label on every bin.", "Har bin par barcode label lagaiye."), t("Whenever something goes out or comes in, your staff scan the label with a phone. The count changes then, not in the evening.", "Maal jaaye ya aaye, staff phone se label scan karta hai. Ginti usi waqt badalti hai, shaam ko nahi."), t("Try the same morning again", "Wahi subah dobara dekhiye")]][n];
     show(beads(n) + "<h2>" + S[0] + '</h2><p class="lead">' + S[1] + '</p><button class="go push" id="nx">' + S[2] + "</button>" + (n < 4 ? '<button class="link" id="skip">' + t("Skip the story", "Kahani chhodein") + "</button>" : ""));
     var bad = t("Customer: “You promised 450!”", "Customer: “Aapne 450 bola tha!”");
-    if (n > 1) b.qty = 420; board.apply(null, [null, [500, 500], [500, 420], [500, 420, bad], []][n]);
+    if (n > 1) b.qty = 410; board.apply(null, [null, [500, 500], [500, 410], [500, 410, bad], []][n]);
     $("finder").className = n === 4 ? "finder on" : "finder";
     if (R && told !== n) { told = n;
       R.setQty(b, false);
@@ -529,7 +529,7 @@
   }
   function intro() {
     cur = intro; paintState(); $("nav").hidden = true; board(); labels(true);
-    show("<h1>" + t("Your register says 500. The rack has 420.", "Register mein 500. Rack par 420.") + '</h1><p class="lead">' + t("Which number do you believe when a customer is waiting? See how one store room keeps a single, correct count. It takes two minutes. The stock here is made up.", "Customer intezaar kar raha ho, to kaunsa number sahi maanein? Dekhiye ek store room apni ginti sahi kaise rakhta hai. Do minute lagenge. Yahan ka stock sirf sample hai.") + '</p><button class="go push" id="start">' + t("Show me", "Dikhaiye") + '</button><div class="pair"><button class="alt" id="faq">' + t("Questions", "Sawaal") + '</button><button class="alt" id="add">' + t("More software", "Aur software") + "</button></div>" + bigger() +
+    show("<h1>" + t("Your register says 500. The rack has 410.", "Register mein 500. Rack par 410.") + '</h1><p class="lead">' + t("Which number do you believe when a customer is waiting? See how one store room keeps a single, correct count. It takes two minutes. The stock here is made up.", "Customer intezaar kar raha ho, to kaunsa number sahi maanein? Dekhiye ek store room apni ginti sahi kaise rakhta hai. Do minute lagenge. Yahan ka stock sirf sample hai.") + '</p><button class="go push" id="start">' + t("Show me", "Dikhaiye") + '</button><div class="pair"><button class="alt" id="faq">' + t("Questions", "Sawaal") + '</button><button class="alt" id="add">' + t("More software", "Aur software") + "</button></div>" + bigger() +
       (key ? '<p class="fine">' + t("This link was made for your factory. We can see that it was opened, how long it was used and which steps were tried. ", "Yeh link aapki factory ke liye bana hai. Hum dekh sakte hain ki link khula, kitni der chala aur kaunse step dekhe gaye. ") + '<a href="../privacy/">Privacy</a></p>' : ""));
     on("faq", function () { askView(first); }); on("add", function () { addView(first); });
     on("start", function () { reach(1); tale = 1; story(); });
