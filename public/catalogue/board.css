@@ -4,10 +4,7 @@
 @font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(type/kalam-latin-ext-700-normal.woff2);unicode-range:U+0100-02FF,U+20A0-20C0}
 @font-face{font-family:"Work Sans";font-weight:100 900;font-display:swap;src:url(type/work-sans-latin-wght-normal.woff2)}
 @font-face{font-family:"Work Sans";font-weight:100 900;font-display:swap;src:url(type/work-sans-latin-ext-wght-normal.woff2);unicode-range:U+0100-02FF,U+20A0-20C0}
-:root,[data-board=green]{--wall:#d3dad6;--felt:url(pics/felt-green.webp);--f1:#eceff1;--f2:#a9b0b6;--f3:#6f777e;--cord:#ef4450;--cord2:#ffc2c4;--sign:#fff6dc;--bar:rgba(10,42,33,.84)}
-[data-board=navy]{--wall:#d5dae3;--felt:url(pics/felt-navy.webp);--sign:#ffd84a;--bar:rgba(14,24,50,.86)}
-[data-board=maroon]{--wall:#e3dad6;--felt:url(pics/felt-maroon.webp);--cord:#f6d255;--cord2:#fff3bf;--bar:rgba(58,10,18,.86)}
-[data-board=cork]{--wall:#cbc5b8;--felt:url(pics/cork.webp);--f1:#96693f;--f2:#7a5330;--f3:#3f2814;--cord:#b3202c;--cord2:#e8707a;--sign:#fff;--bar:rgba(46,29,14,.88)}
+:root{--wall:#d3dad6;--felt:url(pics/felt-green.webp);--f1:#eceff1;--f2:#a9b0b6;--f3:#6f777e;--cord:#ef4450;--cord2:#ffc2c4;--sign:#fff6dc;--bar:rgba(10,42,33,.84)}
 :root{--ink:#22242a;--pen:#1d3f8f;--red:#b3202c;--paper:#fbfaf5}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--wall);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%}
@@ -72,7 +69,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 #zones button[aria-current=true]{background:#ffd84a;color:#1b1d22}
 #bar{position:fixed;z-index:20;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;padding:4px}
 #bar button{border:0;background:none;height:46px;padding:0 18px;border-radius:7px;font-weight:600;white-space:nowrap}
-#paint{display:grid;place-items:center;padding:0 12px!important;flex:none!important}#paint i{width:28px;height:28px;border-radius:50%;background:conic-gradient(#18543f 0 25%,#213460 0 50%,#741c2a 0 75%,#c49a6a 0);border:2px solid #fff}
 #bar #next{background:#ffd84a;color:#1b1d22;min-width:118px}
 #bar button:disabled{opacity:.4;cursor:default}
 

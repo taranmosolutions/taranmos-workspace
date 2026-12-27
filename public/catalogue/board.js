@@ -11,7 +11,7 @@
 
   var W = {
     f: ["Factory", "Factory"], s: ["Online store", "Online store"], w: ["Our work", "Hamara kaam"],
-    prev: ["Back", "Peeche"], next: ["Next", "Aage"], start: ["Start", "Shuru"], again: ["Start again", "Phir se"], all: ["List", "List"], close: ["Close", "Band karein"], paint: ["Change board colour", "Board ka rang badlein"],
+    prev: ["Back", "Peeche"], next: ["Next", "Aage"], start: ["Start", "Shuru"], again: ["Start again", "Phir se"], all: ["List", "List"], close: ["Close", "Band karein"],
     h: ["What slows your work down?", "Kaam kahan atakta hai?"],
     h1: ["Follow the thread. Every photo is a job people still do by hand.", "Dhaage ke saath chaliye. Har photo ek kaam hai jo aaj bhi haath se hota hai."],
     h2: ["Tap a photo to see what we would make for you.", "Photo par tap kijiye, dekhiye hum kya banayenge."],
@@ -30,9 +30,7 @@
 
   /* ---- where everything hangs ---- */
   var H = 2820, CW = 700, CH = 780, TOP = 400;
-  var NOTES = ["y", "p", "b", "m"], PINS = ["w", "y", "r", "b", "w"], BOARDS = ["green", "navy", "maroon", "cork"], board = "green";
-  try { board = localStorage.getItem("cat_board") || board; } catch (e) {}
-  var asked = /[?&]board=(\w+)/.exec(location.search); if (asked) board = asked[1]; if (BOARDS.indexOf(board) < 0) board = "green";
+  var NOTES = ["y", "p", "b", "m"], PINS = ["w", "y", "r", "b", "w"];
   var signs = [], zones = {}, stops = [], byId = {}, width = 0, cat = window.CATALOGUE;
   function jit(n, a) { var s = Math.sin(n * 127.1 + 11.7) * 43758.5; return ((s - Math.floor(s)) - .5) * 2 * a; }
   function place() {
@@ -109,7 +107,6 @@
     document.documentElement.lang = hi ? "hi-Latn" : "en";
     $("zones").innerHTML = ["f", "s", "w"].map(function (k) { return '<button type="button" data-z="' + k + '">' + esc(t(W[k])) + "</button>"; }).join("");
     $("lang").textContent = hi ? "English" : "Hinglish";
-    $("paint").setAttribute("aria-label", t(W.paint)); $("paint").title = t(W.paint); document.body.dataset.board = board;
     $("prev").textContent = t(W.prev); $("all").textContent = t(W.all); bars();
   }
 
@@ -258,7 +255,6 @@
   shade.addEventListener("click", shut);
 
   $("prev").onclick = function () { go(at - 1); }; $("next").onclick = function () { go(at + 1); }; $("all").onclick = index;
-  $("paint").onclick = function () { board = BOARDS[(BOARDS.indexOf(board) + 1) % BOARDS.length]; document.body.dataset.board = board; try { localStorage.setItem("cat_board", board); } catch (e) {} };
   $("zones").onclick = function (e) { var b = e.target.closest("button"); if (b) go(zones[b.dataset.z]); };
   $("lang").onclick = function () { hi = !hi; try { localStorage.setItem("fd_lang", hi ? "hi" : "en"); } catch (e) {} draw(); };
   addEventListener("keydown", function (e) {
