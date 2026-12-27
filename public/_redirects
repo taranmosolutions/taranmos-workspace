@@ -1,0 +1,3 @@
+# The catalogue was taken off the site on 27 Dec 2026. Cloudflare keeps deleted files for up to a week, so send visitors home.
+/catalogue / 302
+/catalogue/* / 302
