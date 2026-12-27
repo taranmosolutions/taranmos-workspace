@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Factory demo visits · TARANMOS</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../dash.css">
+<style>
+.f{display:grid;grid-template-columns:minmax(0,1.6fr) 110px minmax(0,1.5fr) minmax(0,1.2fr);gap:6px 18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.f:last-child{border-bottom:0}.f b{display:block}.f small{color:var(--muted);font-size:13px}
+.f .t{font:700 22px "JetBrains Mono",monospace}.f.none{color:var(--muted)}
+.st{display:flex;gap:4px;margin-bottom:4px}.st i{height:7px;flex:1;border-radius:3px;background:#E7DFD2}.st i.on{background:var(--saffron)}
+@media(max-width:760px){.f{grid-template-columns:minmax(0,1fr) auto}.f>:nth-child(3),.f>:nth-child(4){grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="logo">TARANMOS<i>.</i></div>
+  <nav class="tabs" aria-label="Dashboard pages">
+    <a href="../reach/">Enquiries &amp; reach</a><a href="../outreach/">Outreach</a><a href="./" aria-current="page">Factory demo</a><a href="../">Website visitors</a><a href="../scan/">Store scanner</a>
+  </nav>
+  <button class="btn ghost" id="logout" hidden>Log out</button>
+</div></header>
+<form id="login" hidden>
+  <h1>Log in</h1>
+  <p class="muted">Only TARANMOS admins can see this.</p>
+  <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password" required>
+  <button class="btn" type="submit">Log in</button>
+  <div class="err" id="err"></div>
+</form>
+<main class="wrap" id="app" hidden>
+  <div class="toolbar"><div><h1 class="pagetitle">Who tried the factory demo</h1><p class="muted small">Longest time first. Time counts only while the demo is in front and was touched in the last 30 seconds.</p></div><button class="btn light" id="again">Refresh</button></div>
+  <div class="panel" id="list"></div>
+  <p class="note">A link can be forwarded, so this shows time per link, not per person. Email security scanners open links without tapping, so those show as "Opened, no taps". Visitors whose browser asks not to be tracked don't appear.</p>
+</main>
+<script src="../../site.js"></script>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const C = window.TARANMOS || {}, $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const sb = createClient(C.supabaseUrl, C.supabaseKey);
+const STEPS = ["Opened it", "Started", "Issued the bearings", "Received the bolts", "Saw the evening stock view", "Reached their own part", "Finished", "Tapped WhatsApp"];
+const time = (s) => s < 60 ? s + " s" : Math.floor(s / 60) + " m " + String(s % 60).padStart(2, "0") + " s";
+const when = (d) => new Date(d).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+async function load() {
+  $("list").innerHTML = '<p class="empty">Loading…</p>';
+  const [l, v] = await Promise.all([sb.from("demo_links").select("*"), sb.from("demo_visits").select("*").order("last_seen", { ascending: false }).limit(1000)]);
+  if (l.error || v.error) { $("list").innerHTML = '<p class="empty">The demo tables could not be read. If they have not been made yet, run <code>supabase/007_demo_visits.sql</code> in the Supabase SQL Editor. ' + esc((l.error || v.error).message) + "</p>"; return; }
+  if (!l.data.length) { $("list").innerHTML = '<p class="empty">No links yet, or this login is not on the admin list.</p>'; return; }
+  const rows = l.data.map((k) => {
+    const all = v.data.filter((x) => x.code === k.code), real = all.filter((x) => x.taps > 0);
+    return { k, all, real, secs: real.reduce((s, x) => s + x.seconds, 0), step: Math.max(0, ...real.map((x) => x.step)), last: (real[0] || all[0] || {}).last_seen, dev: [...new Set(real.map((x) => x.device).filter(Boolean))].join(", ") };
+  }).sort((a, b) => b.secs - a.secs || b.real.length - a.real.length || b.all.length - a.all.length || String(a.k.lead_id).localeCompare(b.k.lead_id));
+  $("list").innerHTML = rows.map((r) => `<div class="f ${r.real.length ? "" : "none"}"><div><b>${esc(r.k.company)}</b><small>${esc(r.k.lead_id)}</small></div><div class="t">${r.real.length ? time(r.secs) : "–"}</div>` +
+    (r.real.length ? `<div><div class="st">${STEPS.slice(1).map((_, i) => `<i class="${i < r.step ? "on" : ""}"></i>`).join("")}</div><small>${STEPS[r.step]}</small></div><div><b>${r.real.length} visit${r.real.length > 1 ? "s" : ""}</b><small>Last ${when(r.last)}${r.dev ? ", " + esc(r.dev) : ""}</small></div>`
+      : `<div><small>${r.all.length ? "Opened, no taps" : "Not opened"}</small></div><div><small>${r.all.length ? when(r.last) : ""}</small></div>`) + "</div>").join("");
+}
+function app() { $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false; load(); }
+function login(m) { $("login").hidden = false; $("app").hidden = true; $("logout").hidden = true; $("err").textContent = m || ""; }
+$("login").addEventListener("submit", async (e) => { e.preventDefault(); $("err").textContent = "Logging in…"; const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pw").value }); error ? login(error.message) : app(); });
+$("logout").addEventListener("click", async () => { await sb.auth.signOut(); login(); });
+$("again").addEventListener("click", load);
+const { data } = await sb.auth.getSession(); data.session ? app() : login();
+</script>
+</body>
+</html>

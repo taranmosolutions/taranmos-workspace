@@ -43,6 +43,9 @@ Search and link previews: page titles, descriptions, Open Graph/Twitter tags and
 ## Analytics
 Own anonymous analytics in Supabase. Schema: `supabase/001_site_events.sql`. Dashboard: `/dash/` (login required, admins listed in `analytics_admins`).
 
+## Factory demo
+`/factory/` is an interactive 3D store room with made-up stock (`index.html`, `app.js` for the steps and stock rules, `room.js` for the 3D scene, `three.min.js` = three.js 0.180.0, only the parts used, bundled with esbuild). It falls back to a plain grid where 3D is unavailable. `/factory/?k=<code>` is a personal link: it reports active time, taps and furthest step through `demo_ping()`, and says so on the first screen. Results: `/dash/factories/`. Schema: `supabase/007_demo_visits.sql`. Keep company names and codes out of this public repo.
+
 ## Website chat (off until switched on)
 An "Ask a question" assistant answers visitors with Claude. The browser never sees the API key: it calls the Supabase edge function `supabase/functions/site-chat`, which holds the key, checks the origin, enforces limits (10 messages per chat, 20 per visitor per hour, 300 per day for the whole site), refuses to quote prices or timelines (prompt rule plus a filter that replaces any reply containing an amount or a day count), and hands off to WhatsApp. Every question and answer is saved in `chat_messages` (admins only) so you can read what prospects ask and catch bad answers.
 
