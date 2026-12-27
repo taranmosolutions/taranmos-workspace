@@ -33,7 +33,7 @@
     return a;
   }
   var OWN = LIST.length;
-  var CATS = [["Bearings", "#0E7490", ["bearing"]], ["Fasteners", "#3949AB", ["bolt", "nut", "washer", "pin"]], ["Seals and gaskets", "#6D28D9", ["seal", "gasket"]], ["Springs and bushes", "#12652F", ["spring", "bush"]], ["Your parts", "#0E3573", ["box"]]];
+  var CATS = [["Bearings", "var(--c1)", ["bearing"]], ["Fasteners", "var(--c2)", ["bolt", "nut", "washer", "pin"]], ["Seals and gaskets", "var(--c3)", ["seal", "gasket"]], ["Springs and bushes", "var(--c4)", ["spring", "bush"]], ["Your parts", "var(--c5)", ["box"]]];
   var ICON = { scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>', stock: '<path d="M3 7l9-4 9 4-9 4-9-4zM3 12l9 4 9-4M3 17l9 4 9-4"/>', recv: '<path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>', items: '<path d="M4 6h16M4 12h16M4 18h10"/>', labels: '<path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1.3"/>', log: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>', order: '<path d="M4 5h3l2.2 10.5a1.6 1.6 0 0 0 1.6 1.3h7.4a1.6 1.6 0 0 0 1.6-1.3L21 8H7"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>', more: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', count: '<path d="M5 4v16M9 4v16M13 4v16M17 4v16M2 17L20 7"/>', off: '<path d="M3 3l18 18M8.5 16a5 5 0 0 1 7 0M5 12.5a10 10 0 0 1 5-2.7M14.5 10a10 10 0 0 1 4.5 2.5M12 19.5h.01"/>', find: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>', rack: '<path d="M4 21V9l8-5 8 5v12M9 21v-7h6v7"/>' };
   function svg(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[k] + "</svg>"; }
   var ONE = { bearing: "bearings", nut: "nuts", gasket: "gaskets", bolt: "bolts", seal: "oil seals", spring: "springs", bush: "bushes", washer: "washers", pin: "pins", box: "pieces" };
@@ -41,12 +41,23 @@
     return [null,
       { code: "BRG-0001", dir: "out", qty: 80, clock: "9:10 am", h: t("Production needs 80 bearings.", "Production ko 80 bearing chahiye."), p: t("This time you are the storekeeper. Scan the bin before the bearings go out.", "Is baar storekeeper aap hain. Bearing dene se pehle bin scan kijiye."), b: t("Scan the bearing bin", "Bearing ka bin scan karein"),
         you: t("The customer asks for 450. You see 420 and say so before a truck is sent.", "Customer 450 maangta hai. Aapko 420 dikhta hai, to truck aane se pehle hi bata dete hain."), nx: t("Next: a delivery arrives", "Aage: naya maal aaya") },
-      { code: "BLT-0001", dir: "in", qty: 400, clock: "11:40 am", h: t("400 bolts have just arrived.", "400 bolt abhi aaye hain."), p: t("The bolt bin is red because it is running low. Scan it to add the delivery.", "Bolt ka bin laal hai kyunki maal kam hai. Scan karke naya maal jodiye."), b: t("Scan the bolt bin", "Bolt ka bin scan karein"),
+      { code: "BLT-0001", dir: "in", qty: 400, clock: "11:40 am", h: t("400 bolts have just arrived.", "400 bolt abhi aaye hain."), p: t("The bolt bin is yellow because it is running low. Scan it to add the delivery.", "Bolt ka bin peela hai kyunki maal kam hai. Scan karke naya maal jodiye."), b: t("Scan the bolt bin", "Bolt ka bin scan karein"),
         you: t("You know what came in today without asking anyone.", "Aaj kya maal aaya, yeh bina kisi se pooche pata chalta hai."), nx: t("Next: a part runs low", "Aage: ek part kam padta hai") },
       { code: "SEL-0001", dir: "out", qty: 60, clock: "4:05 pm", h: t("The line asks for 60 oil seals.", "Line ko 60 oil seal chahiye."), p: t("Scan the bin and see what happens when a part runs low.", "Bin scan kijiye aur dekhiye ki part kam hone par kya hota hai."), b: t("Scan the oil seal bin", "Oil seal ka bin scan karein"),
         you: t("You order before the line stops, not after.", "Line rukne se pehle order hota hai, baad mein nahi."), nx: t("Next: what you see at home", "Aage: shaam ko, ghar par") }][n];
   }
   var keys = null, off = false, mins = 0, scans = 0, left = 0;
+  // The look of the page and the 3D room, remembered on this device
+  var LOOKS = window.THEMES, root = document.documentElement, look = LOOKS[root.dataset.theme] ? root.dataset.theme : "pro";
+  function dress() {
+    root.dataset.theme = look; document.querySelector("meta[name=theme-color]").content = LOOKS[look].bar; ["--d0", "--d1"].forEach(function (n, i) { root.style.setProperty(n, LOOKS[look].dots[i]); }); $("look").lastChild.textContent = "Theme"; $("look").setAttribute("aria-label", t("Change theme, now ", "Theme badlein, abhi ") + LOOKS[look].name); $("looks").setAttribute("aria-label", t("Themes", "Themes"));
+    $("looks").innerHTML = Object.keys(LOOKS).map(function (k) { var q = LOOKS[k]; return '<button data-look="' + k + '" aria-pressed="' + (k === look) + '" style="--d0:' + q.dots[0] + ";--d1:" + q.dots[1] + '"><i aria-hidden="true"></i>' + q.name + "</button>"; }).join("");
+  }
+  function looks(open) { $("looks").hidden = !open; $("look").setAttribute("aria-expanded", open); }
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#look,#look2")) looks($("looks").hidden); });
+  $("looks").onclick = function (e) { var b = e.target.closest("[data-look]"); if (!b || b.dataset.look === look) return; look = b.dataset.look; try { localStorage.setItem("fd_look", look); } catch (x) {} dress(); $("looks").querySelector("[aria-pressed=true]").focus(); if (room) room.theme(look); };
+  document.addEventListener("pointerdown", function (e) { if (!$("looks").hidden && !e.target.closest("#looks,#look,#look2,#room")) looks(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("looks").hidden) { looks(false); $("look").focus(); } });
   var large = false; try { large = localStorage.getItem("fd_big") === "1"; } catch (e) {}
   var items, log, step, view, busy, asking, onMove = null, tale = 0, told = 0, cur = null, room = null, sound = true, chips = {};
   var get = function (c) { return items.filter(function (i) { return i.code === c; })[0]; };
@@ -112,8 +123,11 @@
     paintNav(); paintChips(); fit();
   }
   function fit() {
-    var h = $("stage").clientHeight, px = innerWidth < 900 && innerHeight > 520 ? $("panel").offsetHeight : 0; if (room) room.inset(px);
-    $("stage").style.setProperty("--mid", (h - px) / 2 + "px");
+    // The 3D view fills the page behind the glass; this tells it, and the overlays, which part is clear.
+    var s = $("stage"), h = s.clientHeight, w = s.clientWidth, side = innerWidth >= 900 || (innerWidth > innerHeight && innerHeight <= 520), top = 58;
+    var px = side ? 0 : $("panel").offsetHeight + 8, right = side ? w - $("panel").offsetLeft : 0, vis = (h - top - px) / 2;
+    if (room) room.inset(px, top, right);
+    [["--mid", top + vis], ["--vis", vis], ["--low", h - px], ["--cx", (w - right) / 2], ["--right", right]].forEach(function (v) { s.style.setProperty(v[0], v[1] + "px"); });
   }
   function on(id, fn) { var e = $(id); if (e) e.onclick = fn; }
   function dots() { var s = ""; for (var i = 1; i <= 5; i++) s += "<i" + (i <= step ? ' class="on"' : "") + "></i>"; return '<div class="steps" role="img" aria-label="Step ' + Math.min(step, 5) + ' of 5">' + s + "</div>"; }
@@ -458,7 +472,7 @@
     $("body").querySelectorAll("[data-tab]").forEach(function (b) { b.onclick = function () { if (!busy) [moreView, askView, addView][b.dataset.tab](back); }; });
     on("back", back);
   }
-  function bigger() { return '<button class="size" id="big" aria-pressed="' + large + '"><b aria-hidden="true">A+</b>' + t("Larger text", "Bade akshar") + "</button>"; }
+  function bigger() { return '<div class="ways"><button class="size" id="big" aria-pressed="' + large + '"><b aria-hidden="true">A+</b>' + t("Larger text", "Bade akshar") + '</button><button class="size" id="look2"><i aria-hidden="true"></i>' + t("Change theme", "Theme badlein") + "</button></div>"; }
   function size() { $("panel").classList.toggle("large", large); }
   document.addEventListener("click", function (e) { if (!e.target.closest || !e.target.closest("#big")) return; large = !large; try { localStorage.setItem("fd_big", large ? "1" : ""); } catch (x) {} size(); $("big").setAttribute("aria-pressed", large); fit(); });
   function addView(back) {
@@ -502,7 +516,7 @@
   function begin() {
     reach(1); step = 1; tale = 0; get("BRG-0001").qty = 500; board(); labels(false); sync(); if (room) { room.truck(false); room.running(true); if (room.where().lvl !== "floor") room.go({ lvl: "floor" }, 1500); } $("finder").className = "finder"; $("stage").classList.remove("intro"); $("hint").textContent = t("Drag to turn the factory", "Factory ghumaane ke liye drag karein"); $("hint").hidden = !room; setTimeout(function () { $("hint").hidden = true; }, 5000); rackView();
   }
-  function lang() { $("lang").textContent = hi ? "English" : "Hinglish"; document.documentElement.lang = hi ? "hi-Latn" : "en"; if (items) paintState(); }
+  function lang() { $("lang").textContent = hi ? "English" : "Hinglish"; document.documentElement.lang = hi ? "hi-Latn" : "en"; dress(); if (items) paintState(); }
   $("lang").onclick = function () { if (busy) return; hi = !hi; try { localStorage.setItem("fd_lang", hi ? "hi" : "en"); } catch (e) {} lang(); cur(); };
   addEventListener("keydown", function (e) { if (keys && !busy && !e.ctrlKey && !e.metaKey && !e.altKey) keys(e); });
   // Buttons ripple from the finger, as they do in the tool.
@@ -536,7 +550,7 @@
 
   reset(); size();
   try {
-    room = Room.make($("room"), items, { pick: function (i) { if (i.id != null) pick(items[i.id]); }, moved: place, level: function () { paintChips(); }, lost: flat });
+    room = Room.make($("room"), items, { pick: function (i) { if (i.id != null) pick(items[i.id]); }, moved: place, level: function () { paintChips(); }, lost: flat, lite: function () { document.body.classList.add("lite"); } }, look);
     new ResizeObserver(function () { if (room) { room.resize(); fit(); } }).observe($("stage"));
     if (document.fonts) document.fonts.ready.then(function () { return Promise.all([document.fonts.load("700 40px Roboto"), document.fonts.load("700 40px 'Roboto Mono'"), document.fonts.load("600 40px Caveat")]); }).then(function () { labels(step < 1 && tale < 4); if (room) room.register("500"); }).catch(function () {});
   } catch (e) { flat(); }
