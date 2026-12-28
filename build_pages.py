@@ -1,5 +1,6 @@
 """Makes every page except /dash/, /demo/ and /factory/. Run: python3 build_pages.py public"""
 import os, sys, json, re, html as _html
+from urllib.parse import quote
 OUT = sys.argv[1]
 WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.25.69-1.440 1.32-1.99 1.37-.51.05-.99.24-3.33-.69-2.82-1.11-4.6-3.99-4.74-4.18-.14-.18-1.13-1.5-1.13-2.87 0-1.36.71-2.03.97-2.31.25-.28.55-.35.74-.35h.53c.17 0 .4-.06.62.48.25.6.83 2.06.9 2.21.07.15.12.32.02.51-.09.18-.14.3-.28.46-.14.16-.29.36-.42.48-.14.14-.28.29-.12.57.16.28.72 1.19 1.55 1.930 1.06.95 1.96 1.24 2.24 1.38.28.14.44.12.6-.07.17-.19.69-.81.88-1.09.18-.28.37-.23.62-.14.25.09 1.6.76 1.88.9.28.14.46.21.53.32.07.12.07.67-.18 1.36z"/></svg>'
 WA_HI = "Hi Jusvin, I saw the TARANMOS website. I sell on Etsy/Instagram/WhatsApp and want to know more."
@@ -28,6 +29,10 @@ def logo(root, first=False):
     # The mark is written into the page once; the footer points back at it.
     art = (f'<symbol id="logo" viewBox="0 0 331 64"><path d="M13 15 30 32 13 49M31 15 48 32 31 49" fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path d="{LOGO[0]}" fill="currentColor"/><path d="{LOGO[1]}" fill="currentColor" opacity=".72"/></symbol>') if first else ""
     return f'<a class="logo" href="{root}index.html" aria-label="TARANMOS SOLUTIONS, home"><svg width="186" height="36" viewBox="0 0 331 64" aria-hidden="true">{art}<use href="#logo"/></svg></a>'
+
+# WhatsApp links are written into the pages, so they work before site.js has loaded and without it. One number, kept in site.js.
+WHATSAPP = re.search(r'whatsapp:\s*"(\d+)"', open(os.path.join(_here, "public", "site.js")).read()).group(1)
+def wa(text): return "https://wa.me/" + WHATSAPP + "?text=" + quote(_html.unescape(text), safe="!~*'()")
 
 def page(path, title, desc, body, active="", noindex=False, ld=None, tone="day", head="", tail=""):
     root = "../" * (path.count("/") + 1) if path else ""
@@ -62,7 +67,7 @@ def page(path, title, desc, body, active="", noindex=False, ld=None, tone="day",
 <link rel="icon" href="{root}brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{root}brand/apple-touch-icon.png">
 <link rel="preload" href="{root}fonts/anek.woff2" as="font" type="font/woff2" crossorigin>
-{head}<link rel="stylesheet" href="{root}styles.css?v={CSS_V}">
+{head}{"" if path else "<noscript><style>.wa-float.tuck { transform: none; opacity: 1; }</style></noscript>"}<link rel="stylesheet" href="{root}styles.css?v={CSS_V}">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="{tone}">
@@ -99,13 +104,15 @@ def page(path, title, desc, body, active="", noindex=False, ld=None, tone="day",
   </div>
   <div class="legal"><span>© <span data-year>2026</span> TARANMOS SOLUTIONS. Made in India.</span><span class="f-legal"><a href="{root}privacy/index.html">Privacy</a><a href="{root}terms/index.html">Terms</a></span></div>
 </footer>
-<a class="wa-float" aria-label="Chat on WhatsApp" data-wa="{WA_HI}">{WA}</a>
+<a class="wa-float{"" if path else " tuck"}" aria-label="Chat on WhatsApp" data-wa="{WA_HI}">{WA}</a>
 <script src="{root}site.js?v={JS_V}" defer></script>
 {tail}</body>
 </html>
 '''
     full = os.path.join(OUT, path, "index.html") if path else os.path.join(OUT, "index.html")
     os.makedirs(os.path.dirname(full), exist_ok=True)
+    html = re.sub(r'data-wa="([^"]*)"', lambda m: f'{m.group(0)} href="{wa(m.group(1))}" target="_blank" rel="noopener"', html)
+    html = html.replace('id="est-wa" href="#"', f'id="est-wa" href="{wa("Hi Jusvin, I am looking at the order slip on your site. I need: ")}"')
     open(full, "w").write(html.replace("ROOT__", root))
 
 def arrow(): return '<svg class="go" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
