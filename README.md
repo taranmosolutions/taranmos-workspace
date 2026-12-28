@@ -1,9 +1,9 @@
 # TARANMOS website
 
-Plain HTML, CSS and JavaScript, no framework. Pages: `/`, `/services/`, `/work/`, `/about/`, `/free-store-check/`, `/thanks/`, `/privacy/`, `/terms/`, the demo store `/demo/` and the factory demo `/factory/`.
+Plain HTML, CSS and JavaScript, no framework. Pages: `/` (for online stores), `/for-factories/`, `/services/`, `/work/`, `/about/`, `/free-store-check/`, `/thanks/`, `/privacy/`, `/terms/`, the demo store `/demo/` and the factory demo `/factory/`.
 
 ## 1. Settings: `public/site.js`
-The WhatsApp number, the form key, the analytics address and the package names are at the top of `public/site.js`. No price figures appear on the site (decided 15 Dec 2026): the order slip on the home page suggests a package and sends the ticked list to WhatsApp.
+The WhatsApp number, the form key, the analytics address and the package names are at the top of `public/site.js`. No price figures appear on the site (decided 15 Dec 2026): the slip on each home page sends the ticked list to WhatsApp, and on the store side it also suggests a package.
 
 The contact address on the privacy page is `contact@taranmos.com`; Cloudflare Email Routing forwards it to the team inbox.
 
@@ -21,22 +21,37 @@ This folder lives in the GitHub repo `taranmosolutions/taranmos-workspace` (curr
 ## 4. Test after publishing
 - Tap every green button on a phone: WhatsApp opens with a pre-filled message.
 - Submit the form once: it should reach your Gmail and land on `/thanks/`.
-- Paste the link into a WhatsApp chat: the preview should show `og.png`. The preview image and canonical links point to `https://taranmos.com`.
-- Open the home page on a cheap Android phone and scroll to the end.
+- Paste the link into a WhatsApp chat: the preview should show `og.png`, or `og-factory.png` for `/for-factories/`. The preview image and canonical links point to `https://taranmos.com`.
+- Open both home pages on a cheap Android phone, scroll to the end and tap the Store / Factory switch.
 
 Page weight, home, phone: about 1.2 MB, of which the 3D room is about 950 KB and arrives after the words and the first picture. With the room switched off (see below) it is about 300 KB.
 
-## The home page story and the 3D room
-The home page follows one made-up order (#1048) from 11:46 pm to 10:15 am. The words are ordinary HTML and scroll normally; only the picture behind them moves. All of it lives in `public/room/`:
-- `home.js` turns the scroll position into a time of night: camera, lamps, stock tag, clock, colours of the page. The eight stops are the `.stop` blocks in `index.html`.
-- `night.js` draws the room (WebGL2, no library). `screens.js` draws the phone, laptop, label, calendar and clock, so their words are real text and can be changed there.
-- `scene/` is the room itself: one mesh (`room.bin`), one light picture per lamp, the surfaces (`tiles.webp`, `prints.webp`) and a smaller set for phones in `s/`. The lamps are added up while you scroll, so any mix of them can be on.
-- `still-*.webp`, `view-*.webp`, `bay-*.webp`, `cloth-*.webp` are pictures of the same room. The stills replace the 3D for visitors without WebGL2 or a graphics chip, with "reduce motion" on, or with a data saver on. Without a graphics chip or with a data saver, a button loads the 3D room anyway.
-- Sources and licences: `CREDITS.txt`. The room is modelled and lit in Blender by Python scripts, kept with the project's files, not in this repo.
+## Two modes, five colours
+The site has two sides. `/` speaks to online stores: pink backdrop, rose paper, plum ink, rounded corners, narrow headings. `/for-factories/` speaks to small factories: green backdrop, lilac paper, bottle ink, square corners, wide letters. The Store / Factory switch in the top bar moves between them behind a rolling shutter, and the visitor's own browser remembers the side (`localStorage.side`, also described on the privacy page). About, privacy and terms are shared (`both=True` in `build_pages.py`): they take the look and the menu of the side last opened. Words for one side only carry `data-side="store"` or `data-side="factory"`.
+
+A colour is a word, and it means the same thing on both sides:
+
+| Colour | Word | Meaning |
+|---|---|---|
+| pink | In | an order or a delivery arrives |
+| violet | Counted | the number changes |
+| red | Out | goods leave |
+| green | Told | somebody gets the message |
+| dark ink | By hand | the part people still do |
+
+Give a block its colour with `data-c="pink"` (or `violet`, `red`, `green`, `ink`, `pale`); the text colour follows and stays readable: ink on pink, green and pale, white on violet, red and ink. The strip under the picture, the list of jobs, the slip and the footer all use the same five. No blue, orange, yellow or plain white panels.
+
+Type: Anek Latin (self-hosted in `public/fonts/`; the ₹ sign is in its own small file; give a changed font a new name, browsers keep fonts for 30 days).
+
+## The two stories and their 3D rooms
+The store story follows one made-up order (#1048) from 11:46 pm to 10:15 am. The factory story starts with a paper register that says 500 over a bin that holds 410, then shows the same store room seven working days later with a label on every bin. The words are ordinary HTML and scroll normally; only the picture behind them moves. All of it lives in `public/room/`:
+- `story.js` is the scroll engine both pages share: it turns the scroll position into a time of day and moves the camera, lamps, number tags, clock and page colour. `store.js` and `factory.js` each describe one world: cameras, lamps, screens and what is on the table at each stop. The stops are the `.stop` blocks in the page.
+- `night.js` draws a room (WebGL2, no library). `screens.js` draws the phones, laptop, label, calendar and clock, so their words are real text and can be changed there.
+- `scene/` is the store's back room, `factory/scene/` the factory's store room: one mesh (`room.bin`), one light picture per lamp, the surfaces (`tiles.webp`, `prints.webp`) and a smaller set for phones in `s/`. The lamps are added up while you scroll, so any mix of them can be on, in any colour, without lighting the room again.
+- `still-*.webp`, `view-*.webp`, `bay-*.webp`, `cloth-*.webp` and `factory/still-*.webp`, `factory/card.webp` are pictures of the same rooms. The stills replace the 3D for visitors without WebGL2 or a graphics chip, with "reduce motion" on, or with a data saver on. Without a graphics chip or with a data saver, a button loads the 3D room anyway.
+- Sources and licences: `CREDITS.txt`. The rooms are modelled and lit in Blender by Python scripts, kept with the project's files, not in this repo.
 
 A device that draws slowly gets fewer pixels, then no floor reflection. If the browser drops the 3D picture, the page falls back to the stills.
-
-Look: Anek Latin (self-hosted in `public/fonts/`; the ₹ sign is in its own small file; give a changed font a new name, browsers keep fonts for 30 days), blues, white light, no orange or yellow, and green only for WhatsApp and success.
 
 ## Demo store
 `/demo/` is one page (`public/demo/index.html`, edited directly) with made-up products, buyers and orders. A visitor buys, sees the WhatsApp message, then ships the order from the owner's side; "Before" shows the same shop as many small stores look today. Its next order number is #1048, the same as in the home page story. Product pictures (`goods/`) are renders of the same cloth as in the room, not photos.
@@ -45,9 +60,9 @@ Look: Anek Latin (self-hosted in `public/fonts/`; the ₹ sign is in its own sma
 Main site: `taranmos.com`. `taranmos.in` redirects to it and is used for cold email. Full steps: `taranmos_domain_setup.md`.
 
 ## Editing
-The home, services, work, about, free store check, thanks, privacy and terms pages are written by `build_pages.py`: edit that, then run `python build_pages.py public`. Run it again after changing `styles.css`, `site.js` or anything in `public/room/`, because it stamps those files with a version so browsers fetch the new ones. `demo/`, `factory/` and `dash/` are edited directly.
+The home, factory, services, work, about, free store check, thanks, privacy and terms pages are written by `build_pages.py`: edit that, then run `python build_pages.py public`. Run it again after changing `styles.css`, `site.js` or anything in `public/room/`, because it stamps those files with a version so browsers fetch the new ones. `demo/`, `factory/` and `dash/` are edited directly.
 
-Search and link previews: page titles, descriptions, Open Graph/Twitter tags and structured data (ProfessionalService, WebSite, and FAQ read straight from the home-page FAQ) are set in `build_pages.py` at the bottom, in the `page(...)` calls. `sitemap.xml` is edited by hand: add any new public page there. `/thanks/`, `/demo/` and `/dash/` are noindex and stay out of the sitemap.
+Search and link previews: page titles, descriptions, Open Graph/Twitter tags and structured data (ProfessionalService, WebSite, and FAQ read straight from the FAQ on each home page) are set in `build_pages.py` at the bottom, in the `page(...)` calls. `sitemap.xml` is edited by hand: add any new public page there. `/thanks/`, `/demo/` and `/dash/` are noindex and stay out of the sitemap.
 
 ## Analytics
 Own anonymous analytics in Supabase. Visits to preview addresses (`*.pages.dev`) are not counted. Schema: `supabase/001_site_events.sql`. Dashboard: `/dash/` (login required, admins listed in `analytics_admins`).

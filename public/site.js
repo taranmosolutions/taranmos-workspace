@@ -51,9 +51,24 @@ var TARANMOS = {
   });
   document.querySelectorAll("form.lead-form").forEach(function (f) { f.addEventListener("submit", function () { track("form_submit", "free-store-check"); }); });
 
+  // Two sides: store and factory. Pages that belong to both wear the side the visitor opened last (set in the page's head, before the first paint).
+  var root = document.documentElement, side = root.getAttribute("data-mode"), shutter = document.querySelector(".shutter"), still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (root.hasAttribute("data-both")) {
+    document.querySelectorAll(".modes a").forEach(function (a) { if (a.getAttribute("data-to") === side) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    if (side === "factory") document.querySelectorAll(".logo").forEach(function (a) { a.href = document.querySelector(".modes [data-to=factory]").href; });
+  }
+  // Changing sides pulls the shutter down here and opens it over there.
+  if (shutter && !still) {
+    document.querySelectorAll("a[data-to]").forEach(function (a) { a.addEventListener("click", function (e) {
+      var to = a.getAttribute("data-to"); if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button || a.getAttribute("aria-current")) return;
+      e.preventDefault(); shutter.setAttribute("data-to", to); shutter.firstElementChild.textContent = to === "factory" ? "Factory" : "Store"; root.classList.remove("arriving"); void shutter.offsetWidth; root.classList.add("closing"); try { sessionStorage.setItem("shutter", to); } catch (x) {} setTimeout(function () { location.href = a.href; }, 430);
+    }); });
+    addEventListener("pageshow", function (e) { if (!e.persisted) return; root.classList.remove("closing"); shutter.setAttribute("data-to", side); try { sessionStorage.removeItem("shutter"); } catch (x) {} });   // back button: the page is still in memory with its shutter down
+  }
+
   // WhatsApp links
   document.querySelectorAll("[data-wa]").forEach(function (a) {
-    var msg = a.getAttribute("data-wa") || "Hi TARANMOS";
+    var msg = (side === "factory" && a.getAttribute("data-wa-factory")) || a.getAttribute("data-wa") || "Hi TARANMOS";
     a.href = "https://wa.me/" + TARANMOS.whatsapp + "?text=" + encodeURIComponent(msg);
     a.target = "_blank"; a.rel = "noopener";
   });
@@ -65,18 +80,18 @@ var TARANMOS = {
   var line = document.querySelector("[data-clock-line]");
   if (line) { var tell = function () { var n = new Date(); line.textContent = "It is " + ((n.getHours() + 11) % 12 + 1) + ":" + ("0" + n.getMinutes()).slice(-2) + (n.getHours() < 12 ? " am" : " pm") + " where you are."; }; tell(); setInterval(tell, 5000); }
 
-  // The top bar takes the colours of whatever is under it, and steps aside while you read down the page.
-  var hdr = document.querySelector("header.site"), toned = [].slice.call(document.querySelectorAll("section[data-tone],footer[data-tone]")), story = document.querySelector(".story"), fl = document.querySelector(".wa-float"), lastY = scrollY, due = false;
+  // The top bar wears the colour of whatever is under it, and steps aside while you read down the page.
+  var hdr = document.querySelector("header.site"), toned = [].slice.call(document.querySelectorAll("main > [data-c],main > .lines > [data-c],footer[data-c]")), story = document.querySelector(".story"), fl = document.querySelector(".wa-float"), lastY = scrollY, due = false;
   function bar() {
     due = false; if (!hdr) return; var y = scrollY, mid = hdr.offsetHeight / 2, on = toned[0];
     toned.forEach(function (t) { if (t.getBoundingClientRect().top <= mid) on = t; });
-    if (on) hdr.setAttribute("data-tone", on.getAttribute("data-tone"));
-    var inStory = story && on === story; hdr.classList.toggle("solid", !inStory && y > 40);
+    if (on) hdr.setAttribute("data-c", on.getAttribute("data-c"));
+    var inStory = story && on === story;
     if (Math.abs(y - lastY) > 6) { hdr.classList.toggle("away", y > lastY && y > 300 && !inStory && !hdr.classList.contains("menu-open")); lastY = y; }
-    if (fl) fl.classList.toggle("tuck", !!story && y < innerHeight * .6);
+    if (fl) fl.classList.toggle("tuck", !!story && (innerWidth > 860 ? inStory : y < innerHeight * .6));   // beside the story's own strip there is no room for it
   }
   addEventListener("scroll", function () { if (!due) { due = true; requestAnimationFrame(bar); } }, { passive: true }); addEventListener("resize", bar); bar();
-  if (story && window.MutationObserver) new MutationObserver(bar).observe(story, { attributes: true, attributeFilter: ["data-tone"] });   // the story turns from night to morning while you are inside it
+  if (story && window.MutationObserver) new MutationObserver(bar).observe(story, { attributes: true, attributeFilter: ["data-c"] });   // the story changes colour while you are inside it
   // Phone menu: one button, closes on link tap, Escape or a tap outside.
   var mb = document.querySelector(".menu-btn"), mnav = document.getElementById("mnav");
   if (mb && mnav && hdr) {
@@ -85,36 +100,37 @@ var TARANMOS = {
     mnav.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && hdr.classList.contains("menu-open")) { setMenu(false); mb.focus(); } });
     document.addEventListener("click", function (e) { if (hdr.classList.contains("menu-open") && !hdr.contains(e.target)) setMenu(false); });
-    if (window.matchMedia) { var wide = matchMedia("(min-width: 861px)"); if (wide.addEventListener) wide.addEventListener("change", function (e) { if (e.matches) setMenu(false); }); }   // a turned tablet has no menu button to close it with
+    if (window.matchMedia) { var wide = matchMedia("(min-width: 1081px)"); if (wide.addEventListener) wide.addEventListener("change", function (e) { if (e.matches) setMenu(false); }); }   // a turned tablet has no menu button to close it with
   }
 
   // Things that happen once, when they come into view.
-  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var calm = still;
   function when(sel, margin, fn) { var els = document.querySelectorAll(sel); if (!els.length) return; if (calm || !("IntersectionObserver" in window)) { els.forEach(function (x) { fn(x, true); }); return; } var o = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { o.unobserve(x.target); fn(x.target); } }); }, { rootMargin: margin }); els.forEach(function (x) { o.observe(x); }); }
-  when(".jobs li", "0px 0px -34% 0px", function (li) { li.classList.add("done"); });
+  when(".bands li", "0px 0px -34% 0px", function (li) { li.classList.add("done"); });
   when(".lamp", "0px 0px -30% 0px", function (l) { l.classList.add("on"); });
   when(".cal", "0px 0px -24% 0px", function (cal, now) { [].forEach.call(cal.children, function (d, i) { if (now) d.classList.add("on"); else setTimeout(function () { d.classList.add("on"); }, 90 * i); }); });
   document.querySelectorAll(".who blockquote").forEach(function (q) { if (calm) return; q.innerHTML = q.textContent.split(" ").map(function (w, i) { return '<span style="transition-delay:' + i * 38 + 'ms">' + w.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span>"; }).join(" "); q.classList.add("wait"); });
   when(".who blockquote", "0px 0px -30% 0px", function (q) { q.classList.remove("wait"); });
 
   // Five bays: one is lit at a time. Pointing, tapping or tabbing moves the light; on a phone it follows the scroll.
-  var bays = [].slice.call(document.querySelectorAll(".bay"));
+  var bays = [].slice.call(document.querySelectorAll(".bay")), px, py;
   if (bays.length) {
     var light = function (b) { bays.forEach(function (x) { var on = x === b; x.classList.toggle("on", on); x.querySelector("button").setAttribute("aria-expanded", on); }); };
-    bays.forEach(function (b) { b.addEventListener("click", function () { light(b); }); b.querySelector("button").addEventListener("focus", function () { light(b); }); b.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") light(b); }); });
+    bays.forEach(function (b) { b.addEventListener("click", function () { light(b); }); b.querySelector("button").addEventListener("focus", function () { light(b); }); b.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse" && (e.clientX !== px || e.clientY !== py)) light(b); }); b.addEventListener("pointermove", function (e) { px = e.clientX; py = e.clientY; }); });   // a mouse lying still does not count, the panels move under it
     if ("IntersectionObserver" in window && matchMedia("(max-width: 860px)").matches) { var bo = new IntersectionObserver(function (es) { es.forEach(function (x) { x.target.classList.toggle("on", x.isIntersecting); }); }, { rootMargin: "-28% 0px -28% 0px" }); bays.forEach(function (b) { bo.observe(b); }); }
   }
 
-  // The order slip: ticks become lines on it and a suggested package. No prices are shown.
+  // The slip: ticks become lines on it, in the colour of the job, and a suggested package. No prices are shown.
   var est = document.getElementById("estimator");
   if (est) {
     var slip = est.querySelector(".slip"), list = document.getElementById("est-list"), first = true;
+    var factory = est.getAttribute("data-kind") === "factory";
     var calc = function () {
-      var picked = {}, names = []; est.querySelectorAll("input:checked").forEach(function (c) { picked[c.value] = true; names.push(c.getAttribute("data-label")); });
-      var P = TARANMOS.plans, plan = !names.length ? null : picked.custom ? P.custom : (picked.big || picked.speed || picked.dashboard) ? P.growth : P.starter;
-      list.textContent = ""; (names.length ? names : ["Nothing ticked yet"]).forEach(function (n) { var li = document.createElement("li"); li.textContent = n; list.appendChild(li); });
-      document.getElementById("est-plan").textContent = plan ? plan.scope : ""; document.getElementById("est-range").textContent = plan ? plan.name : "Tick a box"; document.getElementById("est-usd").textContent = plan ? "Suggested package, priced on a 15-minute call." : "";
-      document.getElementById("est-wa").href = "https://wa.me/" + TARANMOS.whatsapp + "?text=" + encodeURIComponent("Hi Jusvin, I filled in the order slip on your site" + (plan ? " (" + plan.name + ")" : "") + ". I need: " + (names.join(", ") || "not sure yet") + ". My shop link is: ");
+      var picked = {}, names = [], marks = []; est.querySelectorAll("input:checked").forEach(function (c) { picked[c.value] = true; names.push(c.getAttribute("data-label")); marks.push(c.closest(".opt").style.getPropertyValue("--k")); });
+      var P = TARANMOS.plans, plan = !names.length ? null : factory ? (picked.stock ? { name: "Stock system", scope: picked.more ? "Two places" : "One store room" } : { name: "Made for you", scope: "Scoped on a call" }) : picked.custom ? P.custom : (picked.big || picked.speed || picked.dashboard) ? P.growth : P.starter;
+      list.textContent = ""; (names.length ? names : ["Nothing ticked yet"]).forEach(function (n, i) { var li = document.createElement("li"); li.textContent = n; if (marks[i]) li.style.setProperty("--k", marks[i]); list.appendChild(li); });
+      document.getElementById("est-plan").textContent = plan ? plan.scope : ""; document.getElementById("est-range").textContent = plan ? plan.name : "Tick a box"; document.getElementById("est-usd").textContent = !plan ? "" : factory ? "Priced on a 15-minute call." : "Suggested package, priced on a 15-minute call.";
+      document.getElementById("est-wa").href = "https://wa.me/" + TARANMOS.whatsapp + "?text=" + encodeURIComponent(est.getAttribute("data-ask") + (plan && !factory ? " (" + plan.name + ")" : "") + ". I need: " + (names.join(", ") || "not sure yet") + "." + est.getAttribute("data-tail"));
       if (!first && !calm) { slip.classList.remove("feed"); void slip.offsetWidth; slip.classList.add("feed"); } first = false;
     };
     est.addEventListener("change", calc); calc();
