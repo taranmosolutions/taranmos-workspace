@@ -31,7 +31,7 @@
   function tell(m) { var x = Math.floor(m) % 1440, h = Math.floor(x / 60), s = ((h + 11) % 12 + 1) + ":" + ("0" + x % 60).slice(-2); if (s + h === shown) return; shown = s + h; clock.textContent = s; half.textContent = h < 12 ? "am" : "pm"; }
 
   /* ---------- light ---------- */
-  var C = { night: lin("#6f86e0", 1), day: lin("#d3e2ff", .36), moon: lin("#b6ccff", 1), phone: lin("#9db8ff", 1), chat: lin("#cfe4f2", 1), strips: lin("#dce8ff", 1.05), tube: lin("#e3edff", .52), laptop: lin("#bcd0ff", 1), sun: lin("#fff3e4", 2.1), sky: lin("#c4d8ff", 3) }, NIGHT = [11, 18, 48], DAWN = [220, 229, 240], DOOR = 2.16;
+  var C = { night: lin("#6f86e0", 1), day: lin("#d3e2ff", 1.04), moon: lin("#b6ccff", 1), phone: lin("#9db8ff", 1), chat: lin("#cfe4f2", 1), strips: lin("#dce8ff", 1.05), tube: lin("#e3edff", 1.5), laptop: lin("#bcd0ff", 1), sun: lin("#fff3e4", 2.3), sky: lin("#c4d8ff", 4.5) }, NIGHT = [11, 18, 48], DAWN = [220, 229, 240], DOOR = 2.16;
   function flicker(r) { return r < 2.40 ? 0 : r < 2.425 ? .7 : r < 2.455 ? 0 : r < 2.475 ? .9 : r < 2.51 ? .12 : 1; }
 
   /* ---------- cameras: where the eye is, what it looks at, how wide, how far the picture sits to the right ---------- */
@@ -53,7 +53,7 @@
 
   /* ---------- everything in the room at one moment. r: how far the reader has scrolled; t: the same with a pause at every stop ---------- */
   function scene(r, t, w, h, time) {
-    var c = CLOTH[pick], cam = camera(t, w, h), m = minutes(r), gate = DOOR * soft(r, 4.40, 4.86), open = gate / DOOR, off = 1 - soft(r, 3.22, 3.42), shelf = [ramp(r, 1.72, 1.78), ramp(r, 1.56, 1.62), ramp(r, 1.26, 1.34), ramp(r, 1.64, 1.70)].map(function (v) { return v * off; }), tube = flicker(r) * (r < 3.30 ? 1 : 0), wakeUp = soft(r, 2.5, 2.62), late = 1 - soft(r, 4.12, 4.32), eyes = soft(r, .15, .7), chat = ramp(r, 3.5, 4.02) * late, alert = soft(r, .55, .72), dawn = soft(r, 4.10, 4.80), lamp = 1 - .5 * Math.max(tube, shelf[2] * .6), day = r > 4.4, go = soft(r, 6.22, 6.86), d = new Date(today); if (m >= 1440) d.setDate(d.getDate() + 1);
+    var c = CLOTH[pick], cam = camera(t, w, h), m = minutes(r), gate = DOOR * soft(r, 4.40, 4.86), open = gate / DOOR, off = 1 - soft(r, 3.22, 3.42), shelf = [ramp(r, 1.72, 1.78), ramp(r, 1.56, 1.62), ramp(r, 1.26, 1.34), ramp(r, 1.64, 1.70)].map(function (v) { return v * off; }), tube = flicker(r) * (r < 3.30 ? 1 : 0), wakeUp = soft(r, 2.5, 2.62), late = 1 - soft(r, 4.12, 4.32), eyes = soft(r, .15, .7), chat = ramp(r, 3.5, 4.02) * late, alert = soft(r, .55, .72), dawn = soft(r, 4.10, 4.80), lamp = 1 - Math.max(.35 * tube, .3 * shelf[2]), day = r > 4.4, go = soft(r, 6.22, 6.86), d = new Date(today); if (m >= 1440) d.setDate(d.getDate() + 1);
     var glow = (.9 + 2.7 * alert) * late * (1 - .6 * tube); return {
       eye: cam.eye, at: cam.at, fov: cam.fov, shift: cam.shift, shelves: shelf, gate: gate, open: open, minutes: m % 720 === 0 ? .001 : m, cloth: pick, time: time, wide: t,
       box: day, move: go > 0 ? { d: [-2.34 * go, -1.94 * go, -.7605 * go * go + .52 * Math.sin(Math.PI * go) * (1 - go * .35)], rz: -58 * go, tip: -9 * Math.sin(Math.PI * go) } : null, flaps: soft(r, 5.52, 5.80), tape: ramp(r, 5.78, 5.90), stick: soft(r, 5.90, 6),
@@ -112,16 +112,18 @@
   }
   function move(there) { if (atEnd === there || !player) return; atEnd = there; (there ? end : $(".poster", stage).parentNode).insertBefore(canvas, there ? null : pin); fit(true); }
 
-  /* ---------- pictures instead of 3D: no WebGL, reduced motion, or a very slow line ---------- */
+  /* ---------- pictures instead of 3D: no WebGL, no graphics chip, reduced motion, or a very slow line ---------- */
   var stills = false; function still(i) { var p = $(".poster img", stage), f = BASE + "still-" + i + ".webp"; p.classList.toggle("near", i > 0 && i !== 5 && i !== 7); if (!i || p.getAttribute("data-f") === f) { if (!i && p.getAttribute("data-f")) { p.src = BASE + "still-0.webp"; p.removeAttribute("data-f"); } return; } all("source", p.parentNode).forEach(function (s) { s.remove(); }); p.setAttribute("data-f", f); p.src = f; }
   function useStills() { stills = true; player = null; root.classList.add("stills"); stage.classList.remove("live"); around(goal, goal); still(Math.round(goal)); }
 
-  function start() {
+  function offer() { var ask = $(".ask3d", stage); if (!ask || !window.WebGL2RenderingContext) return; ask.hidden = false; ask.onclick = function () { ask.hidden = true; stills = false; root.classList.remove("stills"); start(true); }; }
+
+  function start(anyway) { // anyway: the visitor asked for the 3D, so draw it even without a graphics chip
     if (calm) return useStills();
-    fit(); Promise.all([Night.load(canvas, BASE + "scene/", small), document.fonts ? Promise.all([document.fonts.load("600 20px Anek", "Ab₹"), document.fonts.load("800 20px Anek")]) : 0]).then(function (a) {
-      player = a[0]; W = 0; fit(true); read(); cur = goal; paint(cur, 0); stage.classList.add("live"); root.classList.add("room-ready"); wake();
+    fit(); Promise.all([Night.load(canvas, BASE + "scene/", small, anyway), document.fonts ? Promise.all([document.fonts.load("600 20px Anek", "Ab₹"), document.fonts.load("800 20px Anek")]) : 0]).then(function (a) {
+      player = a[0]; W = 0; fit(true); read(); cur = goal; paint(cur, 0); cancelAnimationFrame(raf); raf = 0; if (cur > 4.5) wake(); stage.classList.add("live"); root.classList.add("room-ready");
       if (end && "IntersectionObserver" in window) new IntersectionObserver(function (e) { if (e[0].isIntersecting) move(true); else if (atEnd && !seen) { /* stays until the story is needed again */ } }, { rootMargin: "300px 0px" }).observe(end);
-    }, useStills);
+    }, function () { useStills(); if (!anyway) offer(); });
   }
 
   /* ---------- wiring ---------- */
@@ -134,7 +136,7 @@
   if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; if (seen) { move(false); wake(); } }, { rootMargin: "120px 0px" }).observe(story);
   canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; useStills(); });
   measure(); around(goal, goal);
-  if (thrifty && !calm) { useStills(); var ask = $(".ask3d", stage); if (ask) { ask.hidden = false; ask.addEventListener("click", function () { ask.hidden = true; stills = false; root.classList.remove("stills"); start(); }); } }
+  if (thrifty && !calm) { useStills(); offer(); }
   else if (document.readyState === "complete") start(); else addEventListener("load", function () { setTimeout(start, 60); });
   window.NightHome = { choose: choose, at: function (r) { goal = cur = r; paint(r, 3); }, rests: function () { return rests; }, player: function () { return player; }, size: function (w, h, d) { W = w; H = h; player.size(w, h, d, !small); }, scene: scene, pause: pause };
 })();

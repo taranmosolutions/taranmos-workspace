@@ -41,21 +41,32 @@
     "else if(uHow==3){float e=min(vC.x,1.-vC.x);float a=smoothstep(0.,.5,e)*(1.-vC.y)*(1.-vC.y);c=vec4(uK.rgb*uK.a*a*vC.z,0.);}" +         // a beam of morning light
     "else if(uHow==4){vec3 t=texture(uAt,vC.xy).rgb;c=vec4(show(t*t*uK.rgb),1.);}else c=vec4(uK.rgb,1.);if(uMir<0.){if(vP.z<.002)discard;o=vec4(c.rgb*.5,1.);return;}o=c;}";
   var COPY_V = HEAD + "out vec2 u;void main(){u=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(u*2.-1.,0.,1.);}";
-  var COPY_F = HEAD + "in vec2 u;uniform sampler2D uAt;out vec4 o;void main(){o=texture(uAt,u);}";
+  var COPY_F = HEAD + "in vec2 u;uniform sampler2D uAt;uniform float uGrey;out vec4 o;void main(){o=texture(uAt,u);if(uGrey>0.)o=o.rrrr;}";
   var MIX_F = HEAD + "in vec2 u;uniform sampler2D uAt;uniform vec3 uC[8];out vec4 o;void main(){vec3 s=vec3(0.);for(int i=0;i<8;i++){vec2 q=(vec2(float(i%4),float(i/4))+clamp(u,vec2(.004,.008),vec2(.996,.992)))/vec2(4.,2.);vec3 c=texture(uAt,q).rgb;s+=c*c*uC[i];}o=vec4(sqrt(clamp(s/6.,0.,1.)),1.);}";
   var DUST_V = HEAD + "layout(location=0)in vec4 aP;uniform mat4 uV;uniform float uTime,uPt,uGate;uniform vec3 uSun;out float a;void main(){vec3 p=aP.xyz;p.x+=.05*sin(uTime*.31+aP.w*9.);p.y+=.05*sin(uTime*.23+aP.w*17.);p.z=mod(p.z-uTime*.012*(.5+fract(aP.w*3.)),2.3);float k=(p.x-.03)/uSun.x,z=p.z-uSun.z*k,y=p.y-uSun.y*k;a=smoothstep(uGate,uGate-.08,z)*step(.5,y)*step(y,2.5)*(.35+.65*fract(aP.w*7.));gl_Position=uV*vec4(p,1.);gl_PointSize=max(1.,uPt*(.6+fract(aP.w*5.))/gl_Position.w);}";
   var DUST_F = HEAD + "in float a;uniform float uK;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;o=vec4(vec3(.95,.97,1.)*max(1.-d,0.)*a*uK,0.);}";
 
-  function load(canvas, base, small) {
-    var gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance", stencil: false });
+  function load(canvas, base, small, anyway) {
+    var gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance", stencil: false, failIfMajorPerformanceCaveat: !anyway });   // without a graphics chip the room would stutter, so the page shows pictures of it instead
     if (!gl || typeof DecompressionStream === "undefined") return Promise.reject(new Error("no webgl2"));
     var P = {}, N = small ? 1024 : 1536, meta, rooms, tiles, atlas, L = [], pano, envT, dyn = {}, mirror = null, mats, W = 0, H = 0, view, proj, eye = [0, 0, 0], VP, dead = false;
-    function shader(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(x)); return x; }
-    function program(v, f) { var p = gl.createProgram(); gl.attachShader(p, shader(gl.VERTEX_SHADER, v)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p)); var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; for (var i = 0; i < n; i++) { var q = gl.getActiveUniform(p, i).name.replace("[0]", ""); u[q] = gl.getUniformLocation(p, q); } return { p: p, u: u }; }
+    // Setting up is cut into small steps with a pause after each, so the page keeps scrolling while the room gets ready
+    function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms || 0); }); }
+    function steps(list) { return list.reduce(function (p, step) { return p.then(wait).then(function () { if (gl.isContextLost()) throw new Error("lost"); return step(); }); }, Promise.resolve()); }
+    var quiet = gl.getExtension("KHR_parallel_shader_compile");
+    function program(v, f) { var p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(function (q) { var x = gl.createShader(q[0]); gl.shaderSource(x, q[1]); gl.compileShader(x); gl.attachShader(p, x); }); gl.linkProgram(p); return { p: p, u: {} }; }
+    function ready(o) {
+      if (quiet && !gl.isContextLost() && !gl.getProgramParameter(o.p, quiet.COMPLETION_STATUS_KHR)) return wait(16).then(function () { return ready(o); });
+      if (!gl.getProgramParameter(o.p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(o.p) || "shader"); var n = gl.getProgramParameter(o.p, gl.ACTIVE_UNIFORMS) || 0; for (var i = 0; i < n; i++) { var q = gl.getActiveUniform(o.p, i).name.replace("[0]", ""); o.u[q] = gl.getUniformLocation(o.p, q); }
+    }
     var aniso = gl.getExtension("EXT_texture_filter_anisotropic"), maxA = aniso ? Math.min(small ? 4 : 8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1;
     function tex(w, h, mip, wrap) { var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap || gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (w) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); return t; }
     function target(t) { var f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return f; }
-    function image(n) { return new Promise(function (ok, no) { var i = new Image(); i.decoding = "async"; i.onload = function () { ok(i); }; i.onerror = function () { no(new Error(n)); }; i.src = base + n; }); }
+    var PLAIN = { colorSpaceConversion: "none", premultiplyAlpha: "none" };
+    function image(n) { // decoded away from the page's own thread, where the browser can
+      function old() { return new Promise(function (ok, no) { var i = new Image(); i.decoding = "async"; i.onload = function () { ok(i); }; i.onerror = function () { no(new Error(n)); }; i.src = base + n; }); }
+      return window.createImageBitmap ? fetch(base + n).then(function (r) { if (!r.ok) throw new Error(n); return r.blob(); }).then(function (b) { return createImageBitmap(b, PLAIN); }).catch(old) : old();
+    }
     function bytes(n) { return fetch(base + n).then(function (r) { if (!r.ok) throw new Error(n); return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); }); }
 
     /* ---------- unpacking ---------- */
@@ -82,16 +93,18 @@
 
     /* ---------- pictures ---------- */
     function sheetTiles(img) { // sixteen repeating surfaces from one picture, four by four
-      var q = img.width / 4, rim = q / 64, s = q, n = meta.layers.length, c = document.createElement("canvas"); c.width = c.height = s; var g = c.getContext("2d", { willReadFrequently: true }), t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.floor(Math.log2(s)) + 1, gl.SRGB8_ALPHA8, s, s, n);
-      for (var i = 0; i < n; i++) { g.drawImage(img, (i % 4) * q + rim, (i >> 2) * q + rim, q - 2 * rim, q - 2 * rim, 0, 0, s, s); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, s, s, 1, gl.RGBA, gl.UNSIGNED_BYTE, g.getImageData(0, 0, s, s)); }
-      gl.generateMipmap(gl.TEXTURE_2D_ARRAY); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR); if (aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, maxA); return t;
+      var q = img.width / 4, rim = q / 64, k = q - 2 * rim, n = meta.layers.length, T = gl.TEXTURE_2D_ARRAY, t = gl.createTexture(), g, list = []; tiles = t; gl.bindTexture(T, t); gl.texStorage3D(T, Math.floor(Math.log2(q)) + 1, gl.SRGB8_ALPHA8, q, q, n);
+      function drawn(x, y) { if (!g) { var c = document.createElement("canvas"); c.width = c.height = q; g = c.getContext("2d", { willReadFrequently: true }); } g.drawImage(img, x, y, k, k, 0, 0, q, q); return g.getImageData(0, 0, q, q); }
+      function cut(i) { var x = (i % 4) * q + rim, y = (i >> 2) * q + rim; return (window.createImageBitmap ? createImageBitmap(img, x, y, k, k, { resizeWidth: q, resizeHeight: q, resizeQuality: "medium", premultiplyAlpha: "none", colorSpaceConversion: "none" }) : Promise.reject()).then(function (b) { if (b.width !== q) throw 0; return b; }).catch(function () { return drawn(x, y); }).then(function (b) { gl.bindTexture(T, t); gl.texSubImage3D(T, 0, 0, 0, i, q, q, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); }); }
+      for (var i = 0; i < n; i++) list.push(cut.bind(null, i)); return steps(list).then(function () { gl.bindTexture(T, t); gl.generateMipmap(T); gl.texParameteri(T, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(T, gl.TEXTURE_MAG_FILTER, gl.LINEAR); if (aniso) gl.texParameterf(T, aniso.TEXTURE_MAX_ANISOTROPY_EXT, maxA); });
     }
     function picture(img, srgb, mip) { var t = tex(0, 0, mip); gl.texImage2D(gl.TEXTURE_2D, 0, srgb ? gl.SRGB8_ALPHA8 : gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); if (mip) { gl.generateMipmap(gl.TEXTURE_2D); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, maxA); } return t; }
     // Four grey pictures of light become one with four channels
     function lamps(list) {
-      var t = tex(N, N, true), f = target(t), v = gl.createVertexArray(); gl.texParameterf(gl.TEXTURE_2D, gl.TEXTURE_MAX_LOD, 2); gl.viewport(0, 0, N, N); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(P.copy.p); gl.uniform1i(P.copy.u.uAt, 0); gl.activeTexture(gl.TEXTURE0); gl.bindVertexArray(v);
-      list.forEach(function (im, i) { if (!im) return; var q = picture(im, false, im.width > N); gl.bindFramebuffer(gl.FRAMEBUFFER, f); if (list.length === 1) gl.colorMask(true, true, true, true); else gl.colorMask(i === 0, i === 1, i === 2, i === 3); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.deleteTexture(q); });
-      gl.colorMask(true, true, true, true); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); gl.bindVertexArray(null); gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D); return t;
+      var t = tex(N, N, true), f = target(t), v = gl.createVertexArray(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameterf(gl.TEXTURE_2D, gl.TEXTURE_MAX_LOD, 2); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER, null); L.push(t);
+      return steps(list.map(function (im, i) { return function () {
+        gl.activeTexture(gl.TEXTURE0); var q = picture(im, false, im.width > N); gl.viewport(0, 0, N, N); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(P.copy.p); gl.uniform1i(P.copy.u.uAt, 0); gl.uniform1f(P.copy.u.uGrey, list.length > 1 ? 1 : 0); gl.bindVertexArray(v); gl.bindFramebuffer(gl.FRAMEBUFFER, f); if (list.length === 1) gl.colorMask(true, true, true, true); else gl.colorMask(i === 0, i === 1, i === 2, i === 3); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.deleteTexture(q); gl.colorMask(true, true, true, true); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null);
+      }; })).then(function () { gl.deleteFramebuffer(f); gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D); });
     }
     // Something that changes: a phone, a laptop, a calendar page
     function live(name, w, h, draw) { var c = document.createElement("canvas"); c.width = w; c.height = h; var g = c.getContext("2d"), t = tex(0, 0, true), key; dyn[name] = { t: t, set: function (s) { var k = JSON.stringify(s); if (k === key) return; key = k; draw(g, w, h, s); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, maxA); } }; }
@@ -153,7 +166,10 @@
     function place3(m) { if (!m) return ONE; var o = meta.box.o, a = spin([0, 0, 1], m.rz || 0, o), t = spin([1, 0, 0], m.tip || 0, o), r = mul(a, t); r[12] += m.d[0]; r[13] += m.d[1]; r[14] += m.d[2]; return r; }
     function inside(m) { var M = meta.box.M, o = meta.box.o, w = mul(m, new Float32Array([M[0][0], M[1][0], M[2][0], 0, M[0][1], M[1][1], M[2][1], 0, M[0][2], M[1][2], M[2][2], 0, o[0], o[1], o[2], 1])), r = new Float32Array(16), i, j; for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) r[i * 4 + j] = w[j * 4 + i]; for (j = 0; j < 3; j++) r[12 + j] = -(r[j] * w[12] + r[4 + j] * w[13] + r[8 + j] * w[14]); r[15] = 1; return r; }
     // How much each lamp gives at one spot of the light picture, read once
-    function reading(uv) { var f = gl.createFramebuffer(), out = [], px = new Uint8Array(4); gl.bindFramebuffer(gl.FRAMEBUFFER, f); L.forEach(function (t) { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.readPixels(Math.floor(uv[0] * N), Math.floor(uv[1] * N), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); for (var i = 0; i < 4; i++) out.push(px[i] / 255 * px[i] / 255); }); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); return out; }
+    function reading(uv, list) { // how much of each lamp falls on one spot of the wall
+      var c = document.createElement("canvas"), out = []; c.width = c.height = 1; var g = c.getContext("2d", { willReadFrequently: true }); function at(k, n) { return Math.min(n - 1, Math.floor(k * n)); }
+      list.forEach(function (im, i) { g.drawImage(im, at(uv[0], im.width), at(uv[1], im.height), 1, 1, 0, 0, 1, 1); var p = [].slice.call(g.getImageData(0, 0, 1, 1).data, 0, 3).map(function (v) { return v * v / 65025; }); if (i < 7) out[i] = p[0]; else p.forEach(function (v, j) { out[8 + j] = v; }); }); return out;
+    }
     function light(v, uc) { return [0, 1, 2].map(function (j) { var e = 0; for (var i = 0; i < 6; i++) e += v[i] * uc[i * 3 + j]; return e + v[8 + j] * uc[21 + j]; }); }
     var uTi = 0;
     function flat(o, how, k, t) { var u = P.flat.u; gl.uniform1i(u.uHow, how); gl.uniform4f(u.uK, k[0], k[1], k[2], k[3] == null ? 1 : k[3]); if (t) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); } gl.bindVertexArray(o.a); gl.drawArrays(gl.TRIANGLES, 0, o.n); }
@@ -175,10 +191,15 @@
     // Where a point of the room lands on the page, in CSS pixels
     function spot(p) { var x = VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12], y = VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13], w = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15]; return [(x / w * .5 + .5) * W, (.5 - y / w * .5) * H, w]; }
 
-    var set = small ? "s/" : "";
-    return Promise.all([bytes("room.bin"), image(set + "tiles.webp"), image("prints.webp"), image("around.webp"), fetch(base + "scale.json").then(function (r) { return r.json(); })].concat(["fill", "moon", "phone", "laptop", "strips", "tube", "sun", "sky"].map(function (n) { return image(set + n + ".webp"); }))).then(function (r) {
-      if (gl.isContextLost()) throw new Error("lost"); var g = open(r[0]); scale = r[4]; P.room = program(ROOM_V, ROOM_F); P.flat = program(FLAT_V, FLAT_F); P.copy = program(COPY_V, COPY_F); P.mix = program(COPY_V, MIX_F); P.dust = program(DUST_V, DUST_F); P.none = gl.createVertexArray(); rooms = solid(g.v, g.i); tiles = sheetTiles(r[1]); atlas = picture(r[2], true, true); pano = picture(r[3], false, false); L = [lamps([r[5], r[6], r[7], r[8]]), lamps([r[9], r[10], r[11], null]), lamps([r[12]])]; furnish(); things.wall = reading(meta.spots.calendar);
-      return { draw: draw, size: size, spot: spot, meta: meta, at: things.at, gl: gl, stop: function () { dead = true; } };
+    P.room = program(ROOM_V, ROOM_F); P.flat = program(FLAT_V, FLAT_F); P.copy = program(COPY_V, COPY_F); P.mix = program(COPY_V, MIX_F); P.dust = program(DUST_V, DUST_F); P.none = gl.createVertexArray();
+    var set = small ? "s/" : "", lampNames = ["fill", "moon", "phone", "laptop", "strips", "tube", "sun", "sky"];
+    return Promise.all([bytes("room.bin"), image(set + "tiles.webp"), image("prints.webp"), image("around.webp"), fetch(base + "scale.json").then(function (r) { return r.json(); })].concat(lampNames.map(function (n) { return image(set + n + ".webp"); }))).then(function (r) {
+      var lit = r.slice(5); scale = r[4];
+      return steps([function () { var g = open(r[0]); rooms = solid(g.v, g.i); }].concat(["room", "flat", "copy", "mix", "dust"].map(function (n) { return function () { return ready(P[n]); }; }), [
+        function () { return sheetTiles(r[1]); }, function () { atlas = picture(r[2], true, true); }, function () { pano = picture(r[3], false, false); },
+        function () { return lamps(lit.slice(0, 4)); }, function () { return lamps(lit.slice(4, 7)); }, function () { return lamps(lit.slice(7)); }, furnish,
+        function () { things.wall = reading(meta.spots.calendar, lit); r.forEach(function (b) { if (b.close) b.close(); }); }
+      ])).then(function () { return { draw: draw, size: size, spot: spot, meta: meta, at: things.at, gl: gl, stop: function () { dead = true; } }; });
     });
   }
   window.Night = { load: load };
