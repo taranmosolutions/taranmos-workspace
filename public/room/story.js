@@ -57,8 +57,10 @@
     function colour(e, key, c) { if (was[key] !== c) { was[key] = c; e.setAttribute("data-c", c); } }
     function around(r) {
       var i = Math.min(last_, Math.floor(r)), k = r - i, S = world.stops, a = S[i], b = S[Math.min(last_, i + 1)], slim = narrow.matches;
-      // the flat colour behind the room changes while the least of it can be seen; the top bar changes when the next block of words slides under it
-      colour(stage, "stage", k < (slim ? .5 : a.wide === b.wide ? .44 : a.wide ? .86 : .14) ? a.c : b.c); colour(story, "bar", slim ? was.stage : k < .93 ? a.c : b.c);
+      // the flat colour behind the room changes while the least of it can be seen
+      colour(stage, "stage", k < (slim ? .5 : a.wide === b.wide ? .44 : a.wide ? .86 : .14) ? a.c : b.c);
+      // the top bar changes when the next block of words slides under it, so it goes by the page itself, not by the camera that follows; between two whole-room stops it goes with the flat colour
+      var h = Math.min(last_, Math.floor(goal)), A = S[h], B = S[Math.min(last_, h + 1)]; colour(story, "bar", slim || A.wide && B.wide ? was.stage : goal - h < (A.wide ? .86 : .92) ? A.c : B.c);
       // beside close-ups the room is cut off where the words' own block of colour begins
       css("--cut", (a.wide && b.wide ? 0 : a.wide ? soft(k, .04, .16) : b.wide ? 1 - soft(k, .80, .93) : 1).toFixed(3)); tell(minutes(r));
       var n = Math.min(last_, Math.round(r)); if (was.i !== n) { was.i = n; here.forEach(function (li) { var on = li.getAttribute("data-of").split(" ").indexOf(String(n)) >= 0; li.classList.toggle("on", on); if (on) $("a", li).setAttribute("aria-current", "step"); else $("a", li).removeAttribute("aria-current"); }); story.classList.toggle("begun", n > 0); if (stills) still(n); }

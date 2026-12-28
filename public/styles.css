@@ -87,7 +87,7 @@ html[data-mode=store] [data-side=factory], html[data-mode=factory] [data-side=st
 /* Words always sit on flat colour: beside a close-up each .stop brings its own block of it, and where the whole room shows, the stage behind is flat.
    --col: how wide the block is. --cut: how much of the picture's left side is hidden behind it (0 to 1). story.js sets --cut and both data-c. */
 main > .story { padding: 0; --col: calc(var(--gut) + 43vw); --cut: 0; }
-.stage { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; overflow: hidden; transition: background-color .3s; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; overflow: hidden; transition: background-color .2s; }
 .poster, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stage canvas, .stage .poster { clip-path: inset(0 0 0 calc(var(--col) * var(--cut))); }
 .poster img { width: 100%; height: 100%; object-fit: contain; transform: translateX(21%) scale(.92); }
