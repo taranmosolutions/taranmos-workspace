@@ -17,7 +17,7 @@
     "bush BSH-0001|Brass bush 20 mm|Bush 20|310|120|41", "washer WSH-0001|Plain washer M12|Washer M12|2200|800|0.9", "pin PIN-0001|Dowel pin 8 mm|Pin 8|540|200|4.5",
     "bearing BRG-0002|Ball bearing 6205|Bearing 6205|220|100|74", "bolt BLT-0002|Hex bolt M10 × 40|Bolt M10|900|300|5.8", "nut NUT-0002|Hex nut M10|Nut M10|1100|400|2.1",
     "seal SEL-0002|Oil seal 25 × 40 × 7|Oil seal 25|180|80|22", "gasket GSK-0002|Rubber gasket 60 mm|Gasket 60|340|120|12", "bush BSH-0002|Brass bush 25 mm|Bush 25|190|80|52",
-    "spring SPR-0002|Tension spring 60 mm|Spring 60|420|150|8", "pin PIN-0002|Dowel pin 10 mm|Pin 10|380|150|6", "washer WSH-0002|Spring washer M8|Washer M8|3100|1000|0.6",
+    "spring SPR-0002|Tension spring 60 mm|Spring 60|440|150|8", "pin PIN-0002|Dowel pin 10 mm|Pin 10|380|150|6", "washer WSH-0002|Spring washer M8|Washer M8|3100|1000|0.6",
     "bush BSH-0003|Steel bush 30 mm|Bush 30|240|90|38", "bearing BRG-0003|Ball bearing 6206|Bearing 6206|160|60|96", "bolt BLT-0003|Stud M12 × 80|Stud M12|430|150|14",
     "washer WSH-0003|Fender washer M10|Washer M10|1500|500|1.8", "nut NUT-0003|Lock nut M12|Lock nut|760|250|4.2", "gasket GSK-0003|Head gasket 80 mm|Gasket 80|150|60|34",
     "pin PIN-0003|Cotter pin 4 mm|Cotter pin|2600|800|0.7", "spring SPR-0003|Die spring 50 mm|Die spring|210|80|46"];
