@@ -58,7 +58,7 @@
     function around(r) {
       var i = Math.min(last_, Math.floor(r)), k = r - i, S = world.stops, a = S[i], b = S[Math.min(last_, i + 1)], slim = narrow.matches;
       // the flat colour behind the room changes while the least of it can be seen; the top bar changes when the next block of words slides under it
-      colour(stage, "stage", k < (slim ? .5 : a.wide === b.wide ? .5 : a.wide ? .86 : .14) ? a.c : b.c); colour(story, "bar", slim ? was.stage : k < .93 ? a.c : b.c);
+      colour(stage, "stage", k < (slim ? .5 : a.wide === b.wide ? .44 : a.wide ? .86 : .14) ? a.c : b.c); colour(story, "bar", slim ? was.stage : k < .93 ? a.c : b.c);
       // beside close-ups the room is cut off where the words' own block of colour begins
       css("--cut", (a.wide && b.wide ? 0 : a.wide ? soft(k, .04, .16) : b.wide ? 1 - soft(k, .80, .93) : 1).toFixed(3)); tell(minutes(r));
       var n = Math.min(last_, Math.round(r)); if (was.i !== n) { was.i = n; here.forEach(function (li) { var on = li.getAttribute("data-of").split(" ").indexOf(String(n)) >= 0; li.classList.toggle("on", on); if (on) $("a", li).setAttribute("aria-current", "step"); else $("a", li).removeAttribute("aria-current"); }); story.classList.toggle("begun", n > 0); if (stills) still(n); }
@@ -106,7 +106,7 @@
     function start(anyway) { // anyway: the visitor asked for the 3D, so draw it even without a graphics chip
       if (calm) return useStills();
       fit(); Promise.all([Night.load(canvas, BASE + "scene/", small, anyway, world.look), document.fonts ? Promise.all([document.fonts.load("600 20px Anek", "Ab₹"), document.fonts.load("800 20px Anek")]) : 0]).then(function (a) {
-        player = a[0]; W = 0; fit(true); read(); cur = goal; paint(cur, 0); cancelAnimationFrame(raf); raf = 0; if (world.air && world.air(cur)) wake(); stage.classList.add("live"); root.classList.add("room-ready");
+        player = a[0]; W = 0; fit(true); read(); cur = goal; paint(cur, 0); cancelAnimationFrame(raf); raf = 0; if (!small && world.air && world.air(cur)) wake(); stage.classList.add("live"); root.classList.add("room-ready");
         if (end && "IntersectionObserver" in window) new IntersectionObserver(function (e) { if (e[0].isIntersecting) move(true); }, { rootMargin: "300px 0px" }).observe(end);
       }, function () { useStills(); if (!anyway) offer(); });
     }
