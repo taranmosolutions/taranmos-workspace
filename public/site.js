@@ -18,6 +18,7 @@ var TARANMOS = {
 };
 
 (function () {
+  var HERE = document.currentScript ? document.currentScript.src : "site.js";
   // Analytics: anonymous, cookie-less events to TARANMOS's own Supabase. No personal data.
   var sid;
   try { sid = sessionStorage.getItem("t_sid") || (crypto.randomUUID ? crypto.randomUUID() : null); if (sid) sessionStorage.setItem("t_sid", sid); } catch (e) { sid = null; }
@@ -59,186 +60,63 @@ var TARANMOS = {
   document.querySelectorAll("input[name='access_key']").forEach(function (i) { i.value = TARANMOS.web3formsKey; });
   document.querySelectorAll("[data-year]").forEach(function (y) { y.textContent = new Date().getFullYear(); });
 
-  // Header border on scroll
-  var hdr = document.querySelector("header.site");
-  if (hdr) addEventListener("scroll", function () { hdr.classList.toggle("scrolled", scrollY > 8); }, { passive: true });
+  // Words that depend on the visitor's day or hour.
+  document.querySelectorAll("[data-until]").forEach(function (el) { if (new Date() >= new Date(el.getAttribute("data-until") + "T00:00:00+05:30")) el.textContent = el.getAttribute("data-then"); });
+  var line = document.querySelector("[data-clock-line]");
+  if (line) { var tell = function () { var n = new Date(); line.textContent = "It is " + ((n.getHours() + 11) % 12 + 1) + ":" + ("0" + n.getMinutes()).slice(-2) + (n.getHours() < 12 ? " am" : " pm") + " where you are."; }; tell(); setInterval(tell, 5000); }
+
+  // The top bar takes the colours of whatever is under it, and steps aside while you read down the page.
+  var hdr = document.querySelector("header.site"), toned = [].slice.call(document.querySelectorAll("section[data-tone],footer[data-tone]")), story = document.querySelector(".story"), fl = document.querySelector(".wa-float"), lastY = scrollY, due = false;
+  function bar() {
+    due = false; if (!hdr) return; var y = scrollY, mid = hdr.offsetHeight / 2, on = toned[0];
+    toned.forEach(function (t) { if (t.getBoundingClientRect().top <= mid) on = t; });
+    if (on) hdr.setAttribute("data-tone", on.getAttribute("data-tone"));
+    var inStory = story && on === story; hdr.classList.toggle("solid", !inStory && y > 40);
+    if (Math.abs(y - lastY) > 6) { hdr.classList.toggle("away", y > lastY && y > 300 && !inStory && !hdr.classList.contains("menu-open")); lastY = y; }
+    if (fl) fl.classList.toggle("tuck", !!story && y < innerHeight * .6);
+  }
+  addEventListener("scroll", function () { if (!due) { due = true; requestAnimationFrame(bar); } }, { passive: true }); addEventListener("resize", bar); bar();
+  if (story && window.MutationObserver) new MutationObserver(bar).observe(story, { attributes: true, attributeFilter: ["data-tone"] });   // the story turns from night to morning while you are inside it
   // Phone menu: one button, closes on link tap, Escape or a tap outside.
   var mb = document.querySelector(".menu-btn"), mnav = document.getElementById("mnav");
   if (mb && mnav && hdr) {
-    var setMenu = function (open) { hdr.classList.toggle("menu-open", open); mb.setAttribute("aria-expanded", open); mb.setAttribute("aria-label", open ? "Close menu" : "Open menu"); };
+    var setMenu = function (open) { hdr.classList.toggle("menu-open", open); document.documentElement.classList.toggle("menu-held", open); mb.setAttribute("aria-expanded", open); mb.setAttribute("aria-label", open ? "Close menu" : "Open menu"); };
     mb.addEventListener("click", function () { setMenu(!hdr.classList.contains("menu-open")); });
     mnav.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && hdr.classList.contains("menu-open")) { setMenu(false); mb.focus(); } });
     document.addEventListener("click", function (e) { if (hdr.classList.contains("menu-open") && !hdr.contains(e.target)) setMenu(false); });
+    if (window.matchMedia) { var wide = matchMedia("(min-width: 861px)"); if (wide.addEventListener) wide.addEventListener("change", function (e) { if (e.matches) setMenu(false); }); }   // a turned tablet has no menu button to close it with
   }
 
-  // Motion pass: count-up numbers, staggered reveals, hero tilt, scroll progress.
+  // Things that happen once, when they come into view.
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!calm) {
-    document.querySelectorAll(".hero .kpi > div").forEach(function (el) {
-      var txt = el.textContent, m = txt.match(/^(\D*)([\d,]+)(\D*)$/);
-      if (!m) return;
-      var end = parseInt(m[2].replace(/,/g, ""), 10), t0 = null, dur = 1200;
-      var fmt = function (n) { return m[2].indexOf(",") > -1 ? n.toLocaleString("en-IN") : String(n); };
-      el.textContent = m[1] + "0" + m[3];
-      var step = function (ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-        el.textContent = m[1] + fmt(Math.round(end * e)) + m[3]; if (k < 1) requestAnimationFrame(step); };
-      setTimeout(function () { requestAnimationFrame(step); }, 500);
-    });
-    var groups = new Map();
-    document.querySelectorAll(".reveal").forEach(function (el) {
-      var p = el.parentNode, i = groups.get(p) || 0; groups.set(p, i + 1);
-      if (i) el.style.transitionDelay = Math.min(i, 5) * 80 + "ms";
-      if (i) el.addEventListener("transitionend", function () { el.style.transitionDelay = ""; }, { once: true });
-    });
-    var stage = document.querySelector(".hero .stage");
-    if (stage && matchMedia("(hover:hover) and (pointer:fine)").matches) {
-      var hero = document.querySelector(".hero");
-      hero.addEventListener("mousemove", function (e) {
-        var r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        stage.style.transform = "perspective(1200px) rotateY(" + (x * 4).toFixed(2) + "deg) rotateX(" + (-y * 3).toFixed(2) + "deg)";
-      });
-      hero.addEventListener("mouseleave", function () { stage.style.transform = ""; });
-      stage.addEventListener("animationend", function () { stage.style.animation = "none"; });
-    }
-    var bar = document.createElement("div"); bar.className = "scroll-prog"; bar.setAttribute("aria-hidden", "true"); document.body.appendChild(bar);
-    var tick = false;
-    addEventListener("scroll", function () { if (tick) return; tick = true; requestAnimationFrame(function () {
-      var h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = "scaleX(" + (h > 0 ? scrollY / h : 0) + ")"; tick = false; }); }, { passive: true });
+  function when(sel, margin, fn) { var els = document.querySelectorAll(sel); if (!els.length) return; if (calm || !("IntersectionObserver" in window)) { els.forEach(function (x) { fn(x, true); }); return; } var o = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { o.unobserve(x.target); fn(x.target); } }); }, { rootMargin: margin }); els.forEach(function (x) { o.observe(x); }); }
+  when(".jobs li", "0px 0px -34% 0px", function (li) { li.classList.add("done"); });
+  when(".lamp", "0px 0px -30% 0px", function (l) { l.classList.add("on"); });
+  when(".cal", "0px 0px -24% 0px", function (cal, now) { [].forEach.call(cal.children, function (d, i) { if (now) d.classList.add("on"); else setTimeout(function () { d.classList.add("on"); }, 90 * i); }); });
+  document.querySelectorAll(".who blockquote").forEach(function (q) { if (calm) return; q.innerHTML = q.textContent.split(" ").map(function (w, i) { return '<span style="transition-delay:' + i * 38 + 'ms">' + w.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span>"; }).join(" "); q.classList.add("wait"); });
+  when(".who blockquote", "0px 0px -30% 0px", function (q) { q.classList.remove("wait"); });
+
+  // Five bays: one is lit at a time. Pointing, tapping or tabbing moves the light; on a phone it follows the scroll.
+  var bays = [].slice.call(document.querySelectorAll(".bay"));
+  if (bays.length) {
+    var light = function (b) { bays.forEach(function (x) { var on = x === b; x.classList.toggle("on", on); x.querySelector("button").setAttribute("aria-expanded", on); }); };
+    bays.forEach(function (b) { b.addEventListener("click", function () { light(b); }); b.querySelector("button").addEventListener("focus", function () { light(b); }); b.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") light(b); }); });
+    if ("IntersectionObserver" in window && matchMedia("(max-width: 860px)").matches) { var bo = new IntersectionObserver(function (es) { es.forEach(function (x) { x.target.classList.toggle("on", x.isIntersecting); }); }, { rootMargin: "-28% 0px -28% 0px" }); bays.forEach(function (b) { bo.observe(b); }); }
   }
 
-  // Timeline line length: from the centre of the first dot to the centre of the last one.
-  var sizeTimelines = function () {
-    document.querySelectorAll(".timeline").forEach(function (tl) {
-      var st = tl.querySelectorAll(".tstep"); if (st.length < 2) return;
-      var a = st[0].getBoundingClientRect(), b = st[st.length - 1].getBoundingClientRect();
-      var len = matchMedia("(max-width:900px)").matches ? b.top - a.top : b.left - a.left;
-      tl.style.setProperty("--tl-len", Math.max(0, Math.round(len)) + "px");
-      var t = tl.getBoundingClientRect(); tl.style.setProperty("--tl-start", Math.round(a.top - t.top) + "px");
-    });
-  };
-  sizeTimelines(); addEventListener("resize", sizeTimelines); addEventListener("load", sizeTimelines);
-
-  // Timeline: steps light up as the line reaches them, then a highlight walks through them.
-  if (!calm && "IntersectionObserver" in window) document.querySelectorAll(".timeline").forEach(function (tl) {
-    var steps = [].slice.call(tl.querySelectorAll(".tstep")); if (!steps.length) return;
-    tl.classList.add("tl-anim");
-    var cur = -1, paused = false, timer = null;
-    var setCur = function (i) { steps.forEach(function (s, k) { s.classList.toggle("cur", k === i); }); cur = i; };
-    tl.addEventListener("mouseenter", function () { paused = true; setCur(-1); });
-    tl.addEventListener("mouseleave", function () { paused = false; });
-    var ob = new IntersectionObserver(function (es) {
-      if (!es[0].isIntersecting) return; ob.disconnect();
-      // One clock drives both the line and the dots: a dot fills the moment the line's head reaches its centre.
-      var fill = tl.querySelector(".fill"), dur = 2600, t0 = null, n = steps.length;
-      var ease = function (k) { return -(Math.cos(Math.PI * k) - 1) / 2; };
-      tl.classList.add("in", "js-fill"); steps[0].classList.add("lit"); setCur(0);
-      var frame = function (ts) {
-        if (!t0) t0 = ts;
-        var k = Math.min(1, (ts - t0) / dur), e = ease(k);
-        var len = parseFloat(getComputedStyle(tl).getPropertyValue("--tl-len")) || 0;
-        var vert = matchMedia("(max-width:900px)").matches;
-        fill.style.width = vert ? "2px" : (len * e) + "px"; fill.style.height = vert ? (len * e) + "px" : "2px";
-        for (var i = 1; i < n; i++) if (e >= i / (n - 1) - 0.002 && !steps[i].classList.contains("lit")) { steps[i].classList.add("lit"); setCur(i); }
-        if (k < 1) { requestAnimationFrame(frame); return; }
-        fill.style.width = ""; fill.style.height = ""; tl.classList.remove("js-fill");
-        setTimeout(function () {
-          tl.classList.add("done"); setCur(-1);
-          timer = setInterval(function () { if (!paused && !document.hidden) setCur((cur + 1) % steps.length); }, 2200);
-        }, 500);
-      };
-      requestAnimationFrame(frame);
-    }, { threshold: .4 });
-    ob.observe(tl);
-  });
-
-  // Reveal on scroll
-  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-  }, { threshold: .15 }) : null;
-  document.querySelectorAll(".reveal,.timeline:not(.tl-anim)").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
-
-  // Before / after slider
-  document.querySelectorAll(".ba").forEach(function (ba) {
-    var r = ba.querySelector("input[type=range]");
-    var ll = ba.querySelector(".ba-label.l"), lr = ba.querySelector(".ba-label.r"), last = 50;
-    function set() {
-      var v = +r.value; ba.style.setProperty("--pos", v + "%");
-      if (ll) ll.style.opacity = v < 14 ? 0 : 1; if (lr) lr.style.opacity = v > 86 ? 0 : 1;
-      // A tiny tap of vibration when the line crosses the middle or hits an edge (Android phones only).
-      if (ba.classList.contains("dragging") && navigator.vibrate && ((last - 50) * (v - 50) < 0 || ((v <= 2 || v >= 98) && last > 2 && last < 98))) navigator.vibrate(8);
-      last = v;
-    }
-    r.addEventListener("input", set); set();
-    var stopSweep = false;
-    var grab = function () { stopSweep = true; ba.classList.add("touched", "dragging"); };
-    var drop = function () { ba.classList.remove("dragging"); };
-    r.addEventListener("pointerdown", grab); r.addEventListener("touchstart", grab, { passive: true }); r.addEventListener("keydown", function () { stopSweep = true; ba.classList.add("touched"); });
-    addEventListener("pointerup", drop); addEventListener("touchend", drop); addEventListener("pointercancel", drop);
-    var calmBA = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var sweep = function () {
-      // One gentle demo sweep so people see it can be dragged: 50 -> 78 -> 22 -> 50.
-      var pts = [50, 78, 22, 50], seg = 700, t0 = null;
-      var ease = function (k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
-      var step = function (ts) {
-        if (stopSweep) return; if (!t0) t0 = ts;
-        var t = (ts - t0) / seg, i = Math.floor(t);
-        if (i >= pts.length - 1) { r.value = 50; set(); return; }
-        r.value = pts[i] + (pts[i + 1] - pts[i]) * ease(t - i); set(); requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    };
-    var go = function () {
-      ba.classList.add("live");
-      ba.querySelectorAll(".mess div").forEach(function (d, i) { d.style.transitionDelay = i * 140 + "ms"; });
-      ba.querySelectorAll(".after-grid .row").forEach(function (d, i) { d.style.transitionDelay = 300 + i * 110 + "ms"; });
-      if (!calmBA) setTimeout(sweep, 1400);
-      setTimeout(function () { ba.querySelectorAll(".mess div,.after-grid .row").forEach(function (d) { d.style.transitionDelay = ""; }); }, 2000);
-    };
-    if (calmBA || !("IntersectionObserver" in window)) { ba.classList.add("live"); }
-    else { var bo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { bo.disconnect(); go(); } }, { threshold: .45 }); bo.observe(ba); }
-  });
-
-  // Example tabs
-  document.querySelectorAll("[data-tabs]").forEach(function (box) {
-    var tabs = box.querySelectorAll(".tab"), panes = box.querySelectorAll(".ex");
-    tabs.forEach(function (t, i) {
-      t.addEventListener("click", function () {
-        tabs.forEach(function (x) { x.setAttribute("aria-selected", "false"); });
-        panes.forEach(function (p) { p.classList.remove("on"); });
-        t.setAttribute("aria-selected", "true"); panes[i].classList.add("on");
-      });
-    });
-  });
-
-  // Until real prices are set: show "fixed quote" instead of placeholders, hide the estimator.
-  if (!TARANMOS.pricesConfirmed) {
-    document.querySelectorAll(".plan .amt .ph").forEach(function (el) { el.parentNode.textContent = "Fixed quote"; });
-    document.querySelectorAll(".plan .from").forEach(function (el) { if (el.textContent.indexOf("from") > -1) el.textContent = "one-time setup, fixed in writing after a call"; });
-    document.querySelectorAll(".ticks .ph").forEach(function (el) { el.parentNode.textContent = "Online store with your products"; });
-    var e0 = document.getElementById("estimator"); if (e0) e0.style.display = "none";
-  }
-
-  // Estimator: maps what the seller ticks to a suggested package (no prices shown).
-  var est = TARANMOS.pricesConfirmed ? document.getElementById("estimator") : null;
+  // The order slip: ticks become lines on it and a suggested package. No prices are shown.
+  var est = document.getElementById("estimator");
   if (est) {
-    var out = document.getElementById("est-range"), list = document.getElementById("est-list"),
-        planEl = document.getElementById("est-plan"), usdEl = document.getElementById("est-usd");
-    function calc() {
-      var picked = {}, names = [];
-      est.querySelectorAll("input[type=checkbox]:checked").forEach(function (c) { picked[c.value] = true; names.push(c.dataset.label); });
-      var P = TARANMOS.plans;
-      var plan = !names.length ? null : picked.custom ? P.custom : (picked.big || picked.speed || picked.dashboard) ? P.growth : P.starter;
-      out.textContent = plan ? plan.name : "Pick what you need";
-      if (planEl) planEl.textContent = plan ? "Suggested package · " + plan.scope : "Suggested package";
-      if (usdEl) usdEl.textContent = plan ? "Priced on a 15-minute call." : "";
-      list.textContent = names.length ? names.join(" + ") : "Nothing selected yet";
-      var wa = document.getElementById("est-wa");
-      if (wa) {
-        var msg = "Hi Jusvin, I used the estimator on your site" + (plan ? " (" + plan.name + ")" : "") + ". I need: " + (names.join(", ") || "not sure yet") + ". My shop link is: ";
-        wa.href = "https://wa.me/" + TARANMOS.whatsapp + "?text=" + encodeURIComponent(msg);
-      }
-    }
+    var slip = est.querySelector(".slip"), list = document.getElementById("est-list"), first = true;
+    var calc = function () {
+      var picked = {}, names = []; est.querySelectorAll("input:checked").forEach(function (c) { picked[c.value] = true; names.push(c.getAttribute("data-label")); });
+      var P = TARANMOS.plans, plan = !names.length ? null : picked.custom ? P.custom : (picked.big || picked.speed || picked.dashboard) ? P.growth : P.starter;
+      list.textContent = ""; (names.length ? names : ["Nothing ticked yet"]).forEach(function (n) { var li = document.createElement("li"); li.textContent = n; list.appendChild(li); });
+      document.getElementById("est-plan").textContent = plan ? plan.scope : ""; document.getElementById("est-range").textContent = plan ? plan.name : "Tick a box"; document.getElementById("est-usd").textContent = plan ? "Suggested package, priced on a 15-minute call." : "";
+      document.getElementById("est-wa").href = "https://wa.me/" + TARANMOS.whatsapp + "?text=" + encodeURIComponent("Hi Jusvin, I filled in the order slip on your site" + (plan ? " (" + plan.name + ")" : "") + ". I need: " + (names.join(", ") || "not sure yet") + ". My shop link is: ");
+      if (!first && !calm) { slip.classList.remove("feed"); void slip.offsetWidth; slip.classList.add("feed"); } first = false;
+    };
     est.addEventListener("change", calc); calc();
   }
 
@@ -274,7 +152,7 @@ var TARANMOS = {
     form.appendChild(inp); form.appendChild(go);
     var foot = el("a", "chat-foot", "Prefer a person? Talk to Jusvin on WhatsApp"); foot.href = waLink(""); foot.target = "_blank"; foot.rel = "noopener";
     [head, list, sugg, form, foot].forEach(function (n) { panel.appendChild(n); });
-    document.body.appendChild(btn); document.body.appendChild(panel);
+    var look = el("link"); look.rel = "stylesheet"; look.href = new URL("chat.css", HERE).href; look.onload = function () { document.body.appendChild(btn); document.body.appendChild(panel); }; document.head.appendChild(look);
 
     function bubble(m) {
       var b = el("div", "chat-msg " + (m.role === "user" ? "me" : "bot"), m.content);
