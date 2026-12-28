@@ -29,7 +29,7 @@ var TARANMOS = {
   var w = Math.min(screen.width, innerWidth || screen.width);
   var device = w < 700 ? "mobile" : (w < 1100 ? "tablet" : "desktop");
   function track(event, label) {
-    if (!TARANMOS.supabaseUrl || !TARANMOS.supabaseKey || location.protocol.indexOf("http") !== 0 || location.pathname.indexOf("/dash") === 0) return;
+    if (!TARANMOS.supabaseUrl || !TARANMOS.supabaseKey || location.protocol.indexOf("http") !== 0 || location.pathname.indexOf("/dash") === 0 || /\.pages\.dev$/.test(location.hostname)) return;   // previews are not counted
     var body = { event: event, path: location.pathname.slice(0, 200), label: label ? String(label).slice(0, 80) : null,
       referrer: refHost, ref: refTag, device: device, session_id: sid,
       tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || "").slice(0, 60) || null,
