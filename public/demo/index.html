@@ -291,12 +291,12 @@ p{text-wrap:pretty}
 (function(){
 "use strict";
 var PRODUCTS=[
- {id:"ajrakh-dupatta",pic:"ajrakh",name:"Ajrakh dupatta",price:1290,desc:"Block-printed by hand on red cotton, 2.25 m long. No two come out exactly the same.",sizes:["One size"],tag:"Bestseller"},
- {id:"buti-kurta",pic:"buti",name:"Buti-print kurta",price:1850,desc:"Small white flowers on hot pink cotton. Straight fit, side slits, pockets.",sizes:["S","M","L","XL"]},
- {id:"jaal-stole",pic:"jaal",name:"Jaal-print stole",price:990,desc:"A net of violet flowers and green leaves. Soft mulmul, light enough for May.",sizes:["One size"],tag:"New"},
- {id:"leheriya-saree",pic:"leher",name:"Leheriya saree",price:4800,desc:"Waves of red, pink, violet and green on cotton. Comes with an unstitched blouse piece.",sizes:["One size"]},
- {id:"dabu-shirt",pic:"dabu",name:"Dabu cotton shirt",price:1690,desc:"Printed with a mud paste, then dyed violet, so the pattern stays pale. Relaxed fit.",sizes:["S","M","L","XL"]},
- {id:"chikan-kurta",pic:"chikan",name:"Chikankari kurta",price:2450,desc:"White thread on green mulmul, embroidered by hand. Each piece takes about four days.",sizes:["S","M","L","XL"]}
+ {id:"ajrakh-dupatta",pic:"ajrakh",name:"Ajrakh dupatta",price:1290,desc:"Block-printed by hand on indigo cotton, 2.25 m long. No two come out exactly the same.",sizes:["One size"],tag:"Bestseller"},
+ {id:"buti-kurta",pic:"buti",name:"Buti-print kurta",price:1850,desc:"Small white flowers on marigold cotton. Straight fit, side slits, pockets.",sizes:["S","M","L","XL"]},
+ {id:"jaal-stole",pic:"jaal",name:"Jaal-print stole",price:990,desc:"A net of indigo vines and marigold flowers. Soft mulmul, light enough for May.",sizes:["One size"],tag:"New"},
+ {id:"leheriya-saree",pic:"leher",name:"Leheriya saree",price:4800,desc:"Waves of indigo, marigold and cream on cotton. Comes with an unstitched blouse piece.",sizes:["One size"]},
+ {id:"dabu-shirt",pic:"dabu",name:"Dabu cotton shirt",price:1690,desc:"Printed with a mud paste, then dyed indigo, so the pattern stays pale. Relaxed fit.",sizes:["S","M","L","XL"]},
+ {id:"chikan-kurta",pic:"chikan",name:"Chikankari kurta",price:2450,desc:"White thread on deep indigo mulmul, embroidered by hand. Each piece takes about four days.",sizes:["S","M","L","XL"]}
 ];
 var CUR={INR:{s:"₹",r:1,d:0},USD:{s:"$",r:85,d:2},GBP:{s:"£",r:107,d:2},EUR:{s:"€",r:92,d:2},AED:{s:"AED ",r:23,d:0},CAD:{s:"C$",r:61,d:2}};
 var COUNTRIES={IN:{n:"India",c:"INR",ship:79,free:1499,days:"3 to 5 days"},GB:{n:"United Kingdom",s:"the UK",c:"GBP",ship:1450,days:"7 to 10 days"},US:{n:"United States",s:"the USA",c:"USD",ship:1650,days:"8 to 12 days"},CA:{n:"Canada",c:"CAD",ship:1650,days:"8 to 12 days"},AE:{n:"UAE",s:"the UAE",c:"AED",ship:950,days:"5 to 7 days"},DE:{n:"Germany",c:"EUR",ship:1500,days:"7 to 10 days"}};
@@ -387,7 +387,7 @@ function pcard(p){
   return '<div class="pc"><a href="#/p/'+p.id+'" class="sw" data-pic="'+p.pic+'" tabindex="-1" aria-hidden="true">'+pic(p)+(p.tag?'<span class="tag">'+p.tag+'</span>':'')+'</a><a class="nm" href="#/p/'+p.id+'">'+esc(p.name)+'</a><span class="cost">'+money(p.price,S.cur)+' <span>'+(S.country==="IN"?(p.price>=COUNTRIES.IN.free?"with free delivery":"plus ₹79 delivery"):"ships to "+esc(place(S.country)))+'</span></span><button class="quick" data-add="'+p.id+'" aria-label="Add '+esc(p.name)+' to the cart">Add</button></div>';
 }
 function aHome(){
-  var hero='<section class="hero"><div><h1>Printed and stitched by hand. Sent anywhere.</h1><p>Six pieces from small workshops. See the price in your own currency, know the delivery cost before you pay, and get every update on WhatsApp.</p><button class="btn" id="shopnow">Shop the six pieces</button></div><img src="goods/hero.webp" width="1260" height="840" alt="Three stacks of folded cloth: red with dark star flowers, white with a net of violet flowers, and hot pink with small white flowers."></section>';
+  var hero='<section class="hero"><div><h1>Printed and stitched by hand. Sent anywhere.</h1><p>Six pieces from small workshops. See the price in your own currency, know the delivery cost before you pay, and get every update on WhatsApp.</p><button class="btn" id="shopnow">Shop the six pieces</button></div><img src="goods/hero.webp" width="1260" height="840" alt="Three stacks of folded cloth: indigo with white star flowers, cream with a net of indigo vines, and marigold with small white flowers."></section>';
   var trust='<div class="trust"><div><b>Real prices</b>In INR, USD, GBP, EUR, AED or CAD</div><div><b>Delivery in the cart</b>Never “DM us for a quote”</div><div><b>Secure checkout</b>UPI and international cards</div><div><b>WhatsApp updates</b>Confirmed, packed, shipped, delivered</div></div>';
   return aHead()+'<main class="wrap">'+hero+'<div class="sec-h" id="shop"><h2>New this week</h2><span class="muted">6 pieces</span></div><div class="grid">'+PRODUCTS.map(pcard).join("")+'</div>'+trust+'</main>'+aFoot();
 }

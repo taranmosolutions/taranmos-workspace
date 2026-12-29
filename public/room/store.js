@@ -6,7 +6,7 @@
   /* ---------- the order: the visitor may pick the cloth ---------- */
   var CLOTH = { ajrakh: { n: "Ajrakh dupatta", p: 1290, from: 12, shelf: "B2", x: .865 }, buti: { n: "Buti-print kurta", p: 1850, from: 7, shelf: "B3", x: 1.257 }, jaal: { n: "Jaal-print stole", p: 990, from: 4, shelf: "C1", x: 1.649 } }, WORDS = { 12: "Twelve", 11: "eleven", 7: "Seven", 6: "six", 4: "Four", 3: "three" }, pick = "ajrakh";
   function choose(k) {
-    pick = k; var c = CLOTH[k]; put("item", c.n); put("price", "₹" + c.p.toLocaleString("en-IN")); put("had", WORDS[c.from]); put("left", WORDS[c.from - 1]); put("from", c.from); put("to", c.from - 1); put("shelf", c.shelf); all(".cloth").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-cloth") === k)); }); if (story) story.wake();
+    pick = k; var c = CLOTH[k]; put("item", c.n); put("price", "₹" + c.p.toLocaleString("en-IN")); put("had", WORDS[c.from]); put("left", WORDS[c.from - 1]); put("from", c.from); put("after", c.from - 1); put("shelf", c.shelf); all(".cloth").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-cloth") === k)); }); if (story) story.wake();
   }
 
   /* ---------- lamps and glows ---------- */

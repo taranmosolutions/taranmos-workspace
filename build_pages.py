@@ -156,7 +156,7 @@ HOME = f"""
     <canvas data-room="ROOT__room/" aria-hidden="true"></canvas>
     <div class="pin" aria-hidden="true"><p><b>12</b><span class="a">on the shelf</span><span class="b">left, one kept for Riya</span></p></div>
     {bubble("up", "Order paid", '<span data-price>₹1,290</span> by UPI, Riya in Pune')}
-    {bubble("left", '<span data-from>12</span> in stock, now <span data-to>11</span>', "<span data-item>Ajrakh dupatta</span>")}
+    {bubble("left", '<span data-from>12</span> in stock, now <span data-after>11</span>', "<span data-item>Ajrakh dupatta</span>")}
     {bubble("upl", "Label printed", "Riya, Pune 411001")}
     {bubble("down", "WhatsApp sent", "“Hi Riya, thank you<br>for your order.”")}
     {run(["Paid", "Counted", "Labelled", "Customer told"], "Nobody typed anything.")}
@@ -290,7 +290,7 @@ FACTORY = f"""
     <picture class="poster"><source media="(max-width: 860px)" srcset="ROOT__room/factory/still-0-s.webp"><img src="ROOT__room/factory/still-0.webp" width="1420" height="1000" fetchpriority="high" alt="A factory's store room in 3D: a rack with 24 bins of bearings, bolts and nuts, and a table with an open paper register, a phone and a label printer."></picture>
     <canvas data-room="ROOT__room/factory/" aria-hidden="true"></canvas>
     <div class="pin" aria-hidden="true"><p><b>500</b><span class="a">in bin B2</span><span class="b">left in bin B2</span></p></div>
-    {'<div class="pin each" aria-hidden="true"><p><b></b></p></div>' * 8}
+    {'<div class="pin each odd" aria-hidden="true"><p><b></b></p></div><div class="pin each" aria-hidden="true"><p><b></b></p></div>' * 4}
     {bubble("down", "500 in the register", "Written by hand")}
     {bubble("left", "410 in bin B2", "Counted on the rack")}
     {bubble("left", "A label on every bin", "This is where we start")}

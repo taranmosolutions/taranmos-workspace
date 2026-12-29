@@ -14,7 +14,7 @@
   function times(c, k) { return [c[0] * k, c[1] * k, c[2] * k]; }
   function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); }
   function lin(h, k) { return rgb(h).map(function (c) { return (c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4)) * k; }); }
-  function put(name, value) { all("[data-" + name + "]").forEach(function (e) { e.textContent = value; }); }
+  function put(name, value) { all("span[data-" + name + "]").forEach(function (e) { e.textContent = value; }); }
   function hour(m) { return ((Math.floor(m / 60) + 11) % 12 + 1) + ":" + ("0" + Math.floor(m) % 60).slice(-2); }
 
   /* A world is an object with
