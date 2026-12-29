@@ -42,7 +42,7 @@ def wa(text): return "https://wa.me/" + WHATSAPP + "?text=" + quote(_html.unesca
 
 # Runs before the first paint: which mode this page wears, and whether a shutter has to open.
 EARLY = """(function(d,m){d.classList.add("js");try{if(d.hasAttribute("data-both")){if(localStorage.getItem("side")==="factory")d.setAttribute("data-mode","factory")}else if(d.hasAttribute("data-home"))localStorage.setItem("side",d.getAttribute("data-mode"));m=sessionStorage.getItem("shutter");if(m){sessionStorage.removeItem("shutter");d.classList.add("arriving")}}catch(e){}})(document.documentElement)"""
-def page(path, title, desc, body, active="", noindex=False, ld=None, head="", tail="", mode="store", both=False, image="og.png", image_alt="A small store's back room in 3D: a rack of block-print cloth, a packing table with a laptop and a label printer. You built the brand. We build the system it runs on. TARANMOS."):
+def page(path, title, desc, body, active="", noindex=False, ld=None, head="", tail="", mode="store", both=False, image="og.jpg", image_alt="A small store's back room in 3D: a rack of block-print cloth, a packing table with a laptop and a label printer. You built the brand. We build the system it runs on. TARANMOS."):
     root = "../" * (path.count("/") + 1) if path else ""
     canon = (path + "/") if path else ""
     robots = '<meta name="robots" content="noindex, follow">\n' if noindex else ""
@@ -542,7 +542,7 @@ ORG = {
   "name": "TARANMOS SOLUTIONS",
   "url": SITE,
   "logo": SITE + "brand/taranmos-icon-512.png",
-  "image": SITE + "og.png",
+  "image": SITE + "og.jpg",
   "description": "Founder-led team in Delhi, India building online stores, WhatsApp order updates, order and inventory tools, dashboards and custom tools for sellers in India and worldwide.",
   "email": "contact@taranmos.com",
   "address": {"@type": "PostalAddress", "addressLocality": "Delhi", "addressCountry": "IN"},
@@ -567,7 +567,7 @@ assert min(len(faq_data(x)["mainEntity"]) for x in (HOME, FACTORY)) >= 5, "FAQ m
 
 def player(root, side, v): return "".join(f'<script src="{root}room/{f}.js?v={v}" defer></script>\n' for f in ("screens", "night", "story", side))
 page("", "Automations and websites for small online stores · TARANMOS", "You built the brand. We build the system it runs on: orders paid, stock counted, labels printed and customers messaged by themselves. Fixed price, live in 21 days.", HOME, ld=[ORG, WEBSITE, faq_data(HOME)], tail=player("", "store", ROOM_V))
-page("for-factories", "Barcode stock system for factory store rooms · TARANMOS", "Register says 500, rack says 410. A label on every bin and a scan on any phone keep one correct count. One store room running in 7 working days.", FACTORY, ld=[ORG, faq_data(FACTORY)], mode="factory", tail=player("../", "factory", HALL_V), image="og-factory.png", image_alt="A factory's store room in 3D: a rack with 24 labelled bins. Register says 500. Rack says 410. TARANMOS.")
+page("for-factories", "Barcode stock system for factory store rooms · TARANMOS", "Register says 500, rack says 410. A label on every bin and a scan on any phone keep one correct count. One store room running in 7 working days.", FACTORY, ld=[ORG, faq_data(FACTORY)], mode="factory", tail=player("../", "factory", HALL_V), image="og-factory.jpg", image_alt="A factory's store room in 3D: a rack with 24 labelled bins. Register says 500. Rack says 410. TARANMOS.")
 page("services", "Online store, WhatsApp automation and dashboards · TARANMOS", "Online store, WhatsApp order automation, orders and inventory, business dashboards and custom tools for sellers in India and worldwide.", SERVICES, "services")
 page("work", "Work: a stock system in daily use, and a demo store · TARANMOS", "A barcode stock system used every day at a parts manufacturer, and a demo textile store where you can place a test order and send the WhatsApp updates.", WORK, "work", both=True)
 page("about", "About · Founder-led team in Delhi, India · TARANMOS", "A four-person, founder-led team based in Delhi, India, building online stores and WhatsApp order systems for sellers worldwide.", ABOUT, "about", both=True)
