@@ -143,7 +143,7 @@ def stop(i, t, body, wide=False, cls=""): # one step of the story and its time o
     return f'<div class="stop{" wide" if wide else ""}{cls}" id="s{i}"><div class="say">' + (f'<p class="t">{t}</p>' if t else "") + body + "</div></div>"
 def bubble(side, b, words): return f'<div class="bub {side}" data-side="{side}" aria-hidden="true"><p><b>{b}</b><span>{words}</span></p></div>'
 def run(words, end): return '<ol class="run">' + "".join(f"<li>{w}</li>" for w in words) + f'<li class="end">{end}</li></ol>'
-def log(rows): return '<ol class="log">' + "".join(f'<li{" class=yours" if who in ("you", "storekeeper") else ""}><time>{t}</time><b>{j}</b><span class="by">{who}</span></li>' for t, j, who in rows) + "</ol>"
+def log(rows): return '<ol class="log">' + "".join(f'<li{" class=yours" if who in ("you", "storekeeper") else ""}><time>{t}</time><b>{j}</b><span class="did">{who}</span></li>' for t, j, who in rows) + "</ol>"
 def makes(side, rows): return '<div class="makes">' + "".join(f'<article id="{k}"><img src="ROOT__room/{side}view-{k}.webp" width="1200" height="{800 if i < 2 else 900}" loading="lazy" alt="{alt}"><h3>{n}</h3><p>{d}</p></article>' for i, (k, n, d, alt) in enumerate(rows)) + "</div>"
 def packs(rows): return '<div class="packs">' + "".join(f'<div><h3>{n}</h3><p class="for">{f}</p><ul class="ticks">' + "".join(f"<li>{x}</li>" for x in xs) + f'</ul><a class="ask" data-wa="{w}">{ask} {arrow()}</a></div>' for n, f, xs, w, ask in rows) + "</div>"
 def faq(rows): return "\n".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in rows)
