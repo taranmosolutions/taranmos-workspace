@@ -46,6 +46,8 @@
   var COPY_V = HEAD + "out vec2 u;void main(){u=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(u*2.-1.,0.,1.);}";
   var COPY_F = HEAD + "in vec2 u;uniform sampler2D uAt;uniform float uGrey;out vec4 o;void main(){o=texture(uAt,u);if(uGrey>0.)o=o.rrrr;}";
   var MIX_F = HEAD + "in vec2 u;uniform sampler2D uAt;uniform vec3 uC[8];out vec4 o;void main(){vec3 s=vec3(0.);for(int i=0;i<8;i++){vec2 q=(vec2(float(i%4),float(i/4))+clamp(u,vec2(.004,.008),vec2(.996,.992)))/vec2(4.,2.);vec3 c=texture(uAt,q).rgb;s+=c*c*uC[i];}o=vec4(sqrt(clamp(s/6.,0.,1.)),1.);}";
+  // Close-ups fade out on every side: the finished picture is multiplied by this. On a phone only the top and the bottom fade
+  var EDGE_F = HEAD + "in vec2 u;uniform vec4 uF;uniform vec2 uK;out vec4 o;void main(){vec2 p=vec2(u.x,1.-u.y);float m;if(uK.y>.5)m=smoothstep(uF.x,uF.y,p.y)*(1.-smoothstep(uF.z,uF.w,p.y));else{vec2 q=pow(abs(p-uF.xy)/uF.zw,vec2(3.));m=1.-smoothstep(.50,1.,pow(q.x+q.y,1./3.));}o=vec4(mix(1.,m,uK.x));}";
   var DUST_V = HEAD + "layout(location=0)in vec4 aP;uniform mat4 uV;uniform float uTime,uPt,uGate;uniform vec3 uSun;out float a;void main(){vec3 p=aP.xyz;p.x+=.05*sin(uTime*.31+aP.w*9.);p.y+=.05*sin(uTime*.23+aP.w*17.);p.z=mod(p.z-uTime*.012*(.5+fract(aP.w*3.)),2.3);float k=(p.x-.03)/uSun.x,z=p.z-uSun.z*k,y=p.y-uSun.y*k;a=smoothstep(uGate,uGate-.08,z)*step(.5,y)*step(y,2.5)*(.35+.65*fract(aP.w*7.));gl_Position=uV*vec4(p,1.);gl_PointSize=max(1.,uPt*(.6+fract(aP.w*5.))/gl_Position.w);}";
   var DUST_F = HEAD + "in float a;uniform float uK;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;o=vec4(vec3(1.,.96,.97)*max(1.-d,0.)*a*uK,0.);}";
 
@@ -148,13 +150,13 @@
 
     /* ---------- drawing ---------- */
     function draw(s) {
-      if (dead || !W) return; var C = s.lights, order = ["fill", "moon", "phone", "laptop", "strips", "tube", "sun", "sky"], uc = new Float32Array(24), ue = new Float32Array(24), sm = (s.shelves[0] + s.shelves[1] + s.shelves[2] + s.shelves[3]) / 4; order.forEach(function (n, i) { var c = C[n], k = scale.light[n], e = scale.pano[n]; for (var j = 0; j < 3; j++) { uc[i * 3 + j] = c[j] * k; ue[i * 3 + j] = c[j] * e * (n === "strips" ? sm : n === "sun" || n === "sky" ? s.open : 1); } });
+      if (dead || !W) return; var C = s.lights, open_ = 1 + .3 * (s.edge ? s.edge.k : 0), order = ["fill", "moon", "phone", "laptop", "strips", "tube", "sun", "sky"], uc = new Float32Array(24), ue = new Float32Array(24), sm = (s.shelves[0] + s.shelves[1] + s.shelves[2] + s.shelves[3]) / 4; order.forEach(function (n, i) { var c = C[n], k = scale.light[n] * open_, e = scale.pano[n] * open_; for (var j = 0; j < 3; j++) { uc[i * 3 + j] = c[j] * k; ue[i * 3 + j] = c[j] * e * (n === "strips" ? sm : n === "sun" || n === "sky" ? s.open : 1); } });
       s.wall = light(things.wall, uc); if (things.page) s.page = light(things.page, uc); ["phone", "laptop", "calendar"].forEach(function (k) { if (dyn[k]) dyn[k].set(s[k]); });
       gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, envT.f); gl.viewport(0, 0, 256, 128); gl.useProgram(P.mix.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, pano); gl.uniform1i(P.mix.u.uAt, 0); gl.uniform3fv(P.mix.u.uC, ue); gl.bindVertexArray(P.none); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindTexture(gl.TEXTURE_2D, envT); gl.generateMipmap(gl.TEXTURE_2D);
       // camera
       eye = s.eye; view = look(s.eye, s.at); proj = lens(s.fov, W / H, .08, 40, s.shift[0], s.shift[1]); VP = mul(proj, view); gl.enable(gl.DEPTH_TEST);
       if (mirror) { gl.bindFramebuffer(gl.FRAMEBUFFER, mirror.f); gl.viewport(0, 0, mirror.w, mirror.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); room(s, uc, -1); bright(s, -1); gl.bindTexture(gl.TEXTURE_2D, mirror.t); gl.generateMipmap(gl.TEXTURE_2D); }
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); room(s, uc, 1); bright(s, 1); air(s);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); room(s, uc, 1); bright(s, 1); air(s); if (s.edge && s.edge.k > 0) { gl.enable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ZERO, gl.SRC_ALPHA); gl.useProgram(P.edge.p); gl.uniform4fv(P.edge.u.uF, s.edge.f); gl.uniform2f(P.edge.u.uK, s.edge.k, s.edge.slim ? 1 : 0); gl.bindVertexArray(P.none); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); }
     }
     function room(s, uc, mir) {
       var u = P.room.u; gl.useProgram(P.room.p); gl.uniformMatrix4fv(u.uV, false, VP); gl.uniformMatrix4fv(u.uM, false, ONE); gl.uniform1f(u.uMir, mir); gl.uniform3fv(u.uC, uc); gl.uniform4fv(u.uS, s.shelves); gl.uniform3fv(u.uEye, s.eye); gl.uniform3fv(u.uSun, meta.sun); gl.uniform1f(u.uGate, s.gate); gl.uniform1f(u.uTop, 9); gl.uniform1f(u.uRef, mirror ? 1 : 0); gl.uniform2f(u.uPx, 1 / canvas.width, 1 / canvas.height); gl.uniform1f(u.uMine, 0); gl.uniform4f(u.uMelt, meta.screens.clock[0], meta.screens.clock[2], .19, mir > 0 && s.melt ? 1 : 0);
@@ -199,11 +201,11 @@
     // Where a point of the room lands on the page, in CSS pixels
     function spot(p) { var x = VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12], y = VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13], w = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15]; return [(x / w * .5 + .5) * W, (.5 - y / w * .5) * H, w]; }
 
-    P.room = program(ROOM_V, ROOM_F); P.flat = program(FLAT_V, FLAT_F); P.copy = program(COPY_V, COPY_F); P.mix = program(COPY_V, MIX_F); P.dust = program(DUST_V, DUST_F); P.none = gl.createVertexArray();
+    P.room = program(ROOM_V, ROOM_F); P.flat = program(FLAT_V, FLAT_F); P.copy = program(COPY_V, COPY_F); P.mix = program(COPY_V, MIX_F); P.dust = program(DUST_V, DUST_F); P.edge = program(COPY_V, EDGE_F); P.none = gl.createVertexArray();
     var set = small ? "s/" : "", lampNames = ["fill", "moon", "phone", "laptop", "strips", "tube", "sun", "sky"];
     return Promise.all([bytes("room.bin"), image(set + "tiles.webp"), image("prints.webp"), image("around.webp"), fetch(base + "scale.json").then(function (r) { return r.json(); }), look_.paper ? image(look_.paper) : null].concat(lampNames.map(function (n) { return image(set + n + ".webp"); }))).then(function (r) {
       var lit = r.slice(6); scale = r[4];
-      return steps([function () { var g = open(r[0]); rooms = solid(g.v, g.i); }].concat(["room", "flat", "copy", "mix", "dust"].map(function (n) { return function () { return ready(P[n]); }; }), [
+      return steps([function () { var g = open(r[0]); rooms = solid(g.v, g.i); }].concat(["room", "flat", "copy", "mix", "dust", "edge"].map(function (n) { return function () { return ready(P[n]); }; }), [
         function () { return sheetTiles(r[1]); }, function () { atlas = picture(r[2], true, true); }, function () { pano = picture(r[3], false, false); },
         function () { return lamps(lit.slice(0, 4)); }, function () { return lamps(lit.slice(4, 7)); }, function () { return lamps(lit.slice(7)); }, furnish,
         function () { things.wall = reading(meta.spots.calendar, lit); if (r[5]) { paper = picture(r[5], false, true); things.page = reading(meta.spots.register, lit); } r.forEach(function (b) { if (b && b.close) b.close(); }); }

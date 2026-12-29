@@ -85,7 +85,7 @@ var TARANMOS = {
   function bar() {
     due = false; if (!hdr) return; var y = scrollY, inStory = !!story && story.getBoundingClientRect().bottom > hdr.offsetHeight / 2;
     if (Math.abs(y - lastY) > 6) { hdr.classList.toggle("away", y > lastY && y > 300 && !inStory && !hdr.classList.contains("menu-open")); lastY = y; }
-    hdr.classList.toggle("over", y > 8);
+    hdr.classList.toggle("clear", inStory);   // the room has the page's own colour, so the bar needs none
     if (fl) fl.classList.toggle("tuck", !!story && (innerWidth > 860 ? inStory : y < innerHeight * .6));
   }
   addEventListener("scroll", function () { if (!due) { due = true; requestAnimationFrame(bar); } }, { passive: true }); addEventListener("resize", bar); bar();

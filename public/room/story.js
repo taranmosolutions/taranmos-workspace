@@ -56,11 +56,12 @@
     var was = {}, DAY = [248, 244, 236], NIGHT = [14, 19, 48];   // cream paper, and the brand's deep indigo
     function css(n, v) { if (was[n] !== v) { was[n] = v; story.style.setProperty(n, v); } }
     function page(d) { d = Math.round(d * 40) / 40; if (was.dark === d) return; was.dark = d; root.style.setProperty("--page", "rgb(" + mix3(DAY, NIGHT, d).map(Math.round).join(",") + ")"); root.classList.toggle("night", d > .5); }
+    function edge(r) { // a close-up fades out into the page on every side, so it never looks like a box
+      var i = Math.min(last_, Math.floor(r)), k = r - i, a = world.stops[i], b = world.stops[Math.min(last_, i + 1)], near = a.wide && b.wide ? 0 : a.wide ? soft(k, .10, .55) : b.wide ? 1 - soft(k, .35, .80) : 1, col = clamp(Math.max(20, Math.min(92, W * .056)) / W + .4);
+      return narrow.matches ? { k: near, slim: true, f: [62 / H, 108 / H, .80, 1] } : { k: near, f: [(col + 1) / 2, .5 + 38 / H, (1 - col) / 2, .5 - 38 / H] };
+    }
     function around(r) {
-      var i = Math.min(last_, Math.floor(r)), k = r - i, S = world.stops, a = S[i], b = S[Math.min(last_, i + 1)];
       page(world.dark ? world.dark(r) : 0);
-      // beside the words a close-up fades out into the page
-      var near = +(a.wide && b.wide ? 0 : a.wide ? soft(k, .10, .55) : b.wide ? 1 - soft(k, .35, .80) : 1).toFixed(2); css("--near", near); if (was.near !== near > 0) { was.near = near > 0; stage.classList.toggle("near", near > 0); }
       var n = Math.min(last_, Math.round(r)); if (was.i !== n) { was.i = n; story.classList.toggle("begun", n > 0); if (stills) still(n); }
       says.forEach(function (e, j) { // each block of words fades out before it reaches the top bar
         if (narrow.matches) { if (was["w" + j] !== 1) { was["w" + j] = 1; e.style.opacity = e.style.visibility = ""; } return; }
@@ -91,7 +92,7 @@
       if (dt > .25) return; count++; slow += dt > .030 ? 1 : dt > .021 ? .5 : 0; if (count < 40) return; if (slow > 18 && level < 4) { level++; fit(true); } count = slow = 0;
     }
     function fit(force) {
-      var box = atEnd ? end : stage, w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; var cap = [small ? 2 : 1.75, 1.5, 1.25, 1, .8][level], d = Math.min(devicePixelRatio || 1, cap), sh = !small && level < 1; if (w * h * d * d > 5.2e6) d = Math.sqrt(5.2e6 / (w * h)); if (!force && w === W && h === H && d === dpr) return; W = w; H = h; dpr = d; if (player) { player.size(w, h, d, sh); wake(); }
+      var box = atEnd ? end : stage, w = canvas.clientWidth || box.clientWidth, h = canvas.clientHeight || box.clientHeight; if (!w || !h) return; var cap = [small ? 2 : 1.75, 1.5, 1.25, 1, .8][level], d = Math.min(devicePixelRatio || 1, cap), sh = !small && level < 1; if (w * h * d * d > 5.2e6) d = Math.sqrt(5.2e6 / (w * h)); if (!force && w === W && h === H && d === dpr) return; W = w; H = h; dpr = d; if (player) { player.size(w, h, d, sh); wake(); }
     }
     function frame(now) {
       raf = 0; var dt = last ? (now - last) / 1000 : .016; if (last) pace(dt); last = now; dt = Math.min(.05, dt); mx += (gx - mx) * (1 - Math.exp(-dt * 4)); my += (gy - my) * (1 - Math.exp(-dt * 4)); var busy = Math.abs(gx - mx) + Math.abs(gy - my) > .002;
@@ -101,7 +102,7 @@
     function lean(s, far) { // the room turns a little with the pointer
       if (!mouse) return; var f = [s.at[0] - s.eye[0], s.at[1] - s.eye[1], s.at[2] - s.eye[2]], l = Math.hypot(f[0], f[1], f[2]), rx = f[1] / Math.hypot(f[0], f[1]), ry = -f[0] / Math.hypot(f[0], f[1]), k = l * far; s.eye = [s.eye[0] + rx * mx * k, s.eye[1] + ry * mx * k, s.eye[2] + my * k * .6];
     }
-    function paint(r, time) { var t = pause(r), s = scene(r, t, W, H, time); lean(s, world.stops[Math.round(t)].wide ? .075 : .05); player.draw(s); around(r); tags(r); }
+    function paint(r, time) { var t = pause(r), s = scene(r, t, W, H, time); lean(s, world.stops[Math.round(t)].wide ? .075 : .05); s.edge = edge(r); player.draw(s); around(r); tags(r); }
 
     /* ---------- at the end of the page the same room shows the visitor's own hour ---------- */
     function ending(time) {
