@@ -1,7 +1,7 @@
 """Makes every page except /dash/, /demo/ and /factory/. Run: python3 build_pages.py public
 
 The site has two modes. Store pages speak to online sellers, /for-factories/ speaks to factories, and a few pages (work, about, legal) belong to both:
-those carry both menus and wear the mode the visitor chose last. What each colour means is written at the top of public/styles.css."""
+those carry both menus and wear the side the visitor chose last. The colours are the brand's own; see the top of public/styles.css."""
 import os, sys, json, re, html as _html
 from urllib.parse import quote
 OUT = sys.argv[1]
@@ -33,7 +33,7 @@ SOCIAL = (
 
 def logo(root, first=False):
     # The mark is written into the page once; the footer points back at it.
-    art = (f'<symbol id="logo" viewBox="0 0 331 64"><path d="M13 15 30 32 13 49M31 15 48 32 31 49" fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path d="{LOGO[0]}" fill="currentColor"/><path d="{LOGO[1]}" fill="currentColor" opacity=".72"/></symbol>') if first else ""
+    art = (f'<symbol id="logo" viewBox="0 0 331 64"><path d="M13 15 30 32 13 49" fill="none" style="stroke:var(--a)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 15 48 32 31 49" fill="none" stroke="#E8891C" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path d="{LOGO[0]}" style="fill:var(--a)"/><path d="{LOGO[1]}" style="fill:var(--b)"/></symbol>') if first else ""
     return f'<a class="logo" href="{root}index.html" aria-label="TARANMOS SOLUTIONS, home"><svg width="186" height="36" viewBox="0 0 331 64" aria-hidden="true">{art}<use href="#logo"/></svg></a>'
 
 # WhatsApp links are written into the pages, so they work before site.js has loaded and without it. One number, kept in site.js.
@@ -42,11 +42,7 @@ def wa(text): return "https://wa.me/" + WHATSAPP + "?text=" + quote(_html.unesca
 
 # Runs before the first paint: which mode this page wears, and whether a shutter has to open.
 EARLY = """(function(d,m){d.classList.add("js");try{if(d.hasAttribute("data-both")){if(localStorage.getItem("side")==="factory")d.setAttribute("data-mode","factory")}else if(d.hasAttribute("data-home"))localStorage.setItem("side",d.getAttribute("data-mode"));m=sessionStorage.getItem("shutter");if(m){sessionStorage.removeItem("shutter");d.classList.add("arriving")}}catch(e){}})(document.documentElement)"""
-THEME = {"pink": "#FF2E88", "green": "#12B85F", "violet": "#6A1FD8", "red": "#E3112C", "pale": "#FFC2DC", "ink": "#2A0620"}   # the browser's own bar, on phones
-LEGEND = [("pink", "In", "An order or a delivery arrives."), ("violet", "Counted", "The number changes."), ("red", "Out", "Goods leave."), ("green", "Told", "Somebody gets the message."), ("ink", "By hand", "The part people still do.")]
-def legend(): return '<ul class="legend" aria-label="What the colours on this site mean">' + "".join(f'<li data-c="{c}"><b>{w}</b> {t}</li>' for c, w, t in LEGEND) + "</ul>"
-
-def page(path, title, desc, body, active="", noindex=False, ld=None, c="pink", head="", tail="", mode="store", both=False, image="og.png", image_alt="A small store's back room at night, lit by one phone. The night shift for your online store. TARANMOS."):
+def page(path, title, desc, body, active="", noindex=False, ld=None, head="", tail="", mode="store", both=False, image="og.png", image_alt="A small store's back room in 3D: a rack of block-print cloth, a packing table with a laptop and a label printer. You built the brand. We build the system it runs on. TARANMOS."):
     root = "../" * (path.count("/") + 1) if path else ""
     canon = (path + "/") if path else ""
     robots = '<meta name="robots" content="noindex, follow">\n' if noindex else ""
@@ -87,7 +83,7 @@ def page(path, title, desc, body, active="", noindex=False, ld=None, c="pink", h
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="https://taranmos.com/{image}">
-<meta name="theme-color" content="{THEME[c]}">
+<meta name="theme-color" content="#F8F4EC">
 {ld}<link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="icon" href="{root}brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{root}brand/apple-touch-icon.png">
@@ -98,7 +94,7 @@ def page(path, title, desc, body, active="", noindex=False, ld=None, c="pink", h
 <body>
 <a class="sr" href="#main">Skip to content</a>
 <div class="shutter" data-to="{mode}" aria-hidden="true"><b>{mode.title()}</b></div>
-<header class="site" data-c="{c}">
+<header class="site">
   {logo(root, True)}
   <nav class="modes" aria-label="Two sides of this site"><a href="{root or './'}" data-to="store"{here("store")}>Store</a><a href="{hall if path != 'for-factories' else './'}" data-to="factory"{here("factory")}>Factory</a></nav>
   <nav class="top" aria-label="Main">
@@ -114,8 +110,7 @@ def page(path, title, desc, body, active="", noindex=False, ld=None, c="pink", h
 <main id="main">
 {body}
 </main>
-<footer class="site" data-c="ink">
-  {legend()}
+<footer class="site">
   <div class="cols">
     <div class="f-brand">{logo(root)}<p>Automations and websites for small online stores, and stock systems for small factories. Founder-led, from Delhi, for owners in India and worldwide.</p></div>
     <div><b class="f-h">Company</b><ul>{company}</ul></div>
@@ -138,84 +133,86 @@ def page(path, title, desc, body, active="", noindex=False, ld=None, c="pink", h
 def arrow(): return '<svg class="go" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 CHECK_WHEN = '<span data-until="2027-01-01" data-then="You get a short video of the three things we would fix first.">Store checks start on 1 January 2027. Message now to hold a place.</span>'
 
-def word(w): return f'<span class="word">{w}</span>'
-def lamp(k): return f'<div class="lamp" aria-hidden="true"><img src="ROOT__room/bay-{k}-off.webp" width="900" height="1100" loading="lazy" alt=""><img class="lit" src="ROOT__room/bay-{k}.webp" width="900" height="1100" loading="lazy" alt=""></div>'
-def room(): return '<img class="far" src="ROOT__room/still-1w.webp" width="1420" height="1000" loading="lazy" alt="">'
+def pic(k): return f'<div class="pic"><img src="ROOT__room/view-{k}.webp" width="1200" height="900" loading="lazy" alt=""></div>'
+MARK = '<svg viewBox="0 0 64 64" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 15 31 32 14 49" style="stroke:currentColor"/><path d="M33 15 50 32 33 49" stroke="#E8891C"/></svg>'
+def we(words, href="ROOT__services/index.html"): return f'<p class="we">{MARK}<span>We build this: <a href="{href}">{words}</a></span></p>'
 
 CLOTHS = [("ajrakh", "Ajrakh dupatta", "₹1,290"), ("buti", "Buti-print kurta", "₹1,850"), ("jaal", "Jaal-print stole", "₹990")]
 DOWN = '<svg viewBox="0 0 24 24"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg>'
-def rail(label, clock, half, words): # the strip under the picture: (stops, colour, word) for each block
-    return f'<nav class="rail" aria-label="{label}"><span class="now" aria-hidden="true"><b>{clock}</b> <i>{half}</i></span><ol>' + "".join(f'<li data-c="{c}" data-of="{of}"{" class=on" if i == 0 else ""}><a href="#s{of.split()[0]}">{w}</a></li>' for i, (of, c, w) in enumerate(words)) + "</ol></nav>"
-def stop(i, c, w, t, body, wide=False, cls=""): # one step of the story: its colour, the colour's word, the time
-    return f'<div class="stop{" wide" if wide else ""}{cls}" id="s{i}" data-c="{c}"><div class="say">' + (f'<p class="t">{word(w)}{t}</p>' if t else "") + body + "</div></div>"
-def bands(rows): return '<ol class="bands">' + "".join(f'<li data-c="{c}"{" class=yours" if w == "By hand" else ""}>{word(w)}<time>{t}</time>' + (f"<b>{j}</b>" if w == "By hand" else f"<s>{j}</s>") + f"<i>{who}</i></li>" for c, w, t, j, who in rows) + "</ol>"
-def packs(rows): return '<div class="packs">' + "".join(f'<div data-c="{c}"><h3>{n}</h3><p class="for">{f}</p><ul class="ticks">' + "".join(f"<li>{x}</li>" for x in xs) + f'</ul><a class="ask" data-wa="{w}">{ask} {arrow()}</a></div>' for c, n, f, xs, w, ask in rows) + "</div>"
+def stop(i, t, body, wide=False, cls=""): # one step of the story and its time of day
+    return f'<div class="stop{" wide" if wide else ""}{cls}" id="s{i}"><div class="say">' + (f'<p class="t">{t}</p>' if t else "") + body + "</div></div>"
+def bubble(side, b, words): return f'<div class="bub {side}" data-side="{side}" aria-hidden="true"><p><b>{b}</b><span>{words}</span></p></div>'
+def run(words, end): return '<ol class="run">' + "".join(f"<li>{w}</li>" for w in words) + f'<li class="end">{end}</li></ol>'
+def log(rows): return '<ol class="log">' + "".join(f'<li{" class=yours" if who in ("you", "storekeeper") else ""}><time>{t}</time><b>{j}</b><span class="by">{who}</span></li>' for t, j, who in rows) + "</ol>"
+def makes(side, rows): return '<div class="makes">' + "".join(f'<article id="{k}"><img src="ROOT__room/{side}view-{k}.webp" width="1200" height="{800 if i < 2 else 900}" loading="lazy" alt="{alt}"><h3>{n}</h3><p>{d}</p></article>' for i, (k, n, d, alt) in enumerate(rows)) + "</div>"
+def packs(rows): return '<div class="packs">' + "".join(f'<div><h3>{n}</h3><p class="for">{f}</p><ul class="ticks">' + "".join(f"<li>{x}</li>" for x in xs) + f'</ul><a class="ask" data-wa="{w}">{ask} {arrow()}</a></div>' for n, f, xs, w, ask in rows) + "</div>"
 def faq(rows): return "\n".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in rows)
 MADE_UP = '<p class="made-up">Example order. The store, the buyer and the numbers are made up.</p>'
 
 HOME = f"""
-<section class="story" id="hero" data-c="pink" aria-label="One order, from night to morning">
-  <div class="stage" data-c="pink">
-    <picture class="poster"><source media="(max-width: 860px)" srcset="ROOT__room/still-0-s.webp"><img src="ROOT__room/still-0.webp" width="1420" height="1000" fetchpriority="high" alt="The back room of a small clothes store at night, cut open like a model: pink walls, a violet rack of folded block-print cloth, a packing table with a phone, laptop and label printer, a clock at 11:46 and a closed green shutter."></picture>
+<section class="story" id="hero" aria-label="One order, start to finish">
+  <div class="stage">
+    <picture class="poster"><source media="(max-width: 860px)" srcset="ROOT__room/still-0-s.webp"><img src="ROOT__room/still-0.webp" width="1420" height="1000" fetchpriority="high" alt="The back room of a small clothes store in 3D: an open shutter, a rack of folded block-print cloth, and a packing table with a phone, a laptop and a label printer."></picture>
     <canvas data-room="ROOT__room/" aria-hidden="true"></canvas>
-    <div class="pin" aria-hidden="true"><p><b>12</b><span class="a">on the shelf</span><span class="b">left, and one kept for Riya</span></p></div>
-    <p class="cue" aria-hidden="true">Scroll to run the night {DOWN}</p>
-    {rail("The night, step by step", "11:46", "pm", [("0 1", "pink", "In"), ("2", "violet", "Counted"), ("3", "red", "Out"), ("4", "green", "Told"), ("5 6", "ink", "By hand"), ("7", "red", "Out")])}
+    <div class="pin" aria-hidden="true"><p><b>12</b><span class="a">on the shelf</span><span class="b">left, one kept for Riya</span></p></div>
+    {bubble("up", "Order paid", '<span data-price>₹1,290</span> by UPI, Riya in Pune')}
+    {bubble("left", '<span data-from>12</span> in stock, now <span data-to>11</span>', "<span data-item>Ajrakh dupatta</span>")}
+    {bubble("upl", "Label printed", "Riya, Pune 411001")}
+    {bubble("down", "WhatsApp sent", "“Hi Riya, thank you<br>for your order.”")}
+    {run(["Paid", "Counted", "Labelled", "Customer told"], "Nobody typed anything.")}
+    <p class="cue" aria-hidden="true">Scroll to see each step {DOWN}</p>
     <button class="ask3d" type="button" hidden>Load the 3D room (1 MB)</button>
   </div>
-  <div class="stop first wide" id="s0" data-c="pink">
+  <div class="stop first wide" id="s0">
     <div class="say">
-      <h1><span class="l">The night shift</span> <span class="l">for your</span> <span class="l">online store.</span></h1>
-      <p class="lead">TARANMOS builds the automations and websites that small online stores run on. Orders get taken, counted, labelled and answered while you sleep.</p>
+      <h1><span class="l">You built the brand.</span> <span class="l">We build the system</span> <span class="l">it runs on.</span></h1>
+      <p class="lead">TARANMOS builds the automations and websites that small online stores run on. When an order comes in, it gets paid, counted, labelled and answered by itself.</p>
       <a class="btn btn-wa" data-wa="{WA_CHECK}">{WA}Free store check on WhatsApp</a>
       <p class="fine">{CHECK_WHEN}</p>
-      <div class="try"><p>Or be the customer. Pick a cloth and order it.</p>
-        <div class="cloths">{"".join(f'<button class="cloth" type="button" data-cloth="{k}" aria-pressed="{"true" if i == 0 else "false"}" style="--c:url(ROOT__room/cloth-{k}.webp)"><i></i><span>{n}<b>{p}</b></span></button>' for i, (k, n, p) in enumerate(CLOTHS))}</div></div>
+      <div class="try"><p>Place an order. Watch the room.</p>
+        <div class="cloths">{"".join(f'<button class="cloth" type="button" data-cloth="{k}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="Order the {n}, {p}" title="{n}, {p}" style="--c:url(ROOT__room/cloth-{k}.webp)"></button>' for i, (k, n, p) in enumerate(CLOTHS))}</div></div>
     </div>
   </div>
-  {stop(1, "pink", "In", "11:47 pm", '<h2>An order lands.</h2><p>Riya in Pune buys the <span data-item>Ajrakh dupatta</span> and pays <span data-price>₹1,290</span> by UPI. You are asleep. The store takes the order and the money without you.</p>' + MADE_UP)}
-  {stop(2, "violet", "Counted", "11:47 pm", '<h2>The stock counts itself.</h2><p><span data-had>Twelve</span> on shelf <span data-shelf>B2</span> become <span data-left>eleven</span>, on the site and in your list, in the same second. Nobody can buy a piece you no longer have.</p>')}
-  {stop(3, "red", "Out", "11:48 pm", '<h2>The label prints.</h2><p>Name, address and PIN code go from the order to the label. Nobody copies them out of a chat at midnight.</p>')}
-  {stop(4, "green", "Told", "11:48 pm", '<h2>Riya already knows.</h2><p>She gets the confirmation on WhatsApp, then the tracking link when it ships. Each message goes once, so she never has to ask where her order is.</p>')}
-  {stop(5, "pale", "By hand", "9:30 am", '<h2>You open the shutter.</h2><p>Fourteen orders came in yesterday. This much is done.</p><ul class="bars"><li data-c="pink">Paid <b>14</b></li><li data-c="violet">Counted <b>14</b></li><li data-c="red">Labelled <b>14</b></li><li data-c="green">Answered <b>14</b></li><li data-c="ink">Waiting for you to pack <b>3</b></li></ul>', wide=True)}
-  {stop(6, "ink", "By hand", "9:40 am", '<h2>You pack one box.</h2><p>Cloth from shelf <span data-shelf>B2</span>, label from the printer, tape. No software can do this part, and we won&#8217;t tell you it can.</p>')}
-  {stop(7, "red", "Out", "10:15 am", '<h2>The courier takes it.</h2><p>That was one order, from a sleeping owner to a parcel at the door.</p>', wide=True)}
+  {stop(1, "4:12 pm", '<h2>An order lands.</h2><p>Riya in Pune buys the <span data-item>Ajrakh dupatta</span> and pays <span data-price>₹1,290</span> by UPI. The store takes the order and the money without you.</p>' + we("your online store") + MADE_UP)}
+  {stop(2, "4:12 pm", '<h2>The stock counts itself.</h2><p><span data-had>Twelve</span> on shelf <span data-shelf>B2</span> become <span data-left>eleven</span>, on the site and in your list, in the same second. Nobody can buy a piece you no longer have.</p>' + we("orders and stock in one list"))}
+  {stop(3, "4:13 pm", '<h2>The label prints.</h2><p>Name, address and PIN code go from the order to the label. Nobody copies them out of a chat.</p>' + we("the link to your courier"))}
+  {stop(4, "4:13 pm", '<h2>Riya already knows.</h2><p>She gets the confirmation on WhatsApp, then the tracking link when it ships. Each message goes once, so she never has to ask where her order is.</p>' + we("WhatsApp updates"))}
+  {stop(5, "11:46 pm", '<h2>You sleep. It doesn’t.</h2><p>Night orders go through the same steps. In the morning, one screen shows what is done and what is left for you.</p><ul class="sums"><li>Paid <b>14</b></li><li>Counted <b>14</b></li><li>Labelled <b>14</b></li><li>Customers told <b>14</b></li><li>Left for you: boxes to pack <b>3</b></li></ul>' + we("your day in numbers"), wide=True, cls=" dark")}
+  {stop(6, "9:40 am", '<h2>You pack one box.</h2><p>Cloth from shelf <span data-shelf>B2</span>, label from the printer, tape. No software can do this part, and we won’t tell you it can.</p>')}
+  {stop(7, "10:15 am", '<h2>The courier takes it.</h2><p>That was one order, from paid to picked up. You did one job.</p>', wide=True)}
 </section>
 
-<section class="jobs" id="how-it-runs" data-c="pale">
-  <h2>One order. Ten&nbsp;jobs. You&nbsp;did&nbsp;one.</h2>
-  <p>This night is close to our Growth package. You can also start with one job, the one that eats most of your day. <a href="#pricing">See the packages</a></p>
-  {bands([("violet", "Counted", "11:46 pm", "Show the right stock", "the store"), ("pink", "In", "11:47 pm", "Take the money", "the store"), ("pink", "In", "11:47 pm", "Write the order down", "the order list"), ("violet", "Counted", "11:47 pm", "Take one off the count", "the stock list"), ("red", "Out", "11:48 pm", "Copy out the address", "the courier link"), ("red", "Out", "11:48 pm", "Print the label", "the printer"), ("green", "Told", "11:48 pm", "Thank the customer", "WhatsApp"), ("violet", "Counted", "9:30 am", "Add up yesterday", "the dashboard"), ("ink", "By hand", "9:40 am", "Pack the box", "you"), ("green", "Told", "10:15 am", "Send the tracking link", "WhatsApp")])}
+<section class="jobs" id="how-it-runs">
+  <div class="side"><h2>One order. Ten&nbsp;jobs. You&nbsp;did&nbsp;one.</h2>
+  <p>This is close to our Growth package. You can also start with one job, the one that eats most of your day. <a href="#pricing">See the packages</a></p></div>
+  {log([("4:12 pm", "Show the right stock", "the store"), ("4:12 pm", "Take the money", "the store"), ("4:12 pm", "Write the order down", "the order list"), ("4:12 pm", "Take one off the count", "the stock list"), ("4:13 pm", "Copy out the address", "the courier link"), ("4:13 pm", "Print the label", "the printer"), ("4:13 pm", "Thank the customer", "WhatsApp"), ("9:30 am", "Add up yesterday", "the dashboard"), ("9:40 am", "Pack the box", "you"), ("10:15 am", "Send the tracking link", "WhatsApp")])}
 </section>
 
-<section class="build" id="services" data-c="ink">
+<section class="build" id="services">
   <div class="head"><h2>Five things we build.</h2><p>Each one works alone. Together they share one list, so nothing gets typed twice.</p></div>
-  <div class="bays">{"".join(f"""
-    <article class="bay{' on' if i == 0 else ''}" data-c="{c}"><div class="pic" aria-hidden="true"><img src="ROOT__room/bay-{k}-off.webp" width="900" height="1100" loading="lazy" alt=""><img class="lit" src="ROOT__room/bay-{k}.webp" width="900" height="1100" loading="lazy" alt=""></div><div class="txt"><div class="words">{"".join(word(w) for w in ws)}</div><h3><button type="button" aria-expanded="{'true' if i == 0 else 'false'}">{n}</button></h3><p>{d}</p></div></article>""" for i, (k, c, ws, n, d) in enumerate([
-      ("store", "pink", ["In"], "Online store", "Your own store on your own account. UPI, cards and buyers abroad. Etsy and Instagram keep running beside it."),
-      ("whatsapp", "green", ["Told"], "WhatsApp updates", "Confirmed, shipped, delivered. Sent through the official WhatsApp Business platform, once, to people who said yes."),
-      ("stock", "violet", ["Counted", "Out"], "Orders and stock", "Every order in one list, stock by size and colour, and a warning before you sell what you don't have."),
-      ("numbers", "pale", ["All of it"], "Your day in numbers", "Orders, money taken and boxes still to pack, on one screen that fits your phone."),
-      ("custom", "red", ["By hand today"], "Custom tools", "GST invoices, wholesale price lists, customer records. If you do it by hand today, we can probably build it.")]))}
-  </div>
-  <p class="more"><a href="ROOT__services/index.html">What each one includes {arrow()}</a></p>
+  {makes("", [
+    ("store", "Online store", "Your own store on your own account. UPI, cards and buyers abroad. Etsy and Instagram keep running beside it.", "The demo store open on a laptop, on the packing table."),
+    ("whatsapp", "WhatsApp updates", "Confirmed, shipped, delivered. Sent through the official WhatsApp Business platform, once, to people who said yes.", "A phone showing the order confirmation on WhatsApp."),
+    ("stock", "Orders and stock", "Every order in one list, stock by size and colour, and a warning before you sell what you don't have.", "Shelves of folded cloth, each stack with its own shelf label."),
+    ("numbers", "Your day in numbers", "Orders, money taken and boxes still to pack, on one screen that fits your phone.", "A laptop showing yesterday's orders, money and boxes to pack."),
+    ("custom", "Custom tools", "GST invoices, wholesale price lists, customer records. If you do it by hand today, we can probably build it.", "A label coming out of the printer on the packing table.")])}
+  <p class="more"><a class="btn btn-line" href="ROOT__services/index.html">What each one includes</a></p>
 </section>
 
-<section class="proof" id="examples" data-c="pale">
+<section class="proof" id="examples">
   <div class="head"><h2>We have no famous logos to show you. So touch the work.</h2></div>
   <div class="two">
-    <a class="demo" href="ROOT__demo/" data-c="pink"><img src="ROOT__img/demo-store.webp" width="1200" height="816" loading="lazy" alt="The demo store: hand block-printed clothes on sale, with prices in rupees."><div><h3>Order from a demo store {arrow()}</h3><p>Shop as a buyer, pay with a test card, then open the owner's side and send the WhatsApp updates.</p></div></a>
-    <a class="demo" id="factory" href="ROOT__for-factories/" data-to="factory" data-c="green"><img src="ROOT__room/factory/card.webp" width="1200" height="816" loading="lazy" alt="A factory's store room in 3D: green walls, a red floor, and a violet rack with 24 coloured bins, each with a barcode label."><div><h3>Run a factory? Switch sides {arrow()}</h3><p>Parts instead of parcels: a label on every bin, and a count that matches the rack.</p></div></a>
+    <a class="demo" href="ROOT__demo/"><div class="shot"><img src="ROOT__img/demo-store.webp" width="1200" height="816" loading="lazy" alt="The demo store: hand block-printed clothes on sale, with prices in rupees."></div><h3>Order from a demo store {arrow()}</h3><p>Shop as a buyer, pay with a test card, then open the owner's side and send the WhatsApp updates.</p></a>
+    <a class="demo" id="factory" href="ROOT__for-factories/" data-to="factory"><div class="shot"><img src="ROOT__room/factory/card.webp" width="1200" height="816" loading="lazy" alt="A factory's store room in 3D: a rack with 24 bins of parts, each with a barcode label."></div><h3>Run a factory? Switch sides {arrow()}</h3><p>Parts instead of parcels: a label on every bin, and a count that matches the rack.</p></a>
   </div>
-  <div class="real" data-c="violet" style="margin: 14px 0 0">
+  <div class="real">
     <div><h3>A stock system in daily use</h3><p>We built it for a parts manufacturer. Parts are scanned in, scanned out to production, and checked against what is on the rack, every day. The screen shows sample data, and the company's name stays private.</p><a class="btn btn-line" href="ROOT__work/index.html">See how it works</a></div>
     <img src="ROOT__img/stock-issue.webp" width="476" height="491" loading="lazy" alt="Issue screen of the stock system: ring terminal 6mm, 2,500 pieces in store, 30 typed on the keypad to issue.">
   </div>
 </section>
 
-<section class="days" id="process" data-c="green">
+<section class="days" id="process">
   <div class="head"><h2>Live in 21 days.</h2><p>You keep selling the whole time. The days start once we have your products, photos and logins.</p></div>
-  <ol class="cal" aria-hidden="true">{"".join(f'<li class="{"plan" if d < 4 else "make" if d < 19 else "live"}"><b>{d}</b></li>' for d in range(1, 22))}</ol>
   <dl class="steps">
     <div><dt>Before</dt><dd><b>Free store check</b>Send your link. Get a short video of what is costing you sales.</dd></div>
     <div><dt>Day 1 to 3</dt><dd><b>Plan and fixed price</b>A 15-minute call, then the scope and the price in writing.</dd></div>
@@ -226,18 +223,18 @@ HOME = f"""
   <p class="risk"><b>Pay 50% to start. Pay the rest only when your store is live and a test order has gone through.</b> We are a new agency, so we take the risk, not you.</p>
 </section>
 
-<section class="price" id="pricing" data-c="pale">
+<section class="price" id="pricing">
   <div class="head"><h2>Tick what you need. The price comes in writing.</h2><p>One fixed price before we start. Your store platform's own plan is paid by you directly, never through us.</p></div>
   <form class="est" id="estimator" data-ask="Hi Jusvin, I filled in the order slip on your site" data-tail=" My shop link is: " onsubmit="return false">
     <fieldset><legend class="sr">What do you need?</legend>
-      <label class="opt" style="--k:var(--pink);--on:var(--ink)"><input type="checkbox" value="store" data-label="Store, up to 50 products" checked><span>Online store, set up or cleaned up<small>up to 50 products</small></span></label>
-      <label class="opt" style="--k:var(--green);--on:var(--ink)"><input type="checkbox" value="whatsapp" data-label="WhatsApp order notifications" checked><span>WhatsApp order messages</span></label>
-      <label class="opt" style="--k:var(--pink);--on:var(--ink)"><input type="checkbox" value="big" data-label="Up to 500 products"><span>More than 50 products<small>up to 500</small></span></label>
-      <label class="opt" style="--k:var(--pink);--on:var(--ink)"><input type="checkbox" value="speed" data-label="Checkout and speed fixes"><span>Checkout and speed fixes</span></label>
-      <label class="opt" style="--k:var(--violet)"><input type="checkbox" value="dashboard" data-label="Order status dashboard"><span>Order dashboard and WhatsApp automation</span></label>
-      <label class="opt" style="--k:var(--red)"><input type="checkbox" value="custom" data-label="Custom tool"><span>A custom tool<small>invoices, customer records, wholesale</small></span></label>
+      <label class="opt"><input type="checkbox" value="store" data-label="Store, up to 50 products" checked><span>Online store, set up or cleaned up<small>up to 50 products</small></span></label>
+      <label class="opt"><input type="checkbox" value="whatsapp" data-label="WhatsApp order notifications" checked><span>WhatsApp order messages</span></label>
+      <label class="opt"><input type="checkbox" value="big" data-label="Up to 500 products"><span>More than 50 products<small>up to 500</small></span></label>
+      <label class="opt"><input type="checkbox" value="speed" data-label="Checkout and speed fixes"><span>Checkout and speed fixes</span></label>
+      <label class="opt"><input type="checkbox" value="dashboard" data-label="Order status dashboard"><span>Order dashboard and WhatsApp automation</span></label>
+      <label class="opt"><input type="checkbox" value="custom" data-label="Custom tool"><span>A custom tool<small>invoices, customer records, wholesale</small></span></label>
     </fieldset>
-    <div class="slip-out"><div class="slot" aria-hidden="true"></div>
+    <div class="slip-out">
       <div class="slip" aria-live="polite">
         <p class="s-top"><b>Your order slip</b><span id="est-plan">Suggested package</span></p>
         <ul id="est-list"></ul>
@@ -249,19 +246,19 @@ HOME = f"""
     </div>
   </form>
   {packs([
-    ("pink", "Starter", "Your own store, set up or cleaned up, with WhatsApp updates.", ["Store setup or cleanup, up to 50 products", "Payments in India and abroad", "WhatsApp order notifications", "1 revision round"], "Hi Jusvin, I'm interested in the Starter package. My shop link is: ", "Ask about Starter"),
-    ("violet", "Growth", "A bigger store plus the system to run it.", ["Everything in Starter", "Up to 500 products", "Checkout and speed fixes", "Orders, inventory and status dashboard", "Shipping and courier set up", "WhatsApp automation", "2 revision rounds"], "Hi Jusvin, I'm interested in the Growth package. My shop link is: ", "Ask about Growth"),
-    ("red", "Custom", "Tools built for the way your business works.", ["Invoices and GST", "Customer records", "Wholesale and B2B price lists", "2 revision rounds"], "Hi Jusvin, I need something custom for my business. Here's what I do: ", "Describe what you need")])}
-  <p class="fine" data-c="ink">Every package is a one-time setup, priced on a 15-minute call and fixed in writing before we start.</p>
+    ("Starter", "Your own store, set up or cleaned up, with WhatsApp updates.", ["Store setup or cleanup, up to 50 products", "Payments in India and abroad", "WhatsApp order notifications", "1 revision round"], "Hi Jusvin, I'm interested in the Starter package. My shop link is: ", "Ask about Starter"),
+    ("Growth", "A bigger store plus the system to run it.", ["Everything in Starter", "Up to 500 products", "Checkout and speed fixes", "Orders, inventory and status dashboard", "Shipping and courier set up", "WhatsApp automation", "2 revision rounds"], "Hi Jusvin, I'm interested in the Growth package. My shop link is: ", "Ask about Growth"),
+    ("Custom", "Tools built for the way your business works.", ["Invoices and GST", "Customer records", "Wholesale and B2B price lists", "2 revision rounds"], "Hi Jusvin, I need something custom for my business. Here's what I do: ", "Describe what you need")])}
+  <p class="fine">Every package is a one-time setup, priced on a 15-minute call and fixed in writing before we start.</p>
 </section>
 
-<section class="who" id="founder" data-c="red">
+<section class="who" id="founder">
   <!-- PHOTO: when Jusvin sends one, save it as public/jusvin.jpg and put <img src="ROOT__jusvin.jpg" alt="Jusvin, founder of TARANMOS"> above the name -->
   <blockquote>I'll look at your shop myself and tell you what's costing you sales, in your language. If we're not the right fit, I'll say so.</blockquote>
   <div class="by"><p><b>Jusvin</b>Founder, Delhi</p><p>TARANMOS is a four-person team. You deal with the founder from the first message to launch day, with no account managers in between. Replies come within 24 hours, usually the same day.</p><a class="btn btn-wa" data-wa="{WA_HI}">{WA}Message Jusvin</a></div>
 </section>
 
-<section class="faq" data-c="violet">
+<section class="faq">
   <h2>Things sellers ask us</h2>
   <div>
 {faq([
@@ -276,7 +273,7 @@ HOME = f"""
   </div>
 </section>
 
-<section class="last" id="final-cta" data-c="pink">
+<section class="last" id="final-cta">
   <div class="say">
     <h2><span data-clock-line>It is night again somewhere.</span> Who is looking after your orders?</h2>
     <p>Send your shop link and get a free 60-second store check. No pitch unless you ask. {CHECK_WHEN}</p>
@@ -288,91 +285,93 @@ HOME = f"""
 
 # ---- the factory side. Its facts, questions and other software are the ones in the 3D demo (public/factory/app.js); change both together.
 FACTORY = f"""
-<section class="story" id="hero" data-c="green" aria-label="One store room, before and after">
-  <div class="stage" data-c="green">
-    <picture class="poster"><source media="(max-width: 860px)" srcset="ROOT__room/factory/still-0-s.webp"><img src="ROOT__room/factory/still-0.webp" width="1420" height="1000" fetchpriority="high" alt="A factory's store room in the afternoon, cut open like a model: green walls, a red floor, a violet rack with 24 coloured bins of bearings, bolts and nuts, and a table with an open paper register, a phone and a label printer."></picture>
+<section class="story" id="hero" aria-label="One store room, before and after">
+  <div class="stage">
+    <picture class="poster"><source media="(max-width: 860px)" srcset="ROOT__room/factory/still-0-s.webp"><img src="ROOT__room/factory/still-0.webp" width="1420" height="1000" fetchpriority="high" alt="A factory's store room in 3D: a rack with 24 bins of bearings, bolts and nuts, and a table with an open paper register, a phone and a label printer."></picture>
     <canvas data-room="ROOT__room/factory/" aria-hidden="true"></canvas>
-    <div class="pin low" aria-hidden="true"><p><b>500</b><span class="a">in the register</span></p></div>
-    <div class="pin out" aria-hidden="true"><p><b>410</b><span class="a">in bin B2</span><span class="b">left in bin B2</span></p></div>
+    <div class="pin" aria-hidden="true"><p><b>500</b><span class="a">in bin B2</span><span class="b">left in bin B2</span></p></div>
     {'<div class="pin each" aria-hidden="true"><p><b></b></p></div>' * 8}
-    <p class="cue" aria-hidden="true">Scroll to see why {DOWN}</p>
-    {rail("The story, step by step", "3:30", "pm", [("0 1", "ink", "By hand"), ("2", "pink", "In"), ("3", "violet", "Counted"), ("4", "red", "Out"), ("5 6", "green", "Told"), ("7", "ink", "By hand")])}
+    {bubble("down", "500 in the register", "Written by hand")}
+    {bubble("left", "410 in bin B2", "Counted on the rack")}
+    {bubble("left", "A label on every bin", "This is where we start")}
+    {bubble("left", 'Scan, type <span data-going>90</span>, done', "On any phone")}
+    {bubble("up", 'Phone says <span data-now>410</span>', 'The bin has <span data-now>410</span> too')}
+    {run(["Label", "Scan", "Count changes", "You know"], "Nothing to write up.")}
+    <p class="cue" aria-hidden="true">Scroll to see each step {DOWN}</p>
     <button class="ask3d" type="button" hidden>Load the 3D room (1 MB)</button>
   </div>
-  <div class="stop first wide" id="s0" data-c="green">
+  <div class="stop first wide" id="s0">
     <div class="say">
-      <h1><span class="l">Register says <b data-reg>500</b>.</span> <span class="l">Rack says <b data-rack>410</b>.</span></h1>
+      <h1><span class="l">Register says 500.</span> <span class="l">Rack says 410.</span></h1>
       <p class="lead">TARANMOS puts a label on every bin in your store room. Staff scan it with a phone when something comes in or goes out, so the count changes on the spot, not in the evening.</p>
       <div class="ctas"><a class="btn btn-wa" data-wa="{WA_ROOM}">{WA}Ask about my store room</a><a class="btn btn-line" href="ROOT__factory/">Walk into the 3D demo</a></div>
-      <div class="try"><p>Be the busy storekeeper. Take some, and don't write it down.</p>
-        <div class="takes"><button type="button" data-take="10">Take 10</button><button type="button" data-take="50">Take 50</button><button type="button" class="write" data-take="0">Write it down</button></div>
-        <p aria-live="polite" data-gone>90 pieces gone, and the register doesn't know.</p></div>
+      <div class="try"><p>Be the storekeeper.</p><button class="btn btn-main btn-sm" type="button" data-take="10">Scan 10 out of bin B2</button></div>
     </div>
   </div>
-  {stop(1, "ink", "By hand", "3:32 pm", '<h2><span data-out>90</span> went out. Nobody wrote it.</h2><p>The storekeeper was busy and meant to write it in the evening. You promised 450 because the register said 500. The truck is at your gate.</p><p class="made-up">Example factory. The people and the numbers are made up.</p>')}
-  {stop(2, "pink", "In", "7 working days later", '<h2>A delivery comes in.</h2><p>Two hundred bearings. Type the delivery once, and it keeps the vendor, the invoice and the rate, and prints a label for that lot. The count goes from 300 to 500.</p>')}
-  {stop(3, "violet", "Counted", "10:15 am", '<h2>Every bin has a number.</h2><p>Scan a label or search a name, and your phone shows how many there are and in which bin. Items running low make their own list.</p>')}
-  {stop(4, "red", "Out", "11:20 am", '<h2><span data-out>90</span> go to the line.</h2><p>Scan the bin, type <span data-out>90</span>, press one button. The count changes now. And nobody can issue more than the bin holds.</p>')}
-  {stop(5, "green", "Told", "11:21 am", '<h2>You already know.</h2><p><span data-left>410</span> left in bin B2. The log shows what went out, when, and the name set on the phone that scanned it.</p>')}
-  {stop(6, "pale", "Told", "3:30 pm", '<h2>The truck asks for 450.</h2><p>You told the customer <span data-left>410</span> in the morning, before the truck left. Nobody is waiting at your gate.</p>', wide=True)}
-  {stop(7, "ink", "By hand", "7:30 pm", '<h2>You lock up. Nothing left to write.</h2><p>If a number is ever off, count that one bin. The correction is saved with the time.</p>', wide=True)}
+  {stop(1, "3:32 pm", '<h2>90 went out. Nobody wrote it.</h2><p>The storekeeper was busy and meant to write it in the evening. You promised 450 because the register said 500. The truck is at your gate.</p><p class="made-up">Example factory. The people and the numbers are made up.</p>')}
+  {stop(2, "7 working days later", '<h2>A delivery comes in.</h2><p>Two hundred bearings. Type the delivery once, and it keeps the vendor, the invoice and the rate, and prints a label for that lot. The count goes from 300 to 500.</p>' + we("receiving, with labels", "#does"))}
+  {stop(3, "10:15 am", '<h2>Every bin has a number.</h2><p>Scan a label or search a name, and your phone shows how many there are and in which bin. Items running low make their own list.</p>' + we("a live count on your phone", "#does"))}
+  {stop(4, "11:20 am", '<h2>90 go to the line.</h2><p>Scan the bin, type 90, press one button. The count changes now. And nobody can issue more than the bin holds.</p>' + we("issuing by scan", "#does"))}
+  {stop(5, "11:21 am", '<h2>You already know.</h2><p>410 left in bin B2. The log shows what went out, when, and the name set on the phone that scanned it.</p>' + we("a log nobody has to write", "#does"))}
+  {stop(6, "3:30 pm", '<h2>The truck asks for 450.</h2><p>You told the customer 410 in the morning, before the truck left. Nobody is waiting at your gate.</p>', wide=True)}
+  {stop(7, "7:30 pm", '<h2>You lock up. Nothing left to write.</h2><p>If a number is ever off, count that one bin. The correction is saved with the time.</p>', wide=True)}
 </section>
 
-<section class="jobs" id="day" data-c="pale">
-  <h2>One day. Ten&nbsp;entries. Your storekeeper makes&nbsp;two.</h2>
-  {bands([("violet", "Counted", "9:30 am", "Show the count, bin by bin", "your phone"), ("ink", "By hand", "10:10 am", "Type in the delivery", "storekeeper"), ("pink", "In", "10:10 am", "Keep vendor, invoice and rate", "the stock list"), ("pink", "In", "10:11 am", "Print a label for the lot", "the printer"), ("violet", "Counted", "10:11 am", "Add 200 to the count", "the stock list"), ("ink", "By hand", "11:20 am", "Scan the bin, type 90", "storekeeper"), ("red", "Out", "11:20 am", "Point to the oldest lot first", "the stock list"), ("red", "Out", "11:20 am", "Take 90 off the count", "the stock list"), ("green", "Told", "11:21 am", "Show you 410", "your phone"), ("green", "Told", "6:00 pm", "List what is running low", "copy it to WhatsApp")])}
+<section class="jobs" id="day">
+  <div class="side"><h2>One day. Ten&nbsp;entries. Your storekeeper makes&nbsp;two.</h2></div>
+  {log([("9:30 am", "Show the count, bin by bin", "your phone"), ("10:10 am", "Type in the delivery", "storekeeper"), ("10:10 am", "Keep vendor, invoice and rate", "the stock list"), ("10:11 am", "Print a label for the lot", "the printer"), ("10:11 am", "Add 200 to the count", "the stock list"), ("11:20 am", "Scan the bin, type 90", "storekeeper"), ("11:20 am", "Point to the oldest lot first", "the stock list"), ("11:20 am", "Take 90 off the count", "the stock list"), ("11:21 am", "Show you 410", "your phone"), ("6:00 pm", "List what is running low", "copy it to WhatsApp")])}
 </section>
 
-<a class="walk" href="ROOT__factory/" data-c="violet">
+<a class="walk" href="ROOT__factory/">
   <div><h2>Don't believe us. Issue a bearing yourself.</h2><p>Walk through a 3D factory, scan a few bins and put your own part on the rack. Two minutes, in English or Hinglish, with nothing to install.</p><span class="btn btn-line">Walk into the 3D demo {arrow()}</span></div>
   <img src="ROOT__img/factory-1200.webp" srcset="ROOT__img/factory-720.webp 720w, ROOT__img/factory-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 58vw" width="1200" height="816" loading="lazy" alt="The 3D factory demo: a small factory with three racks of parts bins, power presses and a loading bay.">
 </a>
 
-<section class="does" id="does" data-c="pale" style="padding-bottom: 0">
+<section class="does" id="does">
   <div class="head"><h2>What it does, and what it won't.</h2><p>The same kind of tool runs every day at a parts manufacturer. We keep the company's name private.</p></div>
   <div class="plain">
-    <div data-c="green"><h3>It does this</h3><ul><li>Receive, issue, count and look up, all from a phone</li><li>Keep vendor, invoice, rate and expiry with every delivery</li><li>Give each lot its own label, and point to the oldest lot first</li><li>Save every correction with the time. Undo adds a line, and nothing is erased</li><li>Keep working when the internet is down</li><li>Show the value of your stock, and download everything for Excel</li></ul></div>
-    <div data-c="red"><h3>It won't do this</h3><ul><li>Stop theft by itself. Regular counts show the gap and which days to check</li><li>Know about a part nobody scanned. That item is wrong until its bin is counted again</li><li>Make GST bills. Those stay in Tally, or wherever you make them now</li><li>Need you to leave Tally. It works beside it</li></ul></div>
+    <div class="yes"><h3>It does this</h3><ul><li>Receive, issue, count and look up, all from a phone</li><li>Keep vendor, invoice, rate and expiry with every delivery</li><li>Give each lot its own label, and point to the oldest lot first</li><li>Save every correction with the time. Undo adds a line, and nothing is erased</li><li>Keep working when the internet is down</li><li>Show the value of your stock, and download everything for Excel</li></ul></div>
+    <div class="no"><h3>It won't do this</h3><ul><li>Stop theft by itself. Regular counts show the gap and which days to check</li><li>Know about a part nobody scanned. That item is wrong until its bin is counted again</li><li>Make GST bills. Those stay in Tally, or wherever you make them now</li><li>Need you to leave Tally. It works beside it</li></ul></div>
   </div>
 </section>
 
-<section class="start" id="start" data-c="ink">
+<section class="start" id="start">
   <div class="head"><h2>One store room, running in 7 working days.</h2><p>The days start when we get your item list. Every item goes in, whether that is 300 or 2,000.</p></div>
   <dl class="steps four">
-    <div style="--k:var(--pink)"><dt>List</dt><dd><b>You send your items</b>Everything in one store room, from Excel, Tally or a typed list.</dd></div>
-    <div style="--k:var(--violet)"><dt>Load</dt><dd><b>We put them in</b>And prepare a barcode label for each item.</dd></div>
-    <div style="--k:var(--red)"><dt>Stick</dt><dd><b>The labels go up</b>On your bins and racks. The factory does not stop for it.</dd></div>
-    <div style="--k:var(--green)"><dt>Train</dt><dd><b>Your staff learn it</b>We stay with them until they can do it alone.</dd></div>
+    <div><dt>List</dt><dd><b>You send your items</b>Everything in one store room, from Excel, Tally or a typed list.</dd></div>
+    <div><dt>Load</dt><dd><b>We put them in</b>And prepare a barcode label for each item.</dd></div>
+    <div><dt>Stick</dt><dd><b>The labels go up</b>On your bins and racks. The factory does not stop for it.</dd></div>
+    <div><dt>Train</dt><dd><b>Your staff learn it</b>We stay with them until they can do it alone.</dd></div>
   </dl>
 </section>
 
-<section class="others" id="others" data-c="pale" style="padding-bottom: 0">
+<section class="others" id="others">
   <div class="head"><h2>Something else slows you down?</h2><p>The first one is already used at a parts manufacturer. The others would be made for you, after we see how you work today.</p></div>
-  <ul class="sorts">{"".join(f'<li data-c="{c}">' + (word("In use today") + "<br><br>" if i == 0 else "") + f"<h3>{n}</h3><p>{d}</p></li>" for i, (c, n, d) in enumerate([
-    ("violet", "Factory ledger", "Pieces at each stage from cutting to packing, who did the work, and what is with outside job workers and owed to them."),
-    ("pink", "Quotation and costing", "Material, labour and margin go in. A clean PDF quote comes out, and old quotes stay easy to find."),
-    ("red", "Order and dispatch tracker", "Which order is due, what is ready, and an answer when a customer asks where it is."),
-    ("ink", "Die and tool register", "Where each die is, how many pieces it has made, and when it needs sharpening."),
-    ("green", "Machine service reminders", "What is due for service, what broke down, and how long each machine stood idle."),
-    ("violet", "Quality check record", "Readings and photos for each batch, ready when a customer complains or asks for a report."),
-    ("pink", "Ordering page for your dealers", "Dealers see your parts and place orders on their phone, instead of calling."),
-    ("red", "Attendance and piece-rate pay", "Days worked and pieces made, added up into what each person is owed."),
-    ("ink", "Payment follow-up", "Who owes you, for how many days, with a polite WhatsApp reminder ready to send."),
-    ("green", "Owner's daily screen", "Stock, production, dispatch and money due, on one page you can open from anywhere.")]))}</ul>
+  <ul class="sorts">{"".join(f'<li><h3>{n}' + ('<span class="tag">In use today</span>' if i == 0 else "") + f"</h3><p>{d}</p></li>" for i, (n, d) in enumerate([
+    ("Factory ledger", "Pieces at each stage from cutting to packing, who did the work, and what is with outside job workers and owed to them."),
+    ("Quotation and costing", "Material, labour and margin go in. A clean PDF quote comes out, and old quotes stay easy to find."),
+    ("Order and dispatch tracker", "Which order is due, what is ready, and an answer when a customer asks where it is."),
+    ("Die and tool register", "Where each die is, how many pieces it has made, and when it needs sharpening."),
+    ("Machine service reminders", "What is due for service, what broke down, and how long each machine stood idle."),
+    ("Quality check record", "Readings and photos for each batch, ready when a customer complains or asks for a report."),
+    ("Ordering page for your dealers", "Dealers see your parts and place orders on their phone, instead of calling."),
+    ("Attendance and piece-rate pay", "Days worked and pieces made, added up into what each person is owed."),
+    ("Payment follow-up", "Who owes you, for how many days, with a polite WhatsApp reminder ready to send."),
+    ("Owner's daily screen", "Stock, production, dispatch and money due, on one page you can open from anywhere.")]))}</ul>
 </section>
 
-<section class="price" id="price" data-c="pink">
+<section class="price" id="price">
   <div class="head"><h2>Tick what you need. The price comes in writing.</h2><p>One fixed price for the setup, agreed before we start. Hosting and the database are a small subscription you pay directly.</p></div>
-  <form class="est" id="estimator" data-kind="factory" data-ask="Hi Jusvin, I filled in the slip on the factory side of your site" data-tail=" We make: " onsubmit="return false" style="margin-bottom: var(--gap)">
+  <form class="est" id="estimator" data-kind="factory" data-ask="Hi Jusvin, I filled in the slip on the factory side of your site" data-tail=" We make: " onsubmit="return false">
     <fieldset><legend class="sr">What do you need?</legend>
-      <label class="opt" style="--k:var(--violet)"><input type="checkbox" value="stock" data-label="Stock system, one store room" checked><span>Stock system for one store room<small>every item in it, labels prepared, staff trained</small></span></label>
-      <label class="opt" style="--k:var(--violet)"><input type="checkbox" value="more" data-label="Second plant or godown"><span>A second plant or godown<small>its own count, one total for you</small></span></label>
-      <label class="opt" style="--k:var(--green);--on:var(--ink)"><input type="checkbox" value="tell" data-label="Low-stock and evening messages"><span>Low-stock and evening messages<small>sent to your WhatsApp</small></span></label>
-      <label class="opt" style="--k:var(--red)"><input type="checkbox" value="order" data-label="Purchase orders as PDF"><span>Purchase orders as PDF<small>made from the low-stock list</small></span></label>
-      <label class="opt" style="--k:var(--red)"><input type="checkbox" value="scrap" data-label="Rejects and scrap"><span>Rejects and scrap<small>with a reason each time</small></span></label>
+      <label class="opt"><input type="checkbox" value="stock" data-label="Stock system, one store room" checked><span>Stock system for one store room<small>every item in it, labels prepared, staff trained</small></span></label>
+      <label class="opt"><input type="checkbox" value="more" data-label="Second plant or godown"><span>A second plant or godown<small>its own count, one total for you</small></span></label>
+      <label class="opt"><input type="checkbox" value="tell" data-label="Low-stock and evening messages"><span>Low-stock and evening messages<small>sent to your WhatsApp</small></span></label>
+      <label class="opt"><input type="checkbox" value="order" data-label="Purchase orders as PDF"><span>Purchase orders as PDF<small>made from the low-stock list</small></span></label>
+      <label class="opt"><input type="checkbox" value="scrap" data-label="Rejects and scrap"><span>Rejects and scrap<small>with a reason each time</small></span></label>
       <label class="opt"><input type="checkbox" value="other" data-label="Other software"><span>Other software from the list above</span></label>
     </fieldset>
-    <div class="slip-out"><div class="slot" aria-hidden="true"></div>
+    <div class="slip-out">
       <div class="slip" aria-live="polite">
         <p class="s-top"><b>Your slip</b><span id="est-plan">One store room</span></p>
         <ul id="est-list"></ul>
@@ -385,12 +384,12 @@ FACTORY = f"""
   </form>
 </section>
 
-<section class="who" id="founder" data-c="violet">
+<section class="who" id="founder">
   <blockquote>I'll look at your store room myself and tell you where the count goes wrong. If this won't fix it, I'll say so.</blockquote>
   <div class="by"><p><b>Jusvin</b>Founder, Delhi</p><p>TARANMOS is a four-person team. You deal with the founder from the first message until your staff can run it alone. Replies come within 24 hours, usually the same day.</p><a class="btn btn-wa" data-wa="{WA_ROOM}">{WA}Message Jusvin</a></div>
 </section>
 
-<section class="faq" data-c="pale">
+<section class="faq">
   <h2>Things factory owners ask us</h2>
   <div>
 {faq([
@@ -407,7 +406,7 @@ FACTORY = f"""
   </div>
 </section>
 
-<section class="last" id="final-cta" data-c="green">
+<section class="last" id="final-cta">
   <div class="say">
     <h2><span data-clock-line>The shutter is down.</span> Do you know what is on the rack?</h2>
     <p>Send one photo of your store room and tell us what you make. Jusvin replies within 24 hours.</p>
@@ -417,60 +416,60 @@ FACTORY = f"""
 </section>
 """
 
-def article(id_, c, ws, h, body, extra="", k="h2"): return f'<article{f" id={chr(34)}{id_}{chr(34)}" if id_ else ""} data-c="{c}"><div><h2>{h}</h2>{"".join(word(w) + " " for w in ws)}</div><div>{body}</div>{extra}</article>'
+def article(id_, h, body, extra=""): return f'<article{f" id={chr(34)}{id_}{chr(34)}" if id_ else ""}><div><h2>{h}</h2></div><div>{body}</div>{extra}</article>'
 SERVICES = f"""
-<section class="top" data-c="violet">
+<section class="top">
   <div class="say"><h1>Everything your store runs on, connected.</h1><p class="lead">Start with one piece. Add the rest when it makes sense. An order is typed once and shows up everywhere.</p><a class="btn btn-wa" data-wa="{WA_CHECK}">{WA}Free store check on WhatsApp</a></div>
-  <div class="view"><img src="ROOT__room/view-rack.webp" width="1400" height="1000" fetchpriority="high" alt="Three shelves of folded block-print cloth on a violet rack, each pile with its own shelf label."></div>
+  <div class="view"><img src="ROOT__room/view-rack.webp" width="1400" height="1000" fetchpriority="high" alt="Three shelves of folded block-print cloth on an indigo rack, each pile with its own shelf label."></div>
 </section>
 <section class="lines">
-  {article("store", "pink", ["In"], "Online store", '<p>A store on your own account: product pages, size and colour options, payments in India and abroad, shipping rates by country, and a checkout that works on phones. Etsy and Instagram keep running alongside it.</p><p class="fits">Start here if you only sell through a marketplace or in DMs.</p>', lamp("store"))}
-  {article("whatsapp", "green", ["Told"], "WhatsApp automation", '<p>Order confirmed, shipped with tracking, delivered: sent automatically through the official WhatsApp Business platform, only to customers who opted in. Built so the same message never goes out twice.</p><p class="fits">Start here if "where is my order?" fills your day.</p>', lamp("whatsapp"))}
-  {article("operations", "violet", ["Counted", "Out"], "Orders and inventory", '<p>Every order in one list, whatever channel it came from. Stock levels by size and colour, low-stock alerts, and no more overselling.</p><p class="fits">Start here if you have sold something you no longer had.</p>', lamp("stock"))}
-  {article("dashboard", "pale", ["All of it"], "Business dashboard", "<p>Today's orders, revenue, messages sent and what is waiting to ship, on one screen that works on your phone.</p><p class=" + '"fits">Start here if you find out how the week went on Sunday night.</p>', lamp("numbers"))}
-  {article("custom", "red", ["By hand today"], "Custom tools", '<p>Invoices and GST, customer records, wholesale price lists, export rules by country. If your business does it by hand today, we can probably build it.</p><p class="fits">Start here if no ready-made app fits. For a factory store room, <a href="ROOT__for-factories/" data-to="factory">switch to the factory side</a>.</p>', lamp("custom"))}
+  {article("store", "Online store", '<p>A store on your own account: product pages, size and colour options, payments in India and abroad, shipping rates by country, and a checkout that works on phones. Etsy and Instagram keep running alongside it.</p><p class="fits">Start here if you only sell through a marketplace or in DMs.</p>', pic("store"))}
+  {article("whatsapp", "WhatsApp automation", '<p>Order confirmed, shipped with tracking, delivered: sent automatically through the official WhatsApp Business platform, only to customers who opted in. Built so the same message never goes out twice.</p><p class="fits">Start here if "where is my order?" fills your day.</p>', pic("whatsapp"))}
+  {article("operations", "Orders and inventory", '<p>Every order in one list, whatever channel it came from. Stock levels by size and colour, low-stock alerts, and no more overselling.</p><p class="fits">Start here if you have sold something you no longer had.</p>', pic("stock"))}
+  {article("dashboard", "Business dashboard", "<p>Today's orders, revenue, messages sent and what is waiting to ship, on one screen that works on your phone.</p><p class=" + '"fits">Start here if you find out how the week went on Sunday night.</p>', pic("numbers"))}
+  {article("custom", "Custom tools", '<p>Invoices and GST, customer records, wholesale price lists, export rules by country. If your business does it by hand today, we can probably build it.</p><p class="fits">Start here if no ready-made app fits. For a factory store room, <a href="ROOT__for-factories/" data-to="factory">switch to the factory side</a>.</p>', pic("custom"))}
 </section>
-<section class="close" data-c="ink"><div><h2>Not sure where to start?</h2><p>Send your shop link. We'll tell you the first thing worth fixing, free.</p><a class="btn btn-wa" data-wa="{WA_CHECK}">{WA}Free store check on WhatsApp</a></div>{room()}</section>
+<section class="close"><div><h2>Not sure where to start?</h2><p>Send your shop link. We'll tell you the first thing worth fixing, free.</p><a class="btn btn-wa" data-wa="{WA_CHECK}">{WA}Free store check on WhatsApp</a></div><img src="ROOT__room/still-1w.webp" width="1420" height="1000" loading="lazy" alt=""></section>
 """
 
 WORK = f"""
-<section class="top work" data-c="green">
+<section class="top work">
   <div class="say"><h1>A stock system a parts manufacturer uses every day.</h1><p class="lead">Parts are scanned in, scanned out to production, and checked against what is on the rack each time.</p>
     <ul class="ticks"><li>Scan or type the item code, then the quantity</li><li>Every item has a rack address</li><li>Every issue is checked against the count in store</li></ul>
     <div class="ctas"><a class="btn btn-wa" data-wa="Hi Jusvin, I saw the stock system on your Work page. I want to know if it can work for my store room.">{WA}Ask about my store room</a><a class="btn btn-line" href="ROOT__factory/">Try it in 3D</a></div>
     <p class="fine">The screen shows sample data. We keep the company's name private.</p></div>
   <div class="view screen"><img src="ROOT__img/stock-issue.webp" width="476" height="491" fetchpriority="high" alt="Issue screen of the stock system: ring terminal 6mm, 2,500 pieces in store, 30 typed on the keypad to issue."></div>
 </section>
-<section class="proof" data-c="pale">
+<section class="proof">
   <div class="head"><h2>Two demos you can use yourself.</h2><p>Both are samples we built, not clients. The brand, products, orders and stock in them are made up.</p></div>
   <div class="two">
-    <a class="demo" href="ROOT__demo/" data-c="pink"><img src="ROOT__img/demo-store.webp" width="1200" height="816" alt="The demo store: hand block-printed clothes on sale, with prices in rupees."><div><h3>The demo store {arrow()}</h3><p>Shop as a buyer from London or Dubai, check out with a test card, then open the seller dashboard and send the WhatsApp updates. No money is taken.</p></div></a>
-    <a class="demo" href="ROOT__factory/" data-c="violet"><img src="ROOT__img/factory-1200.webp" srcset="ROOT__img/factory-720.webp 720w, ROOT__img/factory-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 46vw" width="1200" height="816" alt="The 3D factory demo: a small factory with three racks of parts bins, power presses and a loading bay."><div><h3>The 3D store room {arrow()}</h3><p>Issue a few bearings and watch the count change, in English or Hinglish, with a voice. It works on your phone, with nothing to install.</p></div></a>
+    <a class="demo" href="ROOT__demo/"><div class="shot"><img src="ROOT__img/demo-store.webp" width="1200" height="816" alt="The demo store: hand block-printed clothes on sale, with prices in rupees."></div><h3>The demo store {arrow()}</h3><p>Shop as a buyer from London or Dubai, check out with a test card, then open the seller dashboard and send the WhatsApp updates. No money is taken.</p></a>
+    <a class="demo" href="ROOT__factory/"><div class="shot"><img src="ROOT__img/factory-1200.webp" srcset="ROOT__img/factory-720.webp 720w, ROOT__img/factory-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 46vw" width="1200" height="816" alt="The 3D factory demo: a small factory with three racks of parts bins, power presses and a loading bay."></div><h3>The 3D store room {arrow()}</h3><p>Issue a few bearings and watch the count change, in English or Hinglish, with a voice. It works on your phone, with nothing to install.</p></a>
   </div>
 </section>
-<section class="close" data-c="ink"><div><h2>Want this for your business?</h2><p>Tell us what you sell or make, and where. We'll say honestly if it fits.</p><a class="btn btn-wa" data-wa="Hi Jusvin, I saw the demo. Can this work for my business? I sell or make: ">{WA}Can this work for us?</a></div>{room()}</section>
+<section class="close"><div><h2>Want this for your business?</h2><p>Tell us what you sell or make, and where. We'll say honestly if it fits.</p><a class="btn btn-wa" data-wa="Hi Jusvin, I saw the demo. Can this work for my business? I sell or make: ">{WA}Can this work for us?</a></div><img src="ROOT__room/still-1w.webp" width="1420" height="1000" loading="lazy" alt=""></section>
 """
 
 ABOUT = f"""
-<section class="top" data-c="red">
+<section class="top">
   <div class="say"><h1><span data-side="store">Good sellers deserve real systems.</span><span data-side="factory">Good factories deserve a true count.</span></h1><p class="lead" data-side="store">We're a four-person team from Delhi. We started TARANMOS because we kept seeing talented makers with real sales running their whole business from a phone full of DMs.</p><p class="lead" data-side="factory">We're a four-person team from Delhi. We build stock systems for store rooms that still run on a paper register. One like it is used every day at a parts manufacturer.</p><a class="btn btn-wa" data-wa="{WA_HI}" data-wa-factory="{WA_ROOM}">{WA}Talk to Jusvin</a></div>
-  <div class="view"><img src="ROOT__room/view-phone.webp" width="1400" height="1000" fetchpriority="high" alt="A phone on a packing table at night, showing a new order." data-side="store"><img src="ROOT__room/factory/still-1.webp" width="1200" height="900" loading="lazy" alt="A paper stock register open on a store room table. The last line says 500." data-side="factory"></div>
+  <div class="view"><img src="ROOT__room/view-phone.webp" width="1400" height="1000" fetchpriority="high" alt="A phone on a packing table, showing a new order." data-side="store"><img src="ROOT__room/factory/still-1.webp" width="1200" height="900" loading="lazy" alt="A paper stock register open on a store room table. The last line says 500." data-side="factory"></div>
 </section>
 <section class="lines">
-  {article("", "pale", [], "What we do", "<p>We build the store, the WhatsApp updates and the tools behind them, and we explain every step in plain words, wherever you are. For factories we build the stock system for the store room. You talk to the founder from the first message to launch day.</p>")}
-  {article("", "violet", [], "How we work", '<ul class="ticks"><li>Fixed price, written before we start</li><li>You own everything: store, data, customer list</li><li>Every demo is labelled, and we never fake results</li><li>Second payment only after launch</li></ul>')}
-  {article("", "green", [], "Who you talk to", "<p>Jusvin, founder. Replies come within 24 hours, usually the same day.</p>")}
+  {article("", "What we do", "<p>We build the store, the WhatsApp updates and the tools behind them, and we explain every step in plain words, wherever you are. For factories we build the stock system for the store room. You talk to the founder from the first message to launch day.</p>")}
+  {article("", "How we work", '<ul class="ticks"><li>Fixed price, written before we start</li><li>You own everything: store, data, customer list</li><li>Every demo is labelled, and we never fake results</li><li>Second payment only after launch</li></ul>')}
+  {article("", "Who you talk to", "<p>Jusvin, founder. Replies come within 24 hours, usually the same day.</p>")}
 </section>
-<section class="close" data-c="ink"><div><h2>Tell us what you run.</h2><p>A shop link or a photo of your store room is enough to start.</p><a class="btn btn-wa" data-wa="{WA_HI}" data-wa-factory="{WA_ROOM}">{WA}Message Jusvin</a></div>{room()}</section>
+<section class="close"><div><h2>Tell us what you run.</h2><p>A shop link or a photo of your store room is enough to start.</p><a class="btn btn-wa" data-wa="{WA_HI}" data-wa-factory="{WA_ROOM}">{WA}Message Jusvin</a></div><img src="ROOT__room/still-1w.webp" width="1420" height="1000" loading="lazy" alt=""></section>
 """
 
 FORM = f'''
-<section class="formpage" data-c="pink">
+<section class="formpage">
   <div class="say"><h1>Free 60-second store check</h1>
     <p class="lead">Tell us where you sell. You'll get a short screen-recorded video of the three things we'd fix first.</p>
     <p class="fine">{CHECK_WHEN}</p>
     <p>Rather chat? <a data-wa="{WA_CHECK}">Message us on WhatsApp</a>.</p></div>
-  <form class="lead-form" data-c="pale" action="https://api.web3forms.com/submit" method="POST">
+  <form class="lead-form" action="https://api.web3forms.com/submit" method="POST">
     <input type="hidden" name="access_key" value="">
     <input type="hidden" name="subject" value="New free store check request · TARANMOS website">
     <input type="hidden" name="from_name" value="TARANMOS website">
@@ -489,14 +488,14 @@ FORM = f'''
 '''
 
 THANKS = f'''
-<section class="top" data-c="green">
+<section class="top">
   <div class="say"><h1>Got it. Thank you.</h1><p class="lead">Jusvin will look at your shop and send your store check on WhatsApp. {CHECK_WHEN}</p><a class="btn btn-line" href="ROOT__demo/">Try the demo store meanwhile</a></div>
-  <div class="view"><img src="ROOT__room/view-phone.webp" width="1400" height="1000" alt="A phone on a packing table at night, showing a new order."></div>
+  <div class="view"><img src="ROOT__room/view-phone.webp" width="1400" height="1000" alt="A phone on a packing table, showing a new order."></div>
 </section>
 '''
 
 PRIVACY = '''
-<section class="prose" data-c="pale">
+<section class="prose">
 <h1>Privacy</h1>
 <p>Last updated: 28 December 2026. This page explains, in plain language, what TARANMOS SOLUTIONS collects through this website and what we do with it.</p>
 <h2>What we collect</h2><p>Only what you type into the free store check form: your name, shop or Instagram link, WhatsApp number, email (optional), rough monthly orders and what you need help with. If you message us on WhatsApp, we see your number and messages there.</p>
@@ -512,7 +511,7 @@ PRIVACY = '''
 '''
 
 TERMS = '''
-<section class="prose" data-c="pale">
+<section class="prose">
 <h1>Terms</h1>
 <p>Last updated: 7 December 2026. This page summarises how we work. Your project's written scope and price, agreed before work starts, is what counts. If the two ever differ, the written scope wins.</p>
 <h2>Refunds and cancellations</h2>
@@ -567,13 +566,13 @@ def faq_data(body): return {"@context": "https://schema.org", "@type": "FAQPage"
 assert min(len(faq_data(x)["mainEntity"]) for x in (HOME, FACTORY)) >= 5, "FAQ markup lost its questions"
 
 def player(root, side, v): return "".join(f'<script src="{root}room/{f}.js?v={v}" defer></script>\n' for f in ("screens", "night", "story", side))
-page("", "Automations and websites for small online stores · TARANMOS", "Your online store takes the order, counts the stock, prints the label and messages the customer while you sleep. Fixed price, live in 21 days.", HOME, ld=[ORG, WEBSITE, faq_data(HOME)], tail=player("", "store", ROOM_V))
-page("for-factories", "Barcode stock system for factory store rooms · TARANMOS", "Register says 500, rack says 410. A label on every bin and a scan on any phone keep one correct count. One store room running in 7 working days.", FACTORY, ld=[ORG, faq_data(FACTORY)], c="green", mode="factory", tail=player("../", "factory", HALL_V), image="og-factory.png", image_alt="A factory's store room: green walls, a violet rack with 24 coloured bins. Register says 500. Rack says 410. TARANMOS.")
-page("services", "Online store, WhatsApp automation and dashboards · TARANMOS", "Online store, WhatsApp order automation, orders and inventory, business dashboards and custom tools for sellers in India and worldwide.", SERVICES, "services", c="violet")
-page("work", "Work: a stock system in daily use, and a demo store · TARANMOS", "A barcode stock system used every day at a parts manufacturer, and a demo textile store where you can place a test order and send the WhatsApp updates.", WORK, "work", c="green", both=True)
-page("about", "About · Founder-led team in Delhi, India · TARANMOS", "A four-person, founder-led team based in Delhi, India, building online stores and WhatsApp order systems for sellers worldwide.", ABOUT, "about", c="red", both=True)
+page("", "Automations and websites for small online stores · TARANMOS", "You built the brand. We build the system it runs on: orders paid, stock counted, labels printed and customers messaged by themselves. Fixed price, live in 21 days.", HOME, ld=[ORG, WEBSITE, faq_data(HOME)], tail=player("", "store", ROOM_V))
+page("for-factories", "Barcode stock system for factory store rooms · TARANMOS", "Register says 500, rack says 410. A label on every bin and a scan on any phone keep one correct count. One store room running in 7 working days.", FACTORY, ld=[ORG, faq_data(FACTORY)], mode="factory", tail=player("../", "factory", HALL_V), image="og-factory.png", image_alt="A factory's store room in 3D: a rack with 24 labelled bins. Register says 500. Rack says 410. TARANMOS.")
+page("services", "Online store, WhatsApp automation and dashboards · TARANMOS", "Online store, WhatsApp order automation, orders and inventory, business dashboards and custom tools for sellers in India and worldwide.", SERVICES, "services")
+page("work", "Work: a stock system in daily use, and a demo store · TARANMOS", "A barcode stock system used every day at a parts manufacturer, and a demo textile store where you can place a test order and send the WhatsApp updates.", WORK, "work", both=True)
+page("about", "About · Founder-led team in Delhi, India · TARANMOS", "A four-person, founder-led team based in Delhi, India, building online stores and WhatsApp order systems for sellers worldwide.", ABOUT, "about", both=True)
 page("free-store-check", "Free store check for Etsy and Instagram sellers · TARANMOS", "Send your Etsy or Instagram link and get a free 60-second video of three things costing you sales.", FORM, "check")
-page("thanks", "Thank you · TARANMOS SOLUTIONS", "We got your request.", THANKS, noindex=True, c="green")
-page("privacy", "Privacy · TARANMOS SOLUTIONS", "How TARANMOS SOLUTIONS handles your details.", PRIVACY, c="pale", both=True)
-page("terms", "Terms · TARANMOS SOLUTIONS", "How TARANMOS SOLUTIONS works: refunds, prices, payments, revisions, timeline and ownership.", TERMS, c="pale", both=True)
+page("thanks", "Thank you · TARANMOS SOLUTIONS", "We got your request.", THANKS, noindex=True)
+page("privacy", "Privacy · TARANMOS SOLUTIONS", "How TARANMOS SOLUTIONS handles your details.", PRIVACY, both=True)
+page("terms", "Terms · TARANMOS SOLUTIONS", "How TARANMOS SOLUTIONS works: refunds, prices, payments, revisions, timeline and ownership.", TERMS, both=True)
 print("built")
