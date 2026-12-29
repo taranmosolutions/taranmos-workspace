@@ -21,37 +21,37 @@ This folder lives in the GitHub repo `taranmosolutions/taranmos-workspace` (curr
 ## 4. Test after publishing
 - Tap every green button on a phone: WhatsApp opens with a pre-filled message.
 - Submit the form once: it should reach your Gmail and land on `/thanks/`.
-- Paste the link into a WhatsApp chat: the preview should show `og.png`, or `og-factory.png` for `/for-factories/`. The preview image and canonical links point to `https://taranmos.com`.
+- Paste the link into a WhatsApp chat: the preview should show `og.jpg`, or `og-factory.jpg` for `/for-factories/` (`og.png` is the same picture for the `/factory/` demo). The preview image and canonical links point to `https://taranmos.com`.
 - Open both home pages on a cheap Android phone, scroll to the end and tap the Store / Factory switch.
 
-Page weight, home, phone: about 1.2 MB, of which the 3D room is about 950 KB and arrives after the words and the first picture. With the room switched off (see below) it is about 300 KB.
+Page weight, home, phone: about 1.2 MB (factory side 1.0 MB), of which the 3D room is about 900 KB and arrives after the words and the first picture. With the room switched off (see below) it is about 300 KB.
 
-## Two modes, five colours
-The site has two sides. `/` speaks to online stores: pink backdrop, rose paper, plum ink, rounded corners, narrow headings. `/for-factories/` speaks to small factories: green backdrop, lilac paper, bottle ink, square corners, wide letters. The Store / Factory switch in the top bar moves between them behind a rolling shutter, and the visitor's own browser remembers the side (`localStorage.side`, also described on the privacy page). About, privacy and terms are shared (`both=True` in `build_pages.py`): they take the look and the menu of the side last opened. Words for one side only carry `data-side="store"` or `data-side="factory"`.
+## Two sides, one set of colours
+The site has two sides with one look. `/` speaks to online stores, `/for-factories/` to small factories. The Store / Factory switch in the top bar moves between them behind a rolling shutter, and the visitor's own browser remembers the side (`localStorage.side`, also described on the privacy page). About, privacy and terms are shared (`both=True` in `build_pages.py`): they take the menu of the side last opened. Words for one side only carry `data-side="store"` or `data-side="factory"`.
 
-A colour is a word, and it means the same thing on both sides:
+The colours are the brand's own, set once at the top of `public/styles.css`:
 
-| Colour | Word | Meaning |
+| Colour | Value | Used for |
 |---|---|---|
-| pink | In | an order or a delivery arrives |
-| violet | Counted | the number changes |
-| red | Out | goods leave |
-| green | Told | somebody gets the message |
-| dark ink | By hand | the part people still do |
+| Paper | `#F8F4EC`, `#F1EADF` | the page |
+| Indigo | `#1B2559` | headings, buttons, ticks |
+| Saffron | `#E8891C` | one small highlight at a time; never for text on a light ground |
+| Ink, muted | `#14131A`, `#5C5750` | text |
+| WhatsApp green | `#1B8046` | buttons that open WhatsApp, nothing else |
 
-Give a block its colour with `data-c="pink"` (or `violet`, `red`, `green`, `ink`, `pale`); the text colour follows and stays readable: ink on pink, green and pale, white on violet, red and ink. The strip under the picture, the list of jobs, the slip and the footer all use the same five. No blue, orange, yellow or plain white panels.
+Keep it simple: no coloured panels, no hard edges round the pictures (rooms, close-ups and page pictures fade into the page on every side), round corners, thin lines.
 
 Type: Anek Latin (self-hosted in `public/fonts/`; the ₹ sign is in its own small file; give a changed font a new name, browsers keep fonts for 30 days).
 
 ## The two stories and their 3D rooms
-The store story follows one made-up order (#1048) from 11:46 pm to 10:15 am. The factory story starts with a paper register that says 500 over a bin that holds 410, then shows the same store room seven working days later with a label on every bin. The words are ordinary HTML and scroll normally; only the picture behind them moves. All of it lives in `public/room/`:
+The store story follows one made-up order (#1048) from 11:46 pm to 10:15 am. The factory story starts with a paper register that says 500 over a bin that holds 410, then shows the same store room seven working days later with a label on every bin. The words are ordinary HTML and scroll normally; only the picture behind them moves. The first screen works by itself: a made-up order (or a wrong count being put right) runs through the room in about 12 seconds, with a bubble for each job and a tick under the room when it is done. All of it lives in `public/room/`:
 - `story.js` is the scroll engine both pages share: it turns the scroll position into a time of day and moves the camera, lamps, number tags, clock and page colour. `store.js` and `factory.js` each describe one world: cameras, lamps, screens and what is on the table at each stop. The stops are the `.stop` blocks in the page.
 - `night.js` draws a room (WebGL2, no library). `screens.js` draws the phones, laptop, label, calendar and clock, so their words are real text and can be changed there.
 - `scene/` is the store's back room, `factory/scene/` the factory's store room: one mesh (`room.bin`), one light picture per lamp, the surfaces (`tiles.webp`, `prints.webp`) and a smaller set for phones in `s/`. The lamps are added up while you scroll, so any mix of them can be on, in any colour, without lighting the room again.
-- `still-*.webp`, `view-*.webp`, `bay-*.webp`, `cloth-*.webp` and `factory/still-*.webp`, `factory/card.webp` are pictures of the same rooms. The stills replace the 3D for visitors without WebGL2 or a graphics chip, with "reduce motion" on, or with a data saver on. Without a graphics chip or with a data saver, a button loads the 3D room anyway.
+- `still-*.webp`, `view-*.webp`, `cloth-*.webp` and `factory/still-*.webp`, `factory/card.webp` are pictures of the same rooms. The stills replace the 3D for visitors without WebGL2 or a graphics chip, with "reduce motion" on, or with a data saver on. Without a graphics chip or with a data saver, a button loads the 3D room anyway.
 - Sources and licences: `CREDITS.txt`. The rooms are modelled and lit in Blender by Python scripts, kept with the project's files, not in this repo.
 
-A device that draws slowly gets fewer pixels, then no floor reflection. If the browser drops the 3D picture, the page falls back to the stills.
+The room is drawn once out of sight before it appears, and that picture is timed. A device that needs longer than 70 ms for one picture keeps the first screen still and only moves the bubbles and ticks. A device that draws slowly while scrolling gets fewer pixels, then no floor reflection. If the browser drops the 3D picture, the page falls back to the stills.
 
 ## Demo store
 `/demo/` is one page (`public/demo/index.html`, edited directly) with made-up products, buyers and orders. A visitor buys, sees the WhatsApp message, then ships the order from the owner's side; "Before" shows the same shop as many small stores look today. Its next order number is #1048, the same as in the home page story. Product pictures (`goods/`) are renders of the same cloth as in the room, not photos.
