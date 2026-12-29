@@ -18,6 +18,7 @@ var TARANMOS = {
 };
 
 (function () {
+  var HERE = document.currentScript ? document.currentScript.src : "site.js";
   // Analytics: anonymous, cookie-less events to TARANMOS's own Supabase. No personal data.
   var sid;
   try { sid = sessionStorage.getItem("t_sid") || (crypto.randomUUID ? crypto.randomUUID() : null); if (sid) sessionStorage.setItem("t_sid", sid); } catch (e) { sid = null; }
@@ -28,7 +29,7 @@ var TARANMOS = {
   var w = Math.min(screen.width, innerWidth || screen.width);
   var device = w < 700 ? "mobile" : (w < 1100 ? "tablet" : "desktop");
   function track(event, label) {
-    if (!TARANMOS.supabaseUrl || !TARANMOS.supabaseKey || location.protocol.indexOf("http") !== 0 || location.pathname.indexOf("/dash") === 0) return;
+    if (!TARANMOS.supabaseUrl || !TARANMOS.supabaseKey || location.protocol.indexOf("http") !== 0 || location.pathname.indexOf("/dash") === 0 || /\.pages\.dev$/.test(location.hostname)) return;   // previews are not counted
     var body = { event: event, path: location.pathname.slice(0, 200), label: label ? String(label).slice(0, 80) : null,
       referrer: refHost, ref: refTag, device: device, session_id: sid,
       tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || "").slice(0, 60) || null,
@@ -50,195 +51,74 @@ var TARANMOS = {
   });
   document.querySelectorAll("form.lead-form").forEach(function (f) { f.addEventListener("submit", function () { track("form_submit", "free-store-check"); }); });
 
+  // Two sides: store and factory. Pages that belong to both wear the side the visitor opened last (set in the page's head, before the first paint).
+  var root = document.documentElement, side = root.getAttribute("data-mode"), shutter = document.querySelector(".shutter"), still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (root.hasAttribute("data-both")) {
+    document.querySelectorAll(".modes a").forEach(function (a) { if (a.getAttribute("data-to") === side) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    if (side === "factory") document.querySelectorAll(".logo").forEach(function (a) { a.href = document.querySelector(".modes [data-to=factory]").href; });
+  }
+  // Changing sides pulls the shutter down here and opens it over there.
+  if (shutter && !still) {
+    document.querySelectorAll("a[data-to]").forEach(function (a) { a.addEventListener("click", function (e) {
+      var to = a.getAttribute("data-to"); if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button || a.getAttribute("aria-current")) return;
+      e.preventDefault(); shutter.setAttribute("data-to", to); shutter.firstElementChild.textContent = to === "factory" ? "Factory" : "Store"; root.classList.remove("arriving"); void shutter.offsetWidth; root.classList.add("closing"); try { sessionStorage.setItem("shutter", to); } catch (x) {} setTimeout(function () { location.href = a.href; }, 430);
+    }); });
+    addEventListener("pageshow", function (e) { if (!e.persisted) return; root.classList.remove("closing"); shutter.setAttribute("data-to", side); try { sessionStorage.removeItem("shutter"); } catch (x) {} });   // back button: the page is still in memory with its shutter down
+  }
+
   // WhatsApp links
   document.querySelectorAll("[data-wa]").forEach(function (a) {
-    var msg = a.getAttribute("data-wa") || "Hi TARANMOS";
+    var msg = (side === "factory" && a.getAttribute("data-wa-factory")) || a.getAttribute("data-wa") || "Hi TARANMOS";
     a.href = "https://wa.me/" + TARANMOS.whatsapp + "?text=" + encodeURIComponent(msg);
     a.target = "_blank"; a.rel = "noopener";
   });
   document.querySelectorAll("input[name='access_key']").forEach(function (i) { i.value = TARANMOS.web3formsKey; });
   document.querySelectorAll("[data-year]").forEach(function (y) { y.textContent = new Date().getFullYear(); });
 
-  // Header border on scroll
-  var hdr = document.querySelector("header.site");
-  if (hdr) addEventListener("scroll", function () { hdr.classList.toggle("scrolled", scrollY > 8); }, { passive: true });
+  // Words that depend on the visitor's day or hour.
+  document.querySelectorAll("[data-until]").forEach(function (el) { if (new Date() >= new Date(el.getAttribute("data-until") + "T00:00:00+05:30")) el.textContent = el.getAttribute("data-then"); });
+  var line = document.querySelector("[data-clock-line]");
+  if (line) { var tell = function () { var n = new Date(); line.textContent = "It is " + ((n.getHours() + 11) % 12 + 1) + ":" + ("0" + n.getMinutes()).slice(-2) + (n.getHours() < 12 ? " am" : " pm") + " where you are."; }; tell(); setInterval(tell, 5000); }
+
+  // The top bar steps aside while you read down the page. Beside the story there is no room for the round WhatsApp button.
+  var hdr = document.querySelector("header.site"), story = document.querySelector(".story"), fl = document.querySelector(".wa-float"), lastY = scrollY, due = false;
+  function bar() {
+    due = false; if (!hdr) return; var y = scrollY, inStory = !!story && story.getBoundingClientRect().bottom > hdr.offsetHeight / 2;
+    if (Math.abs(y - lastY) > 6) { hdr.classList.toggle("away", y > lastY && y > 300 && !inStory && !hdr.classList.contains("menu-open")); lastY = y; }
+    hdr.classList.toggle("clear", inStory);   // the room has the page's own colour, so the bar needs none
+    if (fl) fl.classList.toggle("tuck", !!story && (innerWidth > 860 ? inStory : y < innerHeight * .6));
+  }
+  addEventListener("scroll", function () { if (!due) { due = true; requestAnimationFrame(bar); } }, { passive: true }); addEventListener("resize", bar); bar();
   // Phone menu: one button, closes on link tap, Escape or a tap outside.
   var mb = document.querySelector(".menu-btn"), mnav = document.getElementById("mnav");
   if (mb && mnav && hdr) {
-    var setMenu = function (open) { hdr.classList.toggle("menu-open", open); mb.setAttribute("aria-expanded", open); mb.setAttribute("aria-label", open ? "Close menu" : "Open menu"); };
+    var setMenu = function (open) { hdr.classList.toggle("menu-open", open); document.documentElement.classList.toggle("menu-held", open); mb.setAttribute("aria-expanded", open); mb.setAttribute("aria-label", open ? "Close menu" : "Open menu"); };
     mb.addEventListener("click", function () { setMenu(!hdr.classList.contains("menu-open")); });
     mnav.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && hdr.classList.contains("menu-open")) { setMenu(false); mb.focus(); } });
     document.addEventListener("click", function (e) { if (hdr.classList.contains("menu-open") && !hdr.contains(e.target)) setMenu(false); });
+    if (window.matchMedia) { var wide = matchMedia("(min-width: 1081px)"); if (wide.addEventListener) wide.addEventListener("change", function (e) { if (e.matches) setMenu(false); }); }   // a turned tablet has no menu button to close it with
   }
 
-  // Motion pass: count-up numbers, staggered reveals, hero tilt, scroll progress.
-  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!calm) {
-    document.querySelectorAll(".hero .kpi > div").forEach(function (el) {
-      var txt = el.textContent, m = txt.match(/^(\D*)([\d,]+)(\D*)$/);
-      if (!m) return;
-      var end = parseInt(m[2].replace(/,/g, ""), 10), t0 = null, dur = 1200;
-      var fmt = function (n) { return m[2].indexOf(",") > -1 ? n.toLocaleString("en-IN") : String(n); };
-      el.textContent = m[1] + "0" + m[3];
-      var step = function (ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-        el.textContent = m[1] + fmt(Math.round(end * e)) + m[3]; if (k < 1) requestAnimationFrame(step); };
-      setTimeout(function () { requestAnimationFrame(step); }, 500);
-    });
-    var groups = new Map();
-    document.querySelectorAll(".reveal").forEach(function (el) {
-      var p = el.parentNode, i = groups.get(p) || 0; groups.set(p, i + 1);
-      if (i) el.style.transitionDelay = Math.min(i, 5) * 80 + "ms";
-      if (i) el.addEventListener("transitionend", function () { el.style.transitionDelay = ""; }, { once: true });
-    });
-    var stage = document.querySelector(".hero .stage");
-    if (stage && matchMedia("(hover:hover) and (pointer:fine)").matches) {
-      var hero = document.querySelector(".hero");
-      hero.addEventListener("mousemove", function (e) {
-        var r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        stage.style.transform = "perspective(1200px) rotateY(" + (x * 4).toFixed(2) + "deg) rotateX(" + (-y * 3).toFixed(2) + "deg)";
-      });
-      hero.addEventListener("mouseleave", function () { stage.style.transform = ""; });
-      stage.addEventListener("animationend", function () { stage.style.animation = "none"; });
-    }
-    var bar = document.createElement("div"); bar.className = "scroll-prog"; bar.setAttribute("aria-hidden", "true"); document.body.appendChild(bar);
-    var tick = false;
-    addEventListener("scroll", function () { if (tick) return; tick = true; requestAnimationFrame(function () {
-      var h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = "scaleX(" + (h > 0 ? scrollY / h : 0) + ")"; tick = false; }); }, { passive: true });
-  }
+  // Things that happen once, when they come into view.
+  var calm = still;
+  function when(sel, margin, fn) { var els = document.querySelectorAll(sel); if (!els.length) return; if (calm || !("IntersectionObserver" in window)) { els.forEach(function (x) { fn(x, true); }); return; } var o = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { o.unobserve(x.target); fn(x.target); } }); }, { rootMargin: margin }); els.forEach(function (x) { o.observe(x); }); }
+  when(".log li", "0px 0px -30% 0px", function (li) { li.classList.add("done"); });
+  when(".steps", "0px 0px -26% 0px", function (l) { l.classList.add("on"); });
 
-  // Timeline line length: from the centre of the first dot to the centre of the last one.
-  var sizeTimelines = function () {
-    document.querySelectorAll(".timeline").forEach(function (tl) {
-      var st = tl.querySelectorAll(".tstep"); if (st.length < 2) return;
-      var a = st[0].getBoundingClientRect(), b = st[st.length - 1].getBoundingClientRect();
-      var len = matchMedia("(max-width:900px)").matches ? b.top - a.top : b.left - a.left;
-      tl.style.setProperty("--tl-len", Math.max(0, Math.round(len)) + "px");
-      var t = tl.getBoundingClientRect(); tl.style.setProperty("--tl-start", Math.round(a.top - t.top) + "px");
-    });
-  };
-  sizeTimelines(); addEventListener("resize", sizeTimelines); addEventListener("load", sizeTimelines);
-
-  // Timeline: steps light up as the line reaches them, then a highlight walks through them.
-  if (!calm && "IntersectionObserver" in window) document.querySelectorAll(".timeline").forEach(function (tl) {
-    var steps = [].slice.call(tl.querySelectorAll(".tstep")); if (!steps.length) return;
-    tl.classList.add("tl-anim");
-    var cur = -1, paused = false, timer = null;
-    var setCur = function (i) { steps.forEach(function (s, k) { s.classList.toggle("cur", k === i); }); cur = i; };
-    tl.addEventListener("mouseenter", function () { paused = true; setCur(-1); });
-    tl.addEventListener("mouseleave", function () { paused = false; });
-    var ob = new IntersectionObserver(function (es) {
-      if (!es[0].isIntersecting) return; ob.disconnect();
-      // One clock drives both the line and the dots: a dot fills the moment the line's head reaches its centre.
-      var fill = tl.querySelector(".fill"), dur = 2600, t0 = null, n = steps.length;
-      var ease = function (k) { return -(Math.cos(Math.PI * k) - 1) / 2; };
-      tl.classList.add("in", "js-fill"); steps[0].classList.add("lit"); setCur(0);
-      var frame = function (ts) {
-        if (!t0) t0 = ts;
-        var k = Math.min(1, (ts - t0) / dur), e = ease(k);
-        var len = parseFloat(getComputedStyle(tl).getPropertyValue("--tl-len")) || 0;
-        var vert = matchMedia("(max-width:900px)").matches;
-        fill.style.width = vert ? "2px" : (len * e) + "px"; fill.style.height = vert ? (len * e) + "px" : "2px";
-        for (var i = 1; i < n; i++) if (e >= i / (n - 1) - 0.002 && !steps[i].classList.contains("lit")) { steps[i].classList.add("lit"); setCur(i); }
-        if (k < 1) { requestAnimationFrame(frame); return; }
-        fill.style.width = ""; fill.style.height = ""; tl.classList.remove("js-fill");
-        setTimeout(function () {
-          tl.classList.add("done"); setCur(-1);
-          timer = setInterval(function () { if (!paused && !document.hidden) setCur((cur + 1) % steps.length); }, 2200);
-        }, 500);
-      };
-      requestAnimationFrame(frame);
-    }, { threshold: .4 });
-    ob.observe(tl);
-  });
-
-  // Reveal on scroll
-  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-  }, { threshold: .15 }) : null;
-  document.querySelectorAll(".reveal,.timeline:not(.tl-anim)").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
-
-  // Before / after slider
-  document.querySelectorAll(".ba").forEach(function (ba) {
-    var r = ba.querySelector("input[type=range]");
-    var ll = ba.querySelector(".ba-label.l"), lr = ba.querySelector(".ba-label.r"), last = 50;
-    function set() {
-      var v = +r.value; ba.style.setProperty("--pos", v + "%");
-      if (ll) ll.style.opacity = v < 14 ? 0 : 1; if (lr) lr.style.opacity = v > 86 ? 0 : 1;
-      // A tiny tap of vibration when the line crosses the middle or hits an edge (Android phones only).
-      if (ba.classList.contains("dragging") && navigator.vibrate && ((last - 50) * (v - 50) < 0 || ((v <= 2 || v >= 98) && last > 2 && last < 98))) navigator.vibrate(8);
-      last = v;
-    }
-    r.addEventListener("input", set); set();
-    var stopSweep = false;
-    var grab = function () { stopSweep = true; ba.classList.add("touched", "dragging"); };
-    var drop = function () { ba.classList.remove("dragging"); };
-    r.addEventListener("pointerdown", grab); r.addEventListener("touchstart", grab, { passive: true }); r.addEventListener("keydown", function () { stopSweep = true; ba.classList.add("touched"); });
-    addEventListener("pointerup", drop); addEventListener("touchend", drop); addEventListener("pointercancel", drop);
-    var calmBA = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var sweep = function () {
-      // One gentle demo sweep so people see it can be dragged: 50 -> 78 -> 22 -> 50.
-      var pts = [50, 78, 22, 50], seg = 700, t0 = null;
-      var ease = function (k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
-      var step = function (ts) {
-        if (stopSweep) return; if (!t0) t0 = ts;
-        var t = (ts - t0) / seg, i = Math.floor(t);
-        if (i >= pts.length - 1) { r.value = 50; set(); return; }
-        r.value = pts[i] + (pts[i + 1] - pts[i]) * ease(t - i); set(); requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    };
-    var go = function () {
-      ba.classList.add("live");
-      ba.querySelectorAll(".mess div").forEach(function (d, i) { d.style.transitionDelay = i * 140 + "ms"; });
-      ba.querySelectorAll(".after-grid .row").forEach(function (d, i) { d.style.transitionDelay = 300 + i * 110 + "ms"; });
-      if (!calmBA) setTimeout(sweep, 1400);
-      setTimeout(function () { ba.querySelectorAll(".mess div,.after-grid .row").forEach(function (d) { d.style.transitionDelay = ""; }); }, 2000);
-    };
-    if (calmBA || !("IntersectionObserver" in window)) { ba.classList.add("live"); }
-    else { var bo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { bo.disconnect(); go(); } }, { threshold: .45 }); bo.observe(ba); }
-  });
-
-  // Example tabs
-  document.querySelectorAll("[data-tabs]").forEach(function (box) {
-    var tabs = box.querySelectorAll(".tab"), panes = box.querySelectorAll(".ex");
-    tabs.forEach(function (t, i) {
-      t.addEventListener("click", function () {
-        tabs.forEach(function (x) { x.setAttribute("aria-selected", "false"); });
-        panes.forEach(function (p) { p.classList.remove("on"); });
-        t.setAttribute("aria-selected", "true"); panes[i].classList.add("on");
-      });
-    });
-  });
-
-  // Until real prices are set: show "fixed quote" instead of placeholders, hide the estimator.
-  if (!TARANMOS.pricesConfirmed) {
-    document.querySelectorAll(".plan .amt .ph").forEach(function (el) { el.parentNode.textContent = "Fixed quote"; });
-    document.querySelectorAll(".plan .from").forEach(function (el) { if (el.textContent.indexOf("from") > -1) el.textContent = "one-time setup, fixed in writing after a call"; });
-    document.querySelectorAll(".ticks .ph").forEach(function (el) { el.parentNode.textContent = "Online store with your products"; });
-    var e0 = document.getElementById("estimator"); if (e0) e0.style.display = "none";
-  }
-
-  // Estimator: maps what the seller ticks to a suggested package (no prices shown).
-  var est = TARANMOS.pricesConfirmed ? document.getElementById("estimator") : null;
+  // The slip: ticks become lines on it, and a suggested package. No prices are shown.
+  var est = document.getElementById("estimator");
   if (est) {
-    var out = document.getElementById("est-range"), list = document.getElementById("est-list"),
-        planEl = document.getElementById("est-plan"), usdEl = document.getElementById("est-usd");
-    function calc() {
-      var picked = {}, names = [];
-      est.querySelectorAll("input[type=checkbox]:checked").forEach(function (c) { picked[c.value] = true; names.push(c.dataset.label); });
-      var P = TARANMOS.plans;
-      var plan = !names.length ? null : picked.custom ? P.custom : (picked.big || picked.speed || picked.dashboard) ? P.growth : P.starter;
-      out.textContent = plan ? plan.name : "Pick what you need";
-      if (planEl) planEl.textContent = plan ? "Suggested package · " + plan.scope : "Suggested package";
-      if (usdEl) usdEl.textContent = plan ? "Priced on a 15-minute call." : "";
-      list.textContent = names.length ? names.join(" + ") : "Nothing selected yet";
-      var wa = document.getElementById("est-wa");
-      if (wa) {
-        var msg = "Hi Jusvin, I used the estimator on your site" + (plan ? " (" + plan.name + ")" : "") + ". I need: " + (names.join(", ") || "not sure yet") + ". My shop link is: ";
-        wa.href = "https://wa.me/" + TARANMOS.whatsapp + "?text=" + encodeURIComponent(msg);
-      }
-    }
+    var slip = est.querySelector(".slip"), list = document.getElementById("est-list"), first = true;
+    var factory = est.getAttribute("data-kind") === "factory";
+    var calc = function () {
+      var picked = {}, names = []; est.querySelectorAll("input:checked").forEach(function (c) { picked[c.value] = true; names.push(c.getAttribute("data-label")); });
+      var P = TARANMOS.plans, plan = !names.length ? null : factory ? (picked.stock ? { name: "Stock system", scope: picked.more ? "Two places" : "One store room" } : { name: "Made for you", scope: "Scoped on a call" }) : picked.custom ? P.custom : (picked.big || picked.speed || picked.dashboard) ? P.growth : P.starter;
+      list.textContent = ""; (names.length ? names : ["Nothing ticked yet"]).forEach(function (n) { var li = document.createElement("li"); li.textContent = n; list.appendChild(li); });
+      document.getElementById("est-plan").textContent = plan ? plan.scope : ""; document.getElementById("est-range").textContent = plan ? plan.name : "Tick a box"; document.getElementById("est-usd").textContent = !plan ? "" : factory ? "Priced on a 15-minute call." : "Suggested package, priced on a 15-minute call.";
+      document.getElementById("est-wa").href = "https://wa.me/" + TARANMOS.whatsapp + "?text=" + encodeURIComponent(est.getAttribute("data-ask") + (plan && !factory ? " (" + plan.name + ")" : "") + ". I need: " + (names.join(", ") || "not sure yet") + "." + est.getAttribute("data-tail"));
+      if (!first && !calm) { slip.classList.remove("feed"); void slip.offsetWidth; slip.classList.add("feed"); } first = false;
+    };
     est.addEventListener("change", calc); calc();
   }
 
@@ -274,7 +154,7 @@ var TARANMOS = {
     form.appendChild(inp); form.appendChild(go);
     var foot = el("a", "chat-foot", "Prefer a person? Talk to Jusvin on WhatsApp"); foot.href = waLink(""); foot.target = "_blank"; foot.rel = "noopener";
     [head, list, sugg, form, foot].forEach(function (n) { panel.appendChild(n); });
-    document.body.appendChild(btn); document.body.appendChild(panel);
+    var look = el("link"); look.rel = "stylesheet"; look.href = new URL("chat.css", HERE).href; look.onload = function () { document.body.appendChild(btn); document.body.appendChild(panel); }; document.head.appendChild(look);
 
     function bubble(m) {
       var b = el("div", "chat-msg " + (m.role === "user" ? "me" : "bot"), m.content);
