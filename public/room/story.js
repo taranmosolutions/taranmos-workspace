@@ -69,34 +69,38 @@
     }
 
     /* ---------- the first screen works by itself, one order after another ---------- */
-    var loop = world.loop, began = 0, next = 0;
+    var loop = world.loop, began = 0, next = 0, heavy = 0, lazy = false;   // lazy: a weak phone gets the bubbles and the ticks, and the room is not redrawn for them
     function seconds() { return began ? (performance.now() - began) / 1000 : 0; }
-    function restart() { began = performance.now(); wake(); }
+    function restart() { began = performance.now(); if (lazy) tick(); else wake(); }
+    function tick() { if (!seen || document.hidden || !lazy) return; var w = working(cur); clearTimeout(next); if (w < 1e6) next = setTimeout(tick, 200); }
     function working(r) { // shows the bubble of the moment, and says when the next picture is needed: 0 now, otherwise in so many seconds
       if (!loop || !began) return 1e9; var t = seconds(), on = r < .22; if (t >= loop.long) { if (!on) return 1e9; loop.next(); began = performance.now(); t = 0; }
-      loop.bubbles(t).forEach(function (B, i) { var e = bubs[i], w = was["b" + i] || (was["b" + i] = {}), c; if (!e) return; if (player) { var p = player.spot(B.at), d = "translate(" + p[0].toFixed(1) + "px," + p[1].toFixed(1) + "px)"; if (w.d !== d) { w.d = d; e.style.transform = d; } } c = !on ? "bub" : B.on ? "bub open" : B.done ? "bub done" : "bub"; if (w.c !== c) { w.c = c; e.className = c + " " + e.getAttribute("data-side"); } });
+      loop.bubbles(t).forEach(function (B, i) { var e = bubs[i], w = was["b" + i] || (was["b" + i] = {}), c; if (!e) return; if (player) { var p = player.spot(B.at), d = "translate(" + p[0].toFixed(1) + "px," + p[1].toFixed(1) + "px)"; if (w.d !== d) { w.d = d; w.in = 0; e.style.transform = d; } if (B.on && on && !w.in) { w.in = 1; e.firstElementChild.style.translate = inside(e.firstElementChild, p); } } c = !on ? "bub" : B.on ? "bub open" : B.done ? "bub done" : "bub"; if (w.c !== c) { w.c = c; e.className = c + " " + e.getAttribute("data-side"); } });
       var n = on ? loop.done(t) : 0; if (was.ticks !== n) { was.ticks = n; ticks.forEach(function (e, i) { e.classList.toggle("on", i < n); }); }
       if (!on) return 1e9; var M = loop.moves, wait = loop.long - t; for (var i = 0; i < M.length; i++) { if (t >= M[i][0] && t <= M[i][1]) return 0; if (M[i][0] > t) wait = Math.min(wait, M[i][0] - t); } return Math.max(.02, wait);
     }
-    function tags(r) { // paper tags that hang in the room; where each one goes is worked out from the camera, and its box slides along rather than leave the picture
-      var edge = narrow.matches ? 0 : W * .40, bar = narrow.matches ? 70 : 86;   // clear of the top bar
-      world.tags(r).forEach(function (T, i) { var e = pins[i], w = was["t" + i] || (was["t" + i] = {}), p, b, x, y, d; if (!e) return; if (T.o > 0 && player) { p = player.spot(T.at); e.style.transform = "translate(" + p[0].toFixed(1) + "px," + p[1].toFixed(1) + "px)";
-        if (!e.classList.contains("each")) { b = e.firstElementChild; x = p[0] + b.offsetLeft; y = p[1] + b.offsetTop; d = "translate(" + Math.round(Math.max(edge + 10 - x, 0) || Math.min(W - 10 - x - b.offsetWidth, 0)) + "px," + Math.round(Math.max(bar - y, 0)) + "px)"; if (w.d !== d) { w.d = d; b.style.transform = d; } }
+    function inside(b, p) { // how far a box has to slide so that it stays in the picture, clear of the words and of the top bar
+      var x = p[0] + b.offsetLeft, y = p[1] + b.offsetTop, edge = narrow.matches ? 0 : W * .40; return Math.round(Math.max(edge + 10 - x, 0) || Math.min(W - 14 - x - b.offsetWidth, 0)) + "px " + Math.round(Math.max((narrow.matches ? 70 : 86) - y, 0)) + "px";
+    }
+    function tags(r) { // paper tags that hang in the room; where each one goes is worked out from the camera
+      world.tags(r).forEach(function (T, i) { var e = pins[i], w = was["t" + i] || (was["t" + i] = {}), p, b, d; if (!e) return; if (T.o > 0 && player) { p = player.spot(T.at); e.style.transform = "translate(" + p[0].toFixed(1) + "px," + p[1].toFixed(1) + "px)";
+        if (!e.classList.contains("each")) { b = e.firstElementChild; d = "translate(" + inside(b, p).replace(" ", ",") + ")"; if (w.d !== d) { w.d = d; b.style.transform = d; } }
         if (w.n !== T.n) { w.n = T.n; $("b", e).textContent = T.n; } if (w.s !== !!T.sold) { w.s = !!T.sold; e.classList.toggle("sold", w.s); } } if (w.o !== T.o) { w.o = T.o; e.style.opacity = T.o; } });
     }
 
     /* ---------- drawing, only while something moves ---------- */
     function wake() { if (!raf && player && (seen || atEnd) && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
-    var slow = 0, count = 0, level = 0;
+    var slow = 0, count = 0, level = 0, missed = false, took = 0, idle = false;   // idle: only the first screen's loop is moving, and on a phone 30 pictures a second are enough for it
     function pace(dt) { // a device that struggles gets fewer pixels, then no floor reflections
       if (dt > .25) return; count++; slow += dt > .030 ? 1 : dt > .021 ? .5 : 0; if (count < 40) return; if (slow > 18 && level < 4) { level++; fit(true); } count = slow = 0;
     }
     function fit(force) {
-      var box = atEnd ? end : stage, w = canvas.clientWidth || box.clientWidth, h = canvas.clientHeight || box.clientHeight; if (!w || !h) return; var cap = [small ? 2 : 1.75, 1.5, 1.25, 1, .8][level], d = Math.min(devicePixelRatio || 1, cap), sh = !small && level < 1; if (w * h * d * d > 5.2e6) d = Math.sqrt(5.2e6 / (w * h)); if (!force && w === W && h === H && d === dpr) return; W = w; H = h; dpr = d; if (player) { player.size(w, h, d, sh); wake(); }
+      var box = atEnd ? end : stage, w = canvas.clientWidth || box.clientWidth, h = canvas.clientHeight || box.clientHeight; if (!w || !h) return; var cap = [small ? 2 : 1.75, 1.5, 1.25, 1, .8][level], d = Math.min(devicePixelRatio || 1, cap), sh = !small && level < 1; if (w * h * d * d > 5.2e6) d = Math.sqrt(5.2e6 / (w * h)); if (!force && w === W && h === H && d === dpr) return; W = w; H = h; dpr = d; if (player) { player.size(w, h, d, sh); wake(); } else missed = true;
     }
     function frame(now) {
-      raf = 0; var dt = last ? (now - last) / 1000 : .016; if (last) pace(dt); last = now; dt = Math.min(.05, dt); mx += (gx - mx) * (1 - Math.exp(-dt * 4)); my += (gy - my) * (1 - Math.exp(-dt * 4)); var busy = Math.abs(gx - mx) + Math.abs(gy - my) > .002;
-      if (atEnd) ending(now / 1000); else { cur += (goal - cur) * (1 - Math.exp(-dt * 9)); if (Math.abs(goal - cur) < .0004) cur = goal; paint(cur, now / 1000); var w = working(cur); clearTimeout(next); if (w && w < 1e6 && seen) next = setTimeout(wake, w * 1000); busy = (busy || cur !== goal || !w || !small && cur > .5 && world.air && world.air(cur)) && seen; }
+      raf = 0; if (idle && small && last && now - last < 30) { raf = requestAnimationFrame(frame); return; }
+      var dt = last ? (now - last) / 1000 : .016; if (last && dt < .25) { if (!idle || !small) pace(dt); heavy = Math.max(0, heavy + (dt > .08 ? 3 : dt > .05 ? 1 : -1)); if (heavy > 5) lazy = true; } last = now; dt = Math.min(.05, dt); mx += (gx - mx) * (1 - Math.exp(-dt * 4)); my += (gy - my) * (1 - Math.exp(-dt * 4)); var busy = Math.abs(gx - mx) + Math.abs(gy - my) > .002;
+      if (atEnd) ending(now / 1000); else { cur += (goal - cur) * (1 - Math.exp(-dt * 9)); if (Math.abs(goal - cur) < .0004) cur = goal; paint(cur, now / 1000); var w = working(cur); clearTimeout(next); if (w < 1e6 && seen && (w || lazy)) next = setTimeout(lazy ? tick : wake, lazy ? 200 : w * 1000); idle = !busy && cur === goal && !w; busy = (busy || cur !== goal || !w && !lazy || !small && cur > .5 && world.air && world.air(cur)) && seen; }
       if (busy && !document.hidden) raf = requestAnimationFrame(frame);
     }
     function lean(s, far) { // the room turns a little with the pointer
@@ -118,7 +122,10 @@
     function start(anyway) { // anyway: the visitor asked for the 3D, so draw it even without a graphics chip
       if (calm) return useStills();
       fit(); Promise.all([Night.load(canvas, BASE + "scene/", small, anyway, world.look), document.fonts ? Promise.all([document.fonts.load("600 20px Anek", "Ab₹"), document.fonts.load("800 20px Anek")]) : 0]).then(function (a) {
-        player = a[0]; W = 0; fit(true); read(); cur = goal; paint(cur, 0); cancelAnimationFrame(raf); raf = 0; if (!small && world.air && world.air(cur)) wake(); stage.classList.add("live"); root.classList.add("room-ready"); if (loop) setTimeout(restart, 500);
+        var ready = player = a[0]; W = 0; fit(true); read(); cur = goal; var first = scene(cur, pause(cur), W, H, 0); first.edge = edge(cur); cancelAnimationFrame(raf); raf = 0; player = null; missed = false;
+        return ready.warm(first).then(function (ms) { player = ready; took = ms; lazy = ms > 70; if (missed) { W = 0; fit(true); } });
+      }).then(function () {
+        read(); cur = goal; paint(cur, 0); cancelAnimationFrame(raf); raf = 0; if (!small && world.air && world.air(cur)) wake(); stage.classList.add("live"); root.classList.add("room-ready"); if (loop) setTimeout(restart, 500);
         if (end && "IntersectionObserver" in window) new IntersectionObserver(function (e) { if (e[0].isIntersecting) move(true); }, { rootMargin: "300px 0px" }).observe(end);
       }, function () { useStills(); if (!anyway) offer(); });
     }
@@ -136,7 +143,7 @@
     if (thrifty && !calm) { useStills(); offer(); }
     else if (document.readyState === "complete") start(); else addEventListener("load", function () { setTimeout(start, 60); });
     // the last lines are for the picture-taking and test scripts
-    return window.NightHome = { wake: wake, go: go, t: function () { return began ? Math.min(seconds(), loop.long) : 0; }, restart: restart, hold: function (t) { began = performance.now() - t * 1000; working(0); }, at: function (r) { goal = cur = r; paint(r, 3); }, rests: function () { return rests; }, player: function () { return player; }, size: function (w, h, d) { W = w; H = h; player.size(w, h, d, !small); }, scene: scene, pause: pause };
+    return window.NightHome = { wake: wake, go: go, t: function () { return began ? Math.min(seconds(), loop.long) : 0; }, restart: restart, lazy: function (v) { if (v != null) lazy = v; return lazy ? took : 0; }, hold: function (t) { began = performance.now() - t * 1000; working(0); }, at: function (r) { goal = cur = r; paint(r, 3); }, rests: function () { return rests; }, player: function () { return player; }, size: function (w, h, d) { W = w; H = h; player.size(w, h, d, !small); }, scene: scene, pause: pause };
   }
   NightStory.kit = { $: $, all: all, clamp: clamp, ramp: ramp, soft: soft, mix: mix, mix3: mix3, times: times, rgb: rgb, lin: lin, put: put, hour: hour };
   window.NightStory = NightStory;

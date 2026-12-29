@@ -149,6 +149,15 @@
     }
 
     /* ---------- drawing ---------- */
+    var out = null;   // while the room gets ready it is drawn out of sight, into this
+    function done() { // comes back when the graphics chip has finished what it was given; the page is free meanwhile
+      var f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t = performance.now(); gl.flush(); return new Promise(function (ok) { (function look() { if (!f || gl.isContextLost() || performance.now() - t > 4000 || gl.getSyncParameter(f, gl.SYNC_STATUS) === gl.SIGNALED) { gl.deleteSync(f); ok(); } else setTimeout(look, 8); })(); });
+    }
+    function warm(s) { // the first picture is slow, because the chip prepares itself for it: draw it out of sight, then time a second one. Answers with the milliseconds one picture takes
+      var k = Math.min(1, Math.sqrt(1e6 / (canvas.width * canvas.height))), w = Math.round(canvas.width * k), h = Math.round(canvas.height * k), n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), c = gl.createRenderbuffer(), d = gl.createRenderbuffer(), f = gl.createFramebuffer(), t;
+      gl.bindRenderbuffer(gl.RENDERBUFFER, c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.RGBA8, w, h); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH_COMPONENT24, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, c); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); out = { f: f, w: w, h: h };
+      draw(s); return done().then(function () { t = performance.now(); draw(s); return done(); }).then(function () { t = (performance.now() - t) / (k * k); out = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); gl.deleteRenderbuffer(c); gl.deleteRenderbuffer(d); return t; });
+    }
     function draw(s) {
       if (dead || !W) return; var C = s.lights, open_ = 1 + .3 * (s.edge ? s.edge.k : 0), order = ["fill", "moon", "phone", "laptop", "strips", "tube", "sun", "sky"], uc = new Float32Array(24), ue = new Float32Array(24), sm = (s.shelves[0] + s.shelves[1] + s.shelves[2] + s.shelves[3]) / 4; order.forEach(function (n, i) { var c = C[n], k = scale.light[n] * open_, e = scale.pano[n] * open_; for (var j = 0; j < 3; j++) { uc[i * 3 + j] = c[j] * k; ue[i * 3 + j] = c[j] * e * (n === "strips" ? sm : n === "sun" || n === "sky" ? s.open : 1); } });
       s.wall = light(things.wall, uc); if (things.page) s.page = light(things.page, uc); ["phone", "laptop", "calendar"].forEach(function (k) { if (dyn[k]) dyn[k].set(s[k]); });
@@ -156,7 +165,7 @@
       // camera
       eye = s.eye; view = look(s.eye, s.at); proj = lens(s.fov, W / H, .08, 40, s.shift[0], s.shift[1]); VP = mul(proj, view); gl.enable(gl.DEPTH_TEST);
       if (mirror) { gl.bindFramebuffer(gl.FRAMEBUFFER, mirror.f); gl.viewport(0, 0, mirror.w, mirror.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); room(s, uc, -1); bright(s, -1); gl.bindTexture(gl.TEXTURE_2D, mirror.t); gl.generateMipmap(gl.TEXTURE_2D); }
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); room(s, uc, 1); bright(s, 1); air(s); if (s.edge && s.edge.k > 0) { gl.enable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ZERO, gl.SRC_ALPHA); gl.useProgram(P.edge.p); gl.uniform4fv(P.edge.u.uF, s.edge.f); gl.uniform2f(P.edge.u.uK, s.edge.k, s.edge.slim ? 1 : 0); gl.bindVertexArray(P.none); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, out ? out.f : null); gl.viewport(0, 0, out ? out.w : canvas.width, out ? out.h : canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); room(s, uc, 1); bright(s, 1); air(s); if (s.edge && s.edge.k > 0) { gl.enable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ZERO, gl.SRC_ALPHA); gl.useProgram(P.edge.p); gl.uniform4fv(P.edge.u.uF, s.edge.f); gl.uniform2f(P.edge.u.uK, s.edge.k, s.edge.slim ? 1 : 0); gl.bindVertexArray(P.none); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); }
     }
     function room(s, uc, mir) {
       var u = P.room.u; gl.useProgram(P.room.p); gl.uniformMatrix4fv(u.uV, false, VP); gl.uniformMatrix4fv(u.uM, false, ONE); gl.uniform1f(u.uMir, mir); gl.uniform3fv(u.uC, uc); gl.uniform4fv(u.uS, s.shelves); gl.uniform3fv(u.uEye, s.eye); gl.uniform3fv(u.uSun, meta.sun); gl.uniform1f(u.uGate, s.gate); gl.uniform1f(u.uTop, 9); gl.uniform1f(u.uRef, mirror ? 1 : 0); gl.uniform2f(u.uPx, 1 / canvas.width, 1 / canvas.height); gl.uniform1f(u.uMine, 0); gl.uniform4f(u.uMelt, meta.screens.clock[0], meta.screens.clock[2], .19, mir > 0 && s.melt ? 1 : 0);
@@ -209,7 +218,7 @@
         function () { return sheetTiles(r[1]); }, function () { atlas = picture(r[2], true, true); }, function () { pano = picture(r[3], false, false); },
         function () { return lamps(lit.slice(0, 4)); }, function () { return lamps(lit.slice(4, 7)); }, function () { return lamps(lit.slice(7)); }, furnish,
         function () { things.wall = reading(meta.spots.calendar, lit); if (r[5]) { paper = picture(r[5], false, true); things.page = reading(meta.spots.register, lit); } r.forEach(function (b) { if (b && b.close) b.close(); }); }
-      ])).then(function () { return { draw: draw, size: size, spot: spot, meta: meta, gl: gl, stop: function () { dead = true; } }; });
+      ])).then(function () { return { draw: draw, warm: warm, size: size, spot: spot, meta: meta, gl: gl, stop: function () { dead = true; } }; });
     });
   }
   window.Night = { load: load };
